@@ -124,7 +124,7 @@ const mk=t=>{const d=new Date(t);return d.getFullYear()*12+d.getMonth()};
 const seg=(o,c,f)=>`<div class="seg">${o.map(([v,l])=>`<button class="${v==c?'on':''}" onclick="${f}('${v}')">${l}</button>`).join('')}</div>`;
 const setM=v=>{S.mode=v;pend=null;save();render()},setF=v=>{filt=v;rs=0;render()},setS=v=>{sub=v;rs=0;render()},go=t=>{tab=t;rs=0;render();$('main').scrollTop=0};
 const hd=()=>`<div class="row" style="margin-bottom:8px"><button class="badge" onclick="prof()">${ava(30)}<b class="D">#${esc(S.p.num||'0')}</b><span>${esc(S.p.name||'Set up player')}</span><em>${S.p.pos}</em></button><span class="g1"></span><b class="D logo">Hoop <span style="color:var(--g)">Central</span></b></div>`;
-function court(u='',o='',a=''){return \`<svg viewBox="0 0 500 470" \${a} role="img" aria-label="Basketball half court"><defs>
+function court(u='',o='',a=''){return `<svg viewBox="0 0 500 470" ${a} role="img" aria-label="Basketball half court"><defs>
 <pattern id="wd" width="500" height="34" patternUnits="userSpaceOnUse">
 <rect width="500" height="34" fill="#a96d3b"/>
 <path d="M0 0H500" stroke="#75431f" stroke-width="1.3" opacity=".55"/>
@@ -141,7 +141,7 @@ function court(u='',o='',a=''){return \`<svg viewBox="0 0 500 470" \${a} role="i
 <g stroke="#efc38f" stroke-width=".7" opacity=".11"><path d="M72 0V470M188 0V470M322 0V470M438 0V470"/></g>
 <rect width="500" height="470" fill="url(#floorShade)"/>
 <path d="M170 0H330V190H170Z" fill="url(#paintFill)"/>
-\${u}
+${u}
 <g fill="none" stroke="#f8f4ed" stroke-width="2.8" stroke-linejoin="round" opacity=".94">
 <rect x="2" y="2" width="496" height="466"/>
 <path d="M30 0V141.5A237.5 237.5 0 0 0 470 141.5V0"/>
@@ -158,7 +158,7 @@ function court(u='',o='',a=''){return \`<svg viewBox="0 0 500 470" \${a} role="i
 <path d="M244 68Q250 73 256 68" stroke-width="1.1" opacity=".8"/>
 </g>
 <path d="M3 467H497" stroke="#fff" stroke-opacity=".12" stroke-width="5"/>
-</g>\${o}</svg>\`}
+</g>${o}</svg>`}
 const sp=(s,e)=>{const p=s.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(s.getScreenCTM().inverse());return[q.x,q.y]};
 function agg(md,gm){const f=x=>(!md||x.md==md)&&(!gm||x.g==gm),sh=S.shots.filter(f),es=S.ev.filter(f),mm=l=>({m:l.filter(x=>x.m).length,a:l.length}),ft=es.filter(e=>e.k=='ft');return{fg:mm(sh),t3:mm(sh.filter(s=>s.p==3)),ft:mm(ft),pts:sh.filter(s=>s.m&&s.md=='g').reduce((a,s)=>a+s.p,0)+ft.filter(e=>e.m&&e.md=='g').length,...['ast','stl','reb','blk','tov'].reduce((o,k)=>({...o,[k]:es.filter(e=>e.k==k&&e.md=='g').length}),{}),gp:new Set([...sh,...es].filter(x=>x.md=='g').map(x=>x.g)).size}}
 const zs=l=>{const a=Z.map(()=>({m:0,a:0}));l.forEach(s=>{a[s.z].a++;a[s.z].m+=s.m});return a};
