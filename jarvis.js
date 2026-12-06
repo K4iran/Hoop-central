@@ -456,6 +456,17 @@
       const pos = position[spot.id] || {x:spot.x,y:spot.y};
       const label = makes + '/' + attempts;
       const width = Math.max(34, label.length * 9 + 16);
+      if (spot.id === 'top-key-3') {
+        const zonePath = 'M130 258 Q250 318 370 258 L370 410 Q250 426 130 410 Z';
+        return '<g>' +
+          '<path d="' + zonePath + '" fill="' + color + '" fill-opacity="' + (current ? '.24' : '.15') + '" stroke="' + color + '" stroke-opacity="' + (current ? '.98' : '.68') + '" stroke-width="' + (current ? 3 : 2) + '" stroke-linejoin="round"/>' +
+          '<path d="' + zonePath + '" fill="none" stroke="' + color + '" stroke-opacity="' + (current ? '.18' : '.10') + '" stroke-width="13" style="filter:blur(9px)"/>' +
+          (current ? '<path d="' + zonePath + '" fill="none" stroke="#ffad6c" stroke-width="2" stroke-dasharray="7 6" stroke-linejoin="round"/>' : '') +
+          '<rect x="' + (250-width/2) + '" y="344" width="' + width + '" height="25" rx="8" fill="#0b1117" fill-opacity=".94" stroke="' + color + '" stroke-opacity=".72" stroke-width="1"/>' +
+          '<text x="250" y="361" text-anchor="middle" fill="#f4f6f8" font-size="12" font-weight="850">' + label + '</text>' +
+          (p === null ? '' : '<text x="250" y="386" text-anchor="middle" fill="' + color + '" font-size="11" font-weight="800">' + p + '%</text>') +
+          '</g>';
+      }
       return '<g transform="translate(' + pos.x + ' ' + pos.y + ')">' +
         '<rect x="-20" y="-13" width="40" height="26" rx="8" fill="' + color + '" fill-opacity="' + (current ? '.30' : '.20') + '" stroke="' + color + '" stroke-opacity="' + (current ? '.95' : '.62') + '" stroke-width="' + (current ? 2.2 : 1.3) + '"/>' +
         '<rect x="' + (-width/2) + '" y="16" width="' + width + '" height="16" rx="6" fill="#0b1117" fill-opacity=".94" stroke="' + color + '" stroke-opacity=".55" stroke-width=".8"/>' +
