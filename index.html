@@ -338,8 +338,7 @@ render();if(!S.p.name)prof();
   };
 
   var POSE_FULL='https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task';
-  var BALL_MODEL='https://storage.googleapis.com/mediapipe-tasks/object_detector/efficientdet_lite0_uint8.tflite';
-  var ballRaf=0,oldCfile=window.cfile,oldCr=window.cr,oldCoach=PG.coach;
+    var ballRaf=0,oldCfile=window.cfile,oldCr=window.cr,oldCoach=PG.coach;
   var hoopOrtPromise=null,hoopSessionPromise=null,hoopSession=null,hoopMetaPromise=null;
   var HOOP_MODEL_SIZE=704,HOOP_ORT_VERSION='1.20.1';
 
@@ -741,7 +740,7 @@ await new Promise(function(resolve,reject){
       if(signature&&previousPose){var movement=Math.hypot(signature.x-previousPose.x,signature.y-previousPose.y)/Math.max(.035,previousPose.scale),scaleRatio=Math.max(signature.scale,previousPose.scale)/Math.max(.025,Math.min(signature.scale,previousPose.scale));poseJump=movement>.9||scaleRatio>1.7}
     }
     var visualCut=(delta.mean>.42&&delta.changed>.72&&lastThumbDelta<.18)||(shouldPose&&delta.mean>.30&&delta.changed>.68&&poseJump&&lastThumbDelta<.28);lastThumbDelta=delta.mean;
-    if(processedFrames>1&&frames.length>0&&visualCut&&frames.length-lastCut>=2){cutFrames.push(frames.length);cutTimesExact.push(time);segmentIndex++;lastCut=frames.length;last=null;previous=null;previousPose=null}
+    if(processedFrames>1&&frames.length>0&&visualCut&&frames.length-lastCut>=2){cutFrames.push(frames.length);cutTimesExact.push(time);segmentIndex++;lastCut=frames.length;last=null;previous=null;ballVx=0;ballVy=0;previousPose=null}
     if(shouldPose){if(signature)previousPose=signature;frames.push(landmarks);lastPoseTime=time}
     previousThumb=currentThumb;
     if(hoopSession){
@@ -820,7 +819,7 @@ window.cr()};
     }else if(diagnostic)diagnostic.remove();
     if(co.st!=='done')return;
     var card=document.createElement('div');card.className='card';
-    var html='<h2>Ball tracking + hoop estimates</h2><div class="hint" style="text-align:left"><b>'+(co.ballModelName||'E-BARD YOLOv8n')+'</b> · '+(co.ballModelRuntime||'WASM')+' inference · '+(co.videoFramesProcessed||0)+' video frames checked · '+(co.ballDetectionFrames||0)+' frames contained a confirmed basketball detection · '+(co.balls||[]).length+' ball positions linked into the trail · '+(co.hoops||[]).filter(function(h){return h.found}).length+'/'+(co.hoops||[]).length+' hoop scans found the hoop. Orange shows the detected ball path; cyan shows the detected hoop region.</div><div class="hint" style="text-align:left">Model: E-BARD by Gabriele Giudici · CC BY 4.0 · runs locally in your browser.</div>';
+    var html='<h2>Ball tracking + hoop estimates</h2><div class="hint" style="text-align:left"><b>'+(co.ballModelName||'E-BARD YOLOv8n')+'</b> · '+(co.ballModelRuntime||'WASM')+' inference · '+(co.videoFramesProcessed||0)+' video frames checked · '+(co.ballDetectionFrames||0)+' frames contained a confirmed basketball detection · '+(co.balls||[]).length+' ball positions linked into the trail · '+(co.hoops||[]).filter(function(h){return h.found}).length+'/'+(co.hoops||[]).length+' hoop scans found the hoop. Orange shows the detected ball path; cyan shows the detected hoop region.</div><div class="hint" style="text-align:left">Model: E-BARD by Gabriele Giudici · CC BY 4.0 · adapted for local browser tracking. <a href="https://huggingface.co/GabrieleGiudici/E-BARD-detection-models" target="_blank" rel="noopener" style="color:var(--g)">Model source & attribution</a>.</div>';
     if(co.cutSummary)html+='<div class="hint" style="text-align:left">Camera sections: '+co.cutSummary.sections+' · Possible angle changes: '+co.cutSummary.changes+' · Sections with shots: '+co.cutSummary.sectionsWithShots+' · Skipped short/unusable: '+co.cutSummary.skipped+'.</div>';
     if(co.trackingWarning)html+='<div class="hint" style="text-align:left;color:#ffb020">'+esc(co.trackingWarning)+'</div>';
     html+='<div class="hint" style="text-align:left;margin:8px 0">The hoop detector scans repeatedly through the video so its outline can follow camera changes. Cyan is the detected hoop region. Pink is only an estimated backboard area, not a separate AI detection. The green ellipse is an approximate rim centre derived from the hoop box; check it before trusting any make/miss suggestion.</div>';
