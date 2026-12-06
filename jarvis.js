@@ -442,13 +442,14 @@
   function workoutOverlay(workout) {
     if (!workout || !Array.isArray(workout.spots)) return '';
     return workout.spots.filter(function (spot) { return Number(spot.attempts || 0) > 0 || (workout.status === 'active' && workout.currentSpotId === spot.id); }).map(function (spot) {
-      const p = Math.round(Number(spot.makes || 0) / Number(spot.attempts || 1) * 100);
-      const color = p >= 60 ? '#39d98a' : p >= 40 ? '#f2b65d' : '#ef6670';
+      const hasAttempts = Number(spot.attempts || 0) > 0;
+      const p = hasAttempts ? Math.round(Number(spot.makes || 0) / Number(spot.attempts || 1) * 100) : null;
+      const color = p === null ? '#9aa7b3' : p >= 60 ? '#39d98a' : p >= 40 ? '#f2b65d' : '#ef6670';
       const current = workout.currentSpotId === spot.id && workout.status === 'active';
       return '<g transform="translate(' + spot.x + ' ' + spot.y + ')">' +
         (current ? '<circle r="28" fill="none" stroke="#fff" stroke-width="2.2"/>' : '') +
         '<circle r="22" fill="#0a1118" fill-opacity=".94" stroke="' + color + '" stroke-width="2.5"/>' +
-        '<text x="0" y="-1" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">' + p + '%</text>' +
+        '<text x="0" y="-1" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">' + (p === null ? '—' : p + '%') + '</text>' +
         '<text x="0" y="10" text-anchor="middle" fill="#c8d1da" font-size="7.5">' + spot.makes + '/' + spot.attempts + '</text></g>';
     }).join('');
   }
@@ -493,7 +494,7 @@
       html += '<div class="card hc-empty"><span class="hint">Start a workout to build your practice chart.</span><button class="btn on" onclick="startJarvisWorkout()">New workout</button></div>';
     } else {
       const t = total(w), p = t.attempts ? Math.round(t.makes / t.attempts * 100) : 0;
-      html += '<div class="card hc-chart-card"><div class="hc-chart-meta"><div><div class="hc-eyebrow">' + (mode === 'total' ? 'ALL WORKOUTS' : active() && mode === 'latest' ? 'CURRENT SESSION' : 'LATEST SESSION') + '</div><b>' + esc(w.title) + '</b></div><div class="hc-chart-percent">' + p + '%<small>' + t.makes + ' / ' + t.attempts + '</small></div></div>' + workoutChart(w, true) + '<div class="hc-chart-actions"><button class="btn" onclick="jarvisStatsMode(&quot;history&quot;)">All previous workouts</button><button class="btn on" onclick="jarvisStatsMode(&quot;total&quot;)">Practice total</button></div></div>';
+      html += '<div class="card hc-chart-card"><div class="hc-chart-meta"><div><div class="hc-eyebrow">' + (mode === 'total' ? 'ALL WORKOUTS' : mode === 'single' ? 'SAVED WORKOUT' : active() ? 'CURRENT SESSION' : 'LATEST SESSION') + '</div><b>' + esc(w.title) + '</b></div><div class="hc-chart-percent">' + p + '%<small>' + t.makes + ' / ' + t.attempts + '</small></div></div>' + workoutChart(w, true) + '<div class="hc-chart-actions"><button class="btn" onclick="jarvisStatsMode(&quot;history&quot;)">All previous workouts</button><button class="btn on" onclick="jarvisStatsMode(&quot;total&quot;)">Practice total</button></div></div>';
     }
     if (mode === 'total') html += '<div class="hc-chart-actions"><button class="btn" onclick="jarvisStatsMode(&quot;latest&quot;)">Latest workout</button><button class="btn" onclick="jarvisStatsMode(&quot;history&quot;)">Workout history</button></div>';
     if (mode === 'single') html += '<button class="btn" onclick="jarvisStatsMode(&quot;history&quot;)">Back to all workouts</button>';
