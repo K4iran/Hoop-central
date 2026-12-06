@@ -438,7 +438,7 @@
     }).join('');
   }
 
-  function visibleWorkout() { return active() || (S.workouts || [])[0] || null; }
+  function visibleWorkout() { return active(); }
   function workoutOverlay(workout) {
     if (!workout || !Array.isArray(workout.spots)) return '';
     const position = {
@@ -587,19 +587,77 @@
   function undoPublic() { undoLast(); }
   function manualCommandPublic() { manualCommand(); }
 
+  function manualWorkoutTitle(workout) {
+    const counts = {};
+    (workout.shots || []).forEach(function (shot) { const name = Z[Number(shot.z)] || 'Shooting'; counts[name] = (counts[name] || 0) + 1; });
+    const top = Object.keys(counts).sort(function(a,b){return counts[b]-counts[a]})[0];
+    return top ? top + (top.indexOf('3') >= 0 ? 's' : '') : 'Shooting Workout';
+  }
+  function saveManualWorkout() {
+    const workout = S.manualWorkout;
+    if (!workout) return;
+    workout.endedAt = Date.now();
+    workout.title = manualWorkoutTitle(workout);
+    workout.status = 'complete';
+    S.manualWorkouts = Array.isArray(S.manualWorkouts) ? S.manualWorkouts : [];
+    S.manualWorkouts.unshift(clone(workout));
+    S.manualWorkout = null;
+    window.hcManualViewingId = null;
+    save();
+  }
+  function startManualWorkout() {
+    if (active()) { alert('Finish your JARVIS workout before starting a manual workout.'); return; }
+    if (S.manualWorkout) saveManualWorkout();
+    S.manualWorkouts = Array.isArray(S.manualWorkouts) ? S.manualWorkouts : [];
+    S.manualWorkout = {id:'manual-' + Date.now(),type:'manual',status:'active',startedAt:Date.now(),endedAt:null,shots:[],title:'New workout'};
+    window.hcManualViewingId = null;
+    S.mode = 'practice'; pend = null; cl(); save(); go('court');
+  }
+  function manualWorkoutHistory() {
+    const list = (S.manualWorkouts || []).concat(S.workouts || []).sort(function(a,b){return Number(b.startedAt||0)-Number(a.startedAt||0)});
+    return '<div class="card hc-workout-history"><div class="hc-section-head"><h2>Previous workouts</h2><span class="hc-rank-sub">' + list.length + ' saved</span></div>' +
+      (list.length ? list.map(function(w) {
+        const isManual = w.type === 'manual';
+        const totalShots = isManual ? (w.shots || []).length : total(w).attempts;
+        const date = w.startedAt ? new Date(w.startedAt).toLocaleDateString() : '';
+        return '<button class="hc-history-row hc-history-button" onclick="' + (isManual ? 'viewManualWorkout(&quot;' + w.id + '&quot;)' : 'openJarvisWorkout(&quot;' + w.id + '&quot;)') + '"><span class="g1"><b>' + esc(w.title || 'Shooting Workout') + '</b><small>' + esc(date) + ' · ' + totalShots + ' shots/attempts</small></span><span class="hc-workout-type ' + (isManual ? 'manual' : 'jarvis') + '">' + (isManual ? 'NORMAL' : 'JARVIS') + '</span><span>›</span></button>';
+      }).join('') : '<div class="hint">Your completed workouts will appear here.</div>') + '</div>';
+  }
+  function viewManualWorkout(id) {
+    window.hcManualViewingId = id;
+    S.mode = 'practice'; S.manualWorkout = null; save(); go('court');
+  }
   function enhancedCourtPage() {
     let html = originalCourtPage();
     if (S.mode === 'practice') {
       const workout = visibleWorkout();
       if (workout) html = html.replace('</svg>', workoutOverlay(workout) + '</svg>');
       html = html.replace(/<div class="sc">[\s\S]*?<\/div>/, '');
-      const label = active() ? 'Open active workout' : 'New Jarvis workout';
-      const action = active() ? 'go(&quot;jarvis&quot;)' : 'startJarvisWorkout()';
-      const top = '<div class="hc-court-action"><span>' + (workout ? esc(workout.title || 'Latest workout') : 'Track a fresh shooting session') + '</span><button class="btn on hc-small" onclick="' + action + '">' + label + '</button></div>';
+      const activeManual = !!S.manualWorkout;
+      const viewing = window.hcManualViewingId ? (S.manualWorkouts || []).find(function(w){return w.id === window.hcManualViewingId;}) : null;
+      const top = '<div class="hc-court-action"><span>' + (activeManual ? 'Manual workout in progress' : viewing ? 'Viewing ' + esc(viewing.title) : workout ? esc(workout.title || 'JARVIS workout in progress') : 'Tap the court to log makes and misses') + '</span><div class="hc-court-buttons"><button class="btn on hc-small" onclick="startManualWorkout()">New workout</button><button class="btn hc-small hc-jarvis-home" onclick="' + (active() ? 'go(&quot;jarvis&quot;)' : 'startJarvisWorkout()') + '">' + (active() ? 'Open JARVIS' : 'New JARVIS workout') + '</button></div></div>';
       html = html.replace('<div class="card" style="padding:5px">', '<div class="card hc-main-court' + (workout ? ' has-jarvis-workout' : '') + '" style="padding:8px">' + top);
+      const history = '<button class="btn hc-history-toggle" onclick="toggleManualHistory()">' + (window.hcShowWorkoutHistory ? 'Hide previous workouts' : 'View previous workouts') + '</button>' + (window.hcShowWorkoutHistory ? manualWorkoutHistory() : '');
+      html += history;
     }
     return html;
   }
+  window.startManualWorkout = startManualWorkout;
+  window.viewManualWorkout = viewManualWorkout;
+  window.toggleManualHistory = function(){window.hcShowWorkoutHistory=!window.hcShowWorkoutHistory;render();};
+  const originalManualLg = window.lg;
+  window.lg = function(m) {
+    originalManualLg(m);
+    if (S.manualWorkout && S.mode === 'practice') {
+      const shot = S.shots[S.shots.length - 1];
+      if (shot && shot.manualWorkoutId === S.manualWorkout.id) {
+        S.manualWorkout.shots.push(clone(shot));
+        S.manualWorkout.title = manualWorkoutTitle(S.manualWorkout);
+        save();
+        render();
+      }
+    }
+  };
 
   function enhancedDrillPage() {
     ensureData();
@@ -695,6 +753,6 @@
 
   const style = document.createElement('style');
   style.id = 'jarvis-workout-styles';
-  style.textContent = ".hc-main-court.has-jarvis-workout .hc-shot-marker{display:none!important}\n.jarvisDrillSpot{accent-color:var(--g)} #jarvisCommand{min-width:0}\n.hc-live-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:5px 0 12px;flex-wrap:wrap}\n.hc-live-title{display:flex;align-items:center;gap:10px;min-width:120px}.hc-live-title h2{font-size:15px;margin:2px 0 0}\n.hc-live-controls{display:flex;gap:5px}.hc-live-controls .btn{padding:9px 10px}\n.hc-live-dot{width:9px;height:9px;border-radius:50%;background:#65717d;flex:none}.hc-live-dot.is-live{background:#39d98a;box-shadow:0 0 12px #39d98a}\n.hc-eyebrow{font-size:9px;font-weight:800;letter-spacing:.13em;color:#82909d}\n.hc-live-score{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:linear-gradient(120deg,#17212a,#10171e);border:1px solid #293641;border-radius:14px;margin-bottom:10px}\n.hc-live-score>div:first-child b{display:block;font-size:17px;margin-top:3px}.hc-live-numbers{display:flex;align-items:baseline;gap:8px}.hc-live-numbers strong{font-size:28px;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.hc-live-numbers small{color:#ffad6c;font-weight:700}\n.hc-live-chart{background:linear-gradient(160deg,#111820,#0c1218);border:1px solid #26323d;border-radius:16px;padding:7px;box-shadow:0 8px 28px #0004}\n.hc-live-bottom{display:flex;align-items:center;gap:8px;margin-top:10px}.hc-live-bottom .btn{flex:1;padding:12px}.hc-make{border-color:#2f8e67;color:#a6f0c9;background:#143327}.hc-miss{border-color:#98515a;color:#ffb5bc;background:#351b21}.hc-live-total{font-size:11px;color:#84919e;font-variant-numeric:tabular-nums}\n.hc-error{padding:9px 12px;border:1px solid #795d32;background:#2a2113;color:#f2c77c;border-radius:10px;font-size:11px;margin-bottom:8px}\n.hc-page-title,.hc-section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0}\n.hc-page-title h2,.hc-section-head h2{font-size:17px;margin:3px 0 0}\n.hc-small{padding:8px 10px!important;font-size:11px!important}\n.hc-drill-row,.hc-history-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #29343e}.hc-drill-row:last-child,.hc-history-row:last-child{border-bottom:0}\n.hc-rank-sub{font-size:10px;color:#87939e;margin-top:4px}\n.hc-section{margin-top:18px}.hc-section-head{margin:16px 2px 10px}\n.hc-chart-card{padding:10px}.hc-chart-meta{display:flex;justify-content:space-between;align-items:center;padding:5px 4px 8px}.hc-chart-meta b{font-size:13px}.hc-chart-percent{font-size:25px;font-weight:850;letter-spacing:-.04em;color:#ffad6c;text-align:right;font-variant-numeric:tabular-nums}.hc-chart-percent small{display:block;font-size:10px;color:#8d9aa6;letter-spacing:0;font-weight:600}\n.hc-chart-actions{display:flex;gap:8px;margin-top:10px}.hc-chart-actions .btn{flex:1;padding:11px 8px}\n.hc-rank-row{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid #28333d}.hc-rank-row:last-child{border:0}.hc-rank-index{font-size:11px;font-weight:800;color:#697783;width:24px;font-variant-numeric:tabular-nums}\n.hc-court-wrap{overflow:hidden;border-radius:11px}.hc-court-wrap svg{border-radius:11px}\n.hc-court-action{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 2px 10px}.hc-court-action span{font-size:11px;color:#aeb8c2;font-weight:650}\n.hc-empty{display:flex;align-items:center;justify-content:space-between;gap:10px}\n.hc-main-court{background:linear-gradient(160deg,#141c24,#0e141a)}\n@media(max-width:380px){.hc-live-controls .btn{padding:8px 7px;font-size:10px}.hc-live-title h2{font-size:13px}.hc-live-numbers strong{font-size:24px}.hc-chart-actions .btn{font-size:10px}}\nnav button{white-space:nowrap!important}\n.hc-jarvis-home{white-space:nowrap;border-color:#ff8a3266;color:#ffbd8b;background:#1a1b1c}\n.hc-live-chart .hc-court-wrap svg{overflow:visible}\n@media(max-width:390px){.hc-live-score{padding:10px}.hc-live-numbers strong{font-size:25px}}";
+  style.textContent = ".hc-main-court.has-jarvis-workout .hc-shot-marker{display:none!important}\n.jarvisDrillSpot{accent-color:var(--g)} #jarvisCommand{min-width:0}\n.hc-live-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:5px 0 12px;flex-wrap:wrap}\n.hc-live-title{display:flex;align-items:center;gap:10px;min-width:120px}.hc-live-title h2{font-size:15px;margin:2px 0 0}\n.hc-live-controls{display:flex;gap:5px}.hc-live-controls .btn{padding:9px 10px}\n.hc-live-dot{width:9px;height:9px;border-radius:50%;background:#65717d;flex:none}.hc-live-dot.is-live{background:#39d98a;box-shadow:0 0 12px #39d98a}\n.hc-eyebrow{font-size:9px;font-weight:800;letter-spacing:.13em;color:#82909d}\n.hc-live-score{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:linear-gradient(120deg,#17212a,#10171e);border:1px solid #293641;border-radius:14px;margin-bottom:10px}\n.hc-live-score>div:first-child b{display:block;font-size:17px;margin-top:3px}.hc-live-numbers{display:flex;align-items:baseline;gap:8px}.hc-live-numbers strong{font-size:28px;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.hc-live-numbers small{color:#ffad6c;font-weight:700}\n.hc-live-chart{background:linear-gradient(160deg,#111820,#0c1218);border:1px solid #26323d;border-radius:16px;padding:7px;box-shadow:0 8px 28px #0004}\n.hc-live-bottom{display:flex;align-items:center;gap:8px;margin-top:10px}.hc-live-bottom .btn{flex:1;padding:12px}.hc-make{border-color:#2f8e67;color:#a6f0c9;background:#143327}.hc-miss{border-color:#98515a;color:#ffb5bc;background:#351b21}.hc-live-total{font-size:11px;color:#84919e;font-variant-numeric:tabular-nums}\n.hc-error{padding:9px 12px;border:1px solid #795d32;background:#2a2113;color:#f2c77c;border-radius:10px;font-size:11px;margin-bottom:8px}\n.hc-page-title,.hc-section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0}\n.hc-page-title h2,.hc-section-head h2{font-size:17px;margin:3px 0 0}\n.hc-small{padding:8px 10px!important;font-size:11px!important}\n.hc-drill-row,.hc-history-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #29343e}.hc-drill-row:last-child,.hc-history-row:last-child{border-bottom:0}\n.hc-rank-sub{font-size:10px;color:#87939e;margin-top:4px}\n.hc-section{margin-top:18px}.hc-section-head{margin:16px 2px 10px}\n.hc-chart-card{padding:10px}.hc-chart-meta{display:flex;justify-content:space-between;align-items:center;padding:5px 4px 8px}.hc-chart-meta b{font-size:13px}.hc-chart-percent{font-size:25px;font-weight:850;letter-spacing:-.04em;color:#ffad6c;text-align:right;font-variant-numeric:tabular-nums}.hc-chart-percent small{display:block;font-size:10px;color:#8d9aa6;letter-spacing:0;font-weight:600}\n.hc-chart-actions{display:flex;gap:8px;margin-top:10px}.hc-chart-actions .btn{flex:1;padding:11px 8px}\n.hc-rank-row{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid #28333d}.hc-rank-row:last-child{border:0}.hc-rank-index{font-size:11px;font-weight:800;color:#697783;width:24px;font-variant-numeric:tabular-nums}\n.hc-court-wrap{overflow:hidden;border-radius:11px}.hc-court-wrap svg{border-radius:11px}\n.hc-court-action{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 2px 10px}.hc-court-action span{font-size:11px;color:#aeb8c2;font-weight:650}.hc-court-buttons{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.hc-history-toggle{width:100%;margin:8px 0 2px;padding:13px}.hc-workout-history{margin-top:8px}.hc-history-button{width:100%;background:transparent;border:0;color:var(--tx);text-align:left;cursor:pointer}.hc-history-button small{display:block;color:#87939e;font-size:10px;margin-top:4px}.hc-workout-type{font-size:9px;font-weight:850;letter-spacing:.1em;padding:5px 7px;border-radius:7px}.hc-workout-type.manual{color:#b8d7ff;background:#24405b}.hc-workout-type.jarvis{color:#ffbd8b;background:#4a2a17}\n.hc-empty{display:flex;align-items:center;justify-content:space-between;gap:10px}\n.hc-main-court{background:linear-gradient(160deg,#141c24,#0e141a)}\n@media(max-width:380px){.hc-live-controls .btn{padding:8px 7px;font-size:10px}.hc-live-title h2{font-size:13px}.hc-live-numbers strong{font-size:24px}.hc-chart-actions .btn{font-size:10px}}\nnav button{white-space:nowrap!important}\n.hc-jarvis-home{white-space:nowrap;border-color:#ff8a3266;color:#ffbd8b;background:#1a1b1c}\n.hc-live-chart .hc-court-wrap svg{overflow:visible}\n@media(max-width:390px){.hc-live-score{padding:10px}.hc-live-numbers strong{font-size:25px}}";
   document.head.appendChild(style);
 })();
