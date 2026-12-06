@@ -599,6 +599,7 @@
   window.jarvisHandleCommand = handleCommand;
 
   ensureData();
+  render();
 
   const style = document.createElement('style');
   style.id = 'jarvis-workout-styles';
