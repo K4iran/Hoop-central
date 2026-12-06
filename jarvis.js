@@ -452,7 +452,7 @@
       if (completed.length) {
         html += '<div class="card"><h2>Recent workouts</h2>' + completed.slice(0,5).map(function (w) {
           const t = total(w);
-          return '<div class="rk"><div class="g1"><b>' + esc(w.title || 'Shooting Workout') + '</b><div class="hint" style="text-align:left">' + new Date(w.startedAt).toLocaleDateString() + ' · ' + t.makes + '/' + t.attempts + ' (' + (t.attempts ? Math.round(t.makes/t.attempts*100) : 0) + '%)</div></div><button class="btn" onclick="openJarvisWorkout(\\'' + w.id + '\\')">View</button></div>';
+          return '<div class="rk"><div class="g1"><b>' + esc(w.title || 'Shooting Workout') + '</b><div class="hint" style="text-align:left">' + new Date(w.startedAt).toLocaleDateString() + ' · ' + t.makes + '/' + t.attempts + ' (' + (t.attempts ? Math.round(t.makes/t.attempts*100) : 0) + '%)</div></div><button class="btn" onclick="openJarvisWorkout(&quot;' + w.id + '&quot;)">View</button></div>';
         }).join('') + '</div>';
       }
       return html;
@@ -473,7 +473,7 @@
       '</div>';
 
     html += '<div class="card"><h2>Voice commands</h2><div class="hint" style="text-align:left">“Left wing three” · “1 for 1” · “1 out of 2” · “Next spot, top of key” · “Undo last” · “End workout”</div>' +
-      '<div class="row"><input id="jarvisCommand" placeholder="Type a command instead…" style="margin:0" onkeydown="if(event.key===\\'Enter\\')jarvisManualCommand()"><button class="btn on" onclick="jarvisManualCommand()">Send</button></div>' +
+      '<div class="row"><input id="jarvisCommand" placeholder="Type a command instead…" style="margin:0" onkeydown="if(event.key===&quot;Enter&quot;)jarvisManualCommand()"><button class="btn on" onclick="jarvisManualCommand()">Send</button></div>' +
       (Jarvis.lastCommand ? '<div class="hint" style="text-align:left">Heard: ' + esc(Jarvis.lastCommand) + '</div>' : '') +
       (Jarvis.lastResponse ? '<div class="hint" style="text-align:left;color:var(--g)">Jarvis: ' + esc(Jarvis.lastResponse) + '</div>' : '') + '</div>';
 
@@ -512,7 +512,7 @@
   function enhancedCourtPage() {
     let html = originalCourtPage();
     const header = hd();
-    const launcher = '<div class="card" style="border-color:#ff7a1a88"><div class="row"><div class="g1"><h2>Jarvis shooting workout</h2><div class="hint" style="text-align:left">Fresh session · voice logging · saved drill presets</div></div><button class="btn on" onclick="go(\\'jarvis\\')">Open Jarvis</button></div></div>';
+    const launcher = '<div class="card" style="border-color:#ff7a1a88"><div class="row"><div class="g1"><h2>Jarvis shooting workout</h2><div class="hint" style="text-align:left">Fresh session · voice logging · saved drill presets</div></div><button class="btn on" onclick="go(&quot;jarvis&quot;)">Open Jarvis</button></div></div>';
     html = html.replace(header, header + launcher);
     if (S.mode === 'practice') html = html.replace(/<div class="sc">[\s\S]*?<\/div>/, '');
     return html;
@@ -574,7 +574,7 @@
     const root = document.querySelector('main');
     if (root) {
       const page = completedWorkoutHtml(workout);
-      root.innerHTML = hd() + '<button class="btn" onclick="go(\\'jarvis\\')">← Workouts</button>' + page;
+      root.innerHTML = hd() + '<button class="btn" onclick="go(&quot;jarvis&quot;)">← Workouts</button>' + page;
     }
   }
 
