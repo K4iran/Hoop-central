@@ -158,6 +158,8 @@
       return;
     }
     Jarvis.undo = null;
+    Jarvis.statsMode = 'latest';
+    Jarvis.statsWorkoutId = null;
     const templates = drill && Array.isArray(drill.spots) ? clone(drill.spots) : [];
     S.activeWorkout = {
       id:'workout-' + Date.now(),
