@@ -490,7 +490,7 @@
         const t = total(x), p = t.attempts ? Math.round(t.makes / t.attempts * 100) : 0;
         return '<div class="hc-history-row"><div class="g1"><b>' + esc(x.title || 'Shooting Workout') + '</b><div class="hc-rank-sub">' + new Date(x.startedAt).toLocaleDateString() + ' · ' + t.makes + '/' + t.attempts + ' · ' + p + '%</div></div><button class="btn hc-small" onclick="jarvisStatsView(&quot;' + x.id + '&quot;)">View</button></div>';
       }).join('') : '<div class="hint">No workouts yet.</div>') + '</div><div class="hc-chart-actions"><button class="btn" onclick="jarvisStatsMode(&quot;latest&quot;)">Latest workout</button><button class="btn on" onclick="jarvisStatsMode(&quot;total&quot;)">Practice total</button></div>';
-    } else if (!w || !w.spots.length) {
+    } else if (!w) {
       html += '<div class="card hc-empty"><span class="hint">Start a workout to build your practice chart.</span><button class="btn on" onclick="startJarvisWorkout()">New workout</button></div>';
     } else {
       const t = total(w), p = t.attempts ? Math.round(t.makes / t.attempts * 100) : 0;
