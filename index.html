@@ -156,12 +156,21 @@ ${u}
 <path d="M190 190A60 60 0 0 1 310 190" stroke-dasharray="7 7" opacity=".7"/>
 <path d="M190 470A60 60 0 0 1 310 470"/>
 </g>
-<g fill="none" stroke="#f8f4ed" stroke-width="2" opacity=".9">
-<path d="M218 36H282" stroke-width="3.5"/>
-<path d="M220 38L224 46M280 38L276 46" opacity=".6"/>
-<ellipse cx="250" cy="53" rx="12.5" ry="5.2" stroke="#f28a38" stroke-width="3.5"/>
-<path d="M238 53L241 66M262 53L259 66M244 55L246 68M256 55L254 68" stroke-width="1.1" opacity=".8"/>
-<path d="M244 68Q250 73 256 68" stroke-width="1.1" opacity=".8"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<!-- Backboard support and glass board -->
+<path d="M250 0V8M244 8H256" stroke="#dce6ee" stroke-width="3" opacity=".72"/>
+<rect x="208" y="8" width="84" height="37" rx="2.5" fill="#d9edf5" fill-opacity=".055" stroke="#f8f4ed" stroke-width="2.6"/>
+<rect x="211" y="11" width="78" height="31" rx="1.5" stroke="#c9d9e4" stroke-width=".8" opacity=".45"/>
+<path d="M230 22H270V39H230Z" stroke="#f8f4ed" stroke-width="1.6" opacity=".88"/>
+<path d="M213 13L221 13M279 40L287 40" stroke="#fff" stroke-width="1" opacity=".35"/>
+<!-- Rim and mounting brackets -->
+<path d="M242 44L240 50M258 44L260 50" stroke="#f8f4ed" stroke-width="2.2" opacity=".9"/>
+<path d="M238 50Q250 46 262 50" stroke="#f28a38" stroke-width="2.2"/>
+<ellipse cx="250" cy="53" rx="17.5" ry="5.8" stroke="#ff9a45" stroke-width="3.5"/>
+<path d="M233 53Q234 59 237 67L243 78Q250 81 257 78L263 67Q266 59 267 53" stroke="#f8f4ed" stroke-width="1.45" opacity=".92"/>
+<!-- Net cords and woven diamonds -->
+<path d="M236 57L246 76M242 57L249 79M250 58V80M258 57L251 79M264 57L254 76M237 63L263 63M240 69L260 69M244 75L256 75" stroke="#f8f4ed" stroke-width="1.05" opacity=".82"/>
+<path d="M237 57L263 57M240 70L260 70" stroke="#ffb66d" stroke-width=".8" opacity=".55"/>
 </g>
 <path d="M3 467H497" stroke="#fff" stroke-opacity=".12" stroke-width="5"/>
 </g>${o}</svg>`}
@@ -327,7 +336,7 @@ const PG={court:courtPg,stats,ranks,hist:histPg,drills:drillPg,plays,coach:coach
 function render(){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==(tab=='coach'?'court':tab)));$('main').innerHTML=PG[tab]()}
 render();if(!S.p.name)prof();
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script><script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=5',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}))</script><script>
 
 /* ZERO data export and upgraded local AI shooting analysis */
 (function(){
