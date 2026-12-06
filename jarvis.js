@@ -605,7 +605,8 @@
     S.manualWorkout = null;
     save();
   }
-  function finishManualWorkout() { if (!S.manualWorkout) return; saveManualWorkout(); render(); }\n  function startManualWorkout() {
+  function finishManualWorkout() { if (!S.manualWorkout) return; saveManualWorkout(); render(); }
+  function startManualWorkout() {
     if (active()) { alert('Finish your JARVIS workout before starting a manual workout.'); return; }
     if (S.manualWorkout) saveManualWorkout();
     S.manualWorkouts = Array.isArray(S.manualWorkouts) ? S.manualWorkouts : [];
@@ -642,7 +643,8 @@
     }
     return html;
   }
-  window.startManualWorkout = startManualWorkout;\n  window.finishManualWorkout = finishManualWorkout;
+  window.startManualWorkout = startManualWorkout;
+  window.finishManualWorkout = finishManualWorkout;
   window.viewManualWorkout = viewManualWorkout;
   window.toggleManualHistory = function(){window.hcShowWorkoutHistory=!window.hcShowWorkoutHistory;render();};
   const originalManualLg = window.lg;
