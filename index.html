@@ -66,16 +66,45 @@ select{width:100%;background:#0b0907;color:var(--tx);border:1px solid var(--ln);
 .drill{background:linear-gradient(135deg,#150e08d9,#1b1109b8),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' fill='none' stroke='%23ff7a1a' stroke-width='1.6' stroke-linecap='round' opacity='.4'%3E%3Ccircle cx='22' cy='24' r='10'/%3E%3Cpath d='M12 24h20M22 14v20M15 17q4 7 0 14M29 17q-4 7 0 14'/%3E%3Cpath d='M70 12h30v13H70zM74 25l4 14M96 25l-4 14M85 25v14M77 39h16'/%3E%3Ccircle cx='48' cy='92' r='11'/%3E%3Ccircle cx='48' cy='92' r='5'/%3E%3Ccircle cx='103' cy='100' r='7'/%3E%3Cpath d='M96 100h14M103 93v14'/%3E%3C/svg%3E");-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid #ff7a1a55;color:var(--tx);border-radius:18px;padding:16px 14px 12px;margin:12px 0;box-shadow:0 8px 24px #0009,inset 0 1px 0 #ffffff14}
 .drill:before{display:none}.drill h2{color:var(--tx)}.drill u{color:var(--g);border-color:var(--g)}.drill p{color:#e8dfd3}.drill .bar{background:#ffffff22}.drill .pb{background:#ff7a1a22;border:1px solid #ff7a1a66;color:var(--tx)}
 .fo{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;margin:0;padding:0;border:0;font-size:0;cursor:pointer}
+
+/* Refined Hoop Central visual system */
+:root{--bg:#080b0f;--pn:#11171e;--ln:#26313b;--tx:#f4f6f8;--mu:#929eaa;--g:#ff8a32;--r:#ef5361;--o:#eab45c;color-scheme:dark}
+body{background:radial-gradient(100% 48% at 50% -8%,#222c35 0%,#0b1016 48%,#080b0f 100%);font-family:Inter,system-ui,-apple-system,sans-serif}
+main{padding:12px 14px 24px;scrollbar-width:thin;scrollbar-color:#36414c transparent}
+nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:6px 5px calc(5px + env(safe-area-inset-bottom,0px));background:#090d12;border-top:1px solid #202a34;box-shadow:0 -8px 24px #0005}
+nav button{min-width:0;padding:10px 1px 8px;color:#8995a1;font:600 10px Inter,system-ui,sans-serif;letter-spacing:.015em;text-transform:none;border-radius:9px;transition:background .18s,color .18s}
+nav button.on{color:#ffad6c;background:#ff8a3215;text-shadow:none}
+nav i{display:none}
+.card{background:linear-gradient(155deg,#151d25,#10161d);border:1px solid #29343f;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 5px 18px #0002,inset 0 1px #ffffff08}
+h2{font-size:15px;letter-spacing:.055em;color:#e9edf1}
+.btn,.pb{background:#1b2630;border:1px solid #34414d;border-radius:11px;color:#e8edf1;font:600 12px Inter,system-ui,sans-serif;letter-spacing:.025em;text-transform:none;transition:transform .12s,background .12s,border-color .12s}
+.btn:active,.pb:active{transform:scale(.98)}
+.btn.on{background:#ff8a32;color:#1b120b;border-color:#ff8a32;box-shadow:0 4px 14px #ff8a322b}
+.seg{background:#0d1319;border-color:#26313b;border-radius:12px}
+.seg button{font:600 12px Inter,system-ui,sans-serif;text-transform:none;letter-spacing:0;border-radius:9px}
+.seg .on{background:#ff8a32;color:#1b120b}
+.badge{background:#151d25;border-color:#2b3742}
+.tile{background:#151d25;border-color:#2a3540;border-radius:14px;padding:12px 6px}
+.tile small{font-size:10px;letter-spacing:.07em;font-weight:650}
+.tile b{font-size:30px;font-variant-numeric:tabular-nums;letter-spacing:-.035em}
+.hint{font-size:11px;color:#83909d}
+.sc{font-size:14px;color:#ffad6c;text-shadow:none}
+.rk{border-color:#26313b;padding:12px 2px}
+.rk>b{font-size:24px;font-variant-numeric:tabular-nums}
+input,textarea,select{background:#0b1117;border-color:#2b3742;border-radius:11px}
+.drill{border:1px solid #2d3945;border-radius:15px;background:linear-gradient(145deg,#17212a,#10171e);box-shadow:0 6px 20px #0003;color:var(--tx);padding:16px;margin:10px 0}
+.drill:before{display:none}.drill h2{color:var(--tx)}.drill p{color:#b8c1ca}.drill .pb{background:#1d2933;border-color:#394653;color:#edf2f6}
+.logo{font-size:15px;letter-spacing:.08em}
+@media(min-width:700px){main{max-width:760px;width:100%;margin:0 auto}nav{justify-content:center}nav button{max-width:120px}}
 </style></head><body>
 <main></main>
 <nav>
-<button data-t="court" onclick="go('court')"><i>🏀</i>Court</button>
-<button data-t="stats" onclick="go('stats')"><i>📊</i>Stats</button>
-<button data-t="ranks" onclick="go('ranks')"><i>🏆</i>Spots</button>
-<button data-t="hist" onclick="go('hist')"><i>📍</i>History</button>
-<button data-t="drills" onclick="go('drills')"><i>📋</i>Drills</button>
-<button data-t="plays" onclick="go('plays')"><i>✏️</i>Plays</button>
-<button data-t="jarvis" onclick="go('jarvis')"><i>🤖</i>Jarvis</button>
+<button data-t="court" onclick="go('court')">Court</button>
+<button data-t="stats" onclick="go('stats')">Stats</button>
+<button data-t="hist" onclick="go('hist')">History</button>
+<button data-t="drills" onclick="go('drills')">Drills</button>
+<button data-t="plays" onclick="go('plays')">Plays</button>
+<button data-t="jarvis" onclick="go('jarvis')">Jarvis</button>
 </nav>
 <div id="ov"></div>
 <script>
@@ -94,8 +123,42 @@ const hc=p=>p==null?'#ffffff12':p>50?'#39ff1499':p>=30?'#ffb02099':'#ff2d4a99',c
 const mk=t=>{const d=new Date(t);return d.getFullYear()*12+d.getMonth()};
 const seg=(o,c,f)=>`<div class="seg">${o.map(([v,l])=>`<button class="${v==c?'on':''}" onclick="${f}('${v}')">${l}</button>`).join('')}</div>`;
 const setM=v=>{S.mode=v;pend=null;save();render()},setF=v=>{filt=v;rs=0;render()},setS=v=>{sub=v;rs=0;render()},go=t=>{tab=t;rs=0;render();$('main').scrollTop=0};
-const hd=()=>`<div class="row" style="margin-bottom:8px"><button class="badge" onclick="prof()">${ava(30)}<b class="D">#${esc(S.p.num||'0')}</b><span>${esc(S.p.name||'Set up player')}</span><em>${S.p.pos}</em></button><span class="g1"></span><b class="D logo">🏀 Hoop <span style="color:var(--g)">Central</span></b></div>`;
-function court(u='',o='',a=''){return `<svg viewBox="0 0 500 470" ${a}><defs><pattern id="wd" width="26" height="470" patternUnits="userSpaceOnUse"><rect width="26" height="470" fill="#93531e"/><path d="M0 0V470" stroke="#0007" stroke-width="2"/><path d="M13 0V470" stroke="#fff1"/></pattern><clipPath id="i3"><path d="M30 0V141.5A237.5 237.5 0 0 0 470 141.5V0Z"/></clipPath><clipPath id="o3"><path clip-rule="evenodd" d="M0 0H500V470H0ZM30 0V141.5A237.5 237.5 0 0 0 470 141.5V0Z"/></clipPath></defs><rect width="500" height="470" fill="url(#wd)"/><rect width="500" height="470" fill="#0006"/><rect x="170" width="160" height="190" fill="#b3123a55"/>${u}<g fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"><rect x="1.5" y="1.5" width="497" height="467"/><rect x="170" width="160" height="190"/><path d="M190 190A60 60 0 0 0 310 190M210 52A40 40 0 0 0 290 52M30 0V141.5A237.5 237.5 0 0 0 470 141.5V0M190 470A60 60 0 0 1 310 470"/><path stroke-dasharray="8 8" d="M190 190A60 60 0 0 1 310 190"/><path d="M220 40H280" stroke-width="5"/><circle cx="250" cy="52" r="7.5" stroke="#ff7a1a" stroke-width="3.5"/></g>${o}</svg>`}
+const hd=()=>`<div class="row" style="margin-bottom:8px"><button class="badge" onclick="prof()">${ava(30)}<b class="D">#${esc(S.p.num||'0')}</b><span>${esc(S.p.name||'Set up player')}</span><em>${S.p.pos}</em></button><span class="g1"></span><b class="D logo">Hoop <span style="color:var(--g)">Central</span></b></div>`;
+function court(u='',o='',a=''){return \`<svg viewBox="0 0 500 470" \${a} role="img" aria-label="Basketball half court"><defs>
+<pattern id="wd" width="500" height="34" patternUnits="userSpaceOnUse">
+<rect width="500" height="34" fill="#a96d3b"/>
+<path d="M0 0H500" stroke="#75431f" stroke-width="1.3" opacity=".55"/>
+<path d="M0 17H500" stroke="#f0c28a" stroke-width=".8" opacity=".12"/>
+<path d="M0 8C90 4 150 13 250 8S410 4 500 10M0 27C120 22 170 31 300 25S430 24 500 29" stroke="#5f351d" stroke-width=".7" opacity=".18" fill="none"/>
+</pattern>
+<linearGradient id="floorShade" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".08"/><stop offset=".55" stop-color="#000" stop-opacity=".04"/><stop offset="1" stop-color="#000" stop-opacity=".23"/></linearGradient>
+<linearGradient id="paintFill" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d7a36d" stop-opacity=".32"/><stop offset="1" stop-color="#70421f" stop-opacity=".24"/></linearGradient>
+<clipPath id="floorClip"><rect width="500" height="470" rx="2"/></clipPath>
+</defs>
+<g clip-path="url(#floorClip)">
+<rect width="500" height="470" fill="url(#wd)"/>
+<g stroke="#4c2b18" stroke-width="1" opacity=".25"><path d="M0 34H500M0 68H500M0 102H500M0 136H500M0 170H500M0 204H500M0 238H500M0 272H500M0 306H500M0 340H500M0 374H500M0 408H500M0 442H500"/></g>
+<g stroke="#efc38f" stroke-width=".7" opacity=".11"><path d="M72 0V470M188 0V470M322 0V470M438 0V470"/></g>
+<rect width="500" height="470" fill="url(#floorShade)"/>
+<path d="M170 0H330V190H170Z" fill="url(#paintFill)"/>
+\${u}
+<g fill="none" stroke="#f8f4ed" stroke-width="2.8" stroke-linejoin="round" opacity=".94">
+<rect x="2" y="2" width="496" height="466"/>
+<path d="M30 0V141.5A237.5 237.5 0 0 0 470 141.5V0"/>
+<rect x="170" y="0" width="160" height="190"/>
+<path d="M190 190A60 60 0 0 0 310 190"/>
+<path d="M190 190A60 60 0 0 1 310 190" stroke-dasharray="7 7" opacity=".7"/>
+<path d="M190 470A60 60 0 0 1 310 470"/>
+</g>
+<g fill="none" stroke="#f8f4ed" stroke-width="2" opacity=".9">
+<path d="M218 36H282" stroke-width="3.5"/>
+<path d="M220 38L224 46M280 38L276 46" opacity=".6"/>
+<ellipse cx="250" cy="53" rx="12.5" ry="5.2" stroke="#f28a38" stroke-width="3.5"/>
+<path d="M238 53L241 66M262 53L259 66M244 55L246 68M256 55L254 68" stroke-width="1.1" opacity=".8"/>
+<path d="M244 68Q250 73 256 68" stroke-width="1.1" opacity=".8"/>
+</g>
+<path d="M3 467H497" stroke="#fff" stroke-opacity=".12" stroke-width="5"/>
+</g>\${o}</svg>\`}
 const sp=(s,e)=>{const p=s.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(s.getScreenCTM().inverse());return[q.x,q.y]};
 function agg(md,gm){const f=x=>(!md||x.md==md)&&(!gm||x.g==gm),sh=S.shots.filter(f),es=S.ev.filter(f),mm=l=>({m:l.filter(x=>x.m).length,a:l.length}),ft=es.filter(e=>e.k=='ft');return{fg:mm(sh),t3:mm(sh.filter(s=>s.p==3)),ft:mm(ft),pts:sh.filter(s=>s.m&&s.md=='g').reduce((a,s)=>a+s.p,0)+ft.filter(e=>e.m&&e.md=='g').length,...['ast','stl','reb','blk','tov'].reduce((o,k)=>({...o,[k]:es.filter(e=>e.k==k&&e.md=='g').length}),{}),gp:new Set([...sh,...es].filter(x=>x.md=='g').map(x=>x.g)).size}}
 const zs=l=>{const a=Z.map(()=>({m:0,a:0}));l.forEach(s=>{a[s.z].a++;a[s.z].m+=s.m});return a};
@@ -116,7 +179,7 @@ function cel(p){const o=document.createElement('div');o.className='cel';o.innerH
 const flt=()=>seg([['','All'],['p','Practice'],['g','Game']],filt,'setF');
 function stats(){return hd()+flt()+seg([['over','Overview'],['heat','Hotspots'],['trend','Trend']],sub,'setS')+({over,heat,trend})[sub]()}
 function over(){const a=agg(filt),g=agg('g'),p=agg('p'),P=o=>pct(o.m,o.a),T=(l,v,s='',c='#fff')=>`<div class="tile"><small>${l}</small><b class="D" style="color:${c}">${v}</b><small>${s}</small></div>`,av=v=>g.gp?(v/g.gp).toFixed(1):'–',gd=gstat(),hi=k=>gd.length?Math.max(...gd.map(x=>x[k])):'–',bf=gd.filter(x=>x.fa>=5),bfg=bf.length?Math.max(...bf.map(x=>x.fg))+'%':'–',tv=gd.length?Math.min(...gd.map(x=>x.tov)):'–',pq=filt=='p',rl=pq?[['ft','Free throws'],['sh','Shots'],['all','Everything']]:[['ft','Free throws'],['ast','Assists'],['reb','Rebounds'],['stl','Steals'],['blk','Blocks'],['tov','Turnovers'],['sh','Shots'],['all','Everything']];
-return `<div class="grid">${T('FG%',F(P(a.fg)),a.fg.m+'/'+a.fg.a,col(P(a.fg)))}${T('3PT%',F(P(a.t3)),a.t3.m+'/'+a.t3.a,col(P(a.t3)))}${T('FT%',F(P(a.ft)),a.ft.m+'/'+a.ft.a,col(P(a.ft)))}${pq?'':T('Points',a.pts)+T('Rebounds',a.reb)+T('Assists',a.ast)+T('Steals',a.stl)+T('Blocks',a.blk)+T('Turnovers',a.tov)}</div>`+(pq?'<div class="hint">Practice only counts FG%, 3PT% and FT%.</div>':`<div class="hint" style="margin-top:-4px">Points, rebounds, assists, steals, blocks and turnovers count games only.</div><div class="card"><h2>Game averages (${g.gp} games)</h2><div class="grid" style="margin:0">${T('PPG',av(g.pts))}${T('RPG',av(g.reb))}${T('APG',av(g.ast))}${T('SPG',av(g.stl))}${T('BPG',av(g.blk))}${T('TPG',av(g.tov))}</div></div><div class="card"><h2>Career highs (games)</h2><div class="grid" style="margin:0">${T('Points',hi('pts'))}${T('Rebounds',hi('reb'))}${T('Assists',hi('ast'))}${T('Steals',hi('stl'))}${T('Blocks',hi('blk'))}${T('Best FG%',bfg,'5+ shots')}</div><div class="hint" style="margin-top:8px">Career low turnovers in a game: <b style="color:var(--g)">${tv}</b></div></div>`)+`<div class="card"><h2>Practice vs game</h2><table><tr><th></th><th>Practice</th><th>Game</th></tr>${[['FG%','fg'],['3PT%','t3'],['FT%','ft']].map(([l,k])=>`<tr><td>${l}</td><td style="color:${col(P(p[k]))}">${F(P(p[k]))}</td><td style="color:${col(P(g[k]))}">${F(P(g[k]))}</td></tr>`).join('')}</table></div>
+return `<div class="grid">${T('FG%',F(P(a.fg)),a.fg.m+'/'+a.fg.a,col(P(a.fg)))}${T('3PT%',F(P(a.t3)),a.t3.m+'/'+a.t3.a,col(P(a.t3)))}${T('FT%',F(P(a.ft)),a.ft.m+'/'+a.ft.a,col(P(a.ft)))}${pq?'':T('Points',a.pts)+T('Rebounds',a.reb)+T('Assists',a.ast)+T('Steals',a.stl)+T('Blocks',a.blk)+T('Turnovers',a.tov)}</div>`+(pq?'':`<div class="card"><h2>Game averages (${g.gp} games)</h2><div class="grid" style="margin:0">${T('PPG',av(g.pts))}${T('RPG',av(g.reb))}${T('APG',av(g.ast))}${T('SPG',av(g.stl))}${T('BPG',av(g.blk))}${T('TPG',av(g.tov))}</div></div><div class="card"><h2>Career highs (games)</h2><div class="grid" style="margin:0">${T('Points',hi('pts'))}${T('Rebounds',hi('reb'))}${T('Assists',hi('ast'))}${T('Steals',hi('stl'))}${T('Blocks',hi('blk'))}${T('Best FG%',bfg,'5+ shots')}</div></div>`)+`<div class="card"><h2>Practice vs game</h2><table><tr><th></th><th>Practice</th><th>Game</th></tr>${[['FG%','fg'],['3PT%','t3'],['FT%','ft']].map(([l,k])=>`<tr><td>${l}</td><td style="color:${col(P(p[k]))}">${F(P(p[k]))}</td><td style="color:${col(P(g[k]))}">${F(P(g[k]))}</td></tr>`).join('')}</table></div>
 <div class="card"><h2>Reset stats (${filt=='p'?'practice only':filt=='g'?'game only':'all modes'})</h2><div class="row wrap">${rl.map(([k,l])=>`<button class="btn ${rs==k?'warn':''}" style="flex:1 1 30%" onclick="rst('${k}')">${rs==k?'Tap again':l}</button>`).join('')}</div><div class="hint">Only clears the mode picked at the top. Tap twice to confirm.</div></div><button class="btn" style="width:100%" onclick="demo()">Load demo data</button>`}
 function heat(){const z=zs(S.shots.filter(s=>!filt||s.md==filt));return `<div class="card" style="padding:5px">${court(R.map(([x,y,w,h,c],i)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" clip-path="url(#${c}3)" fill="${hc(pct(z[i].m,z[i].a))}"/>`).join(''),`<g text-anchor="middle" font-family="Oswald,sans-serif" font-weight="700" fill="#fff" stroke="#000c" stroke-width="3" paint-order="stroke">${C.map(([x,y],i)=>z[i].a?`<text x="${x}" y="${y}" font-size="17">${pct(z[i].m,z[i].a)}%</text><text x="${x}" y="${y+15}" font-size="11">${z[i].m}/${z[i].a}</text>`:'').join('')}</g>`,'style="width:100%;max-height:62dvh;display:block"')}</div><div class="hint"><i class="dt" style="background:var(--r)"></i>Under 30%<i class="dt" style="background:var(--o)"></i>30–50%<i class="dt" style="background:#39ff14"></i>Over 50%</div>`}
 function trend(){const c=mk(Date.now()),nm=k=>new Date(Math.floor(k/12),k%12).toLocaleString('en',{month:'long'}),M=k=>{const sh=S.shots.filter(s=>mk(s.t)==k&&(!filt||s.md==filt)),ft=S.ev.filter(e=>e.k=='ft'&&mk(e.t)==k&&(!filt||e.md==filt)),t3=sh.filter(s=>s.p==3),n=l=>l.filter(x=>x.m).length;return[['FG%',pct(n(sh),sh.length)],['3PT%',pct(n(t3),t3.length)],['FT%',pct(n(ft),ft.length)]]},cu=M(c),pv=M(c-1);
