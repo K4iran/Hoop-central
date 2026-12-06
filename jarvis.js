@@ -1,0 +1,607 @@
+/* Hoop Central — Jarvis shooting workouts */
+(function () {
+  'use strict';
+
+  const $j = function (selector) { return document.querySelector(selector); };
+  const clone = function (value) { return JSON.parse(JSON.stringify(value)); };
+  const numberWords = { zero:'0', one:'1', two:'2', three:'3', four:'4', five:'5', six:'6', seven:'7', eight:'8', nine:'9', ten:'10' };
+  const catalog = [
+    { id:'left-corner-3', name:'Left Corner 3', x:15, y:70, p:3, aliases:['left corner 3','left corner','left baseline 3'] },
+    { id:'left-wing-3', name:'Left Wing 3', x:85, y:300, p:3, aliases:['left wing 3','left wing','left slot 3'] },
+    { id:'top-key-3', name:'Top of Key 3', x:250, y:350, p:3, aliases:['top of key 3','top of key','top key 3','top key','straight on 3','straight away 3'] },
+    { id:'right-wing-3', name:'Right Wing 3', x:415, y:300, p:3, aliases:['right wing 3','right wing','right slot 3'] },
+    { id:'right-corner-3', name:'Right Corner 3', x:485, y:70, p:3, aliases:['right corner 3','right corner','right baseline 3'] },
+    { id:'left-midrange', name:'Left Mid-Range', x:85, y:150, p:2, aliases:['left midrange','left mid range','left elbow'] },
+    { id:'top-midrange', name:'Top Mid-Range', x:250, y:230, p:2, aliases:['top midrange','top mid range','free throw line extended','top of the paint'] },
+    { id:'right-midrange', name:'Right Mid-Range', x:415, y:150, p:2, aliases:['right midrange','right mid range','right elbow'] },
+    { id:'paint', name:'Paint', x:250, y:105, p:2, aliases:['paint','in the paint','middle of the paint','paint area'] },
+    { id:'free-throw', name:'Free Throw Line', x:250, y:190, p:1, aliases:['free throw','free throws','free throw line','foul line'] },
+    { id:'left-block', name:'Left Block', x:220, y:82, p:2, aliases:['left block','left side of the rim','left side rim','mikan left'] },
+    { id:'right-block', name:'Right Block', x:280, y:82, p:2, aliases:['right block','right side of the rim','right side rim','mikan right'] }
+  ];
+
+  const mikan = {
+    t:'Mikan Drill',
+    d:'Alternate finishes from the left and right side of the basket. Call your running makes and attempts, then say “next spot” to switch sides.',
+    g:20, m:0, preset:'mikan',
+    spots:[catalog[10], catalog[11]]
+  };
+  const defaultDrills = [
+    { t:'Free Throw Ladder', d:'Build consistency at the free-throw line.', g:20, m:0, preset:'free-throw', spots:[catalog[9]] },
+    { t:'Corner 3 Catch & Shoot', d:'Work both corners. Change sides with “next spot”.', g:25, m:0, preset:'corners', spots:[catalog[0],catalog[4]] },
+    { t:'Spot-Up 3s', d:'Work around the arc, one location at a time.', g:25, m:0, preset:'five-out', spots:[catalog[0],catalog[1],catalog[2],catalog[3],catalog[4]] }
+  ];
+
+  const Jarvis = {
+    rec:null, wantListening:false, listening:false, speaking:false, lastResponse:'',
+    lastCommand:'', error:'', undo:null, lastCompletedId:null, recognitionSupported:false
+  };
+
+  function ensureData() {
+    if (!Array.isArray(S.workouts)) S.workouts = [];
+    if (!Array.isArray(S.drills)) S.drills = [];
+    S.drills.forEach(function (drill) {
+      if (!Array.isArray(drill.spots)) {
+        const name = String(drill.t || '').toLowerCase();
+        if (name.indexOf('free throw') >= 0) drill.spots = [catalog[9]];
+        else if (name.indexOf('corner') >= 0) drill.spots = [catalog[0], catalog[4]];
+        else drill.spots = [];
+      }
+    });
+    const presetNames = ['Mikan Drill','Spot-Up 3s'];
+    defaultDrills.forEach(function (preset) {
+      if (presetNames.indexOf(preset.t) >= 0 && !S.drills.some(function (d) { return d.t === preset.t; })) {
+        S.drills.push(clone(preset));
+      }
+    });
+    if (S.drills.some(function (d) { return d.t === 'Mikan Drill'; })) {
+      const m = S.drills.find(function (d) { return d.t === 'Mikan Drill'; });
+      if (!Array.isArray(m.spots) || !m.spots.length) m.spots = clone(mikan.spots);
+    }
+    save();
+  }
+
+  function normalise(text) {
+    let value = String(text || '').toLowerCase().replace(/[’']/g, '').replace(/-/g, ' ').replace(/[,.!?]/g, ' ').replace(/\s+/g, ' ').trim();
+    Object.keys(numberWords).forEach(function (word) {
+      value = value.replace(new RegExp('\\b' + word + '\\b', 'g'), numberWords[word]);
+    });
+    return value;
+  }
+
+  function matchSpot(text) {
+    const value = normalise(text);
+    const entries = [];
+    catalog.forEach(function (spot) {
+      spot.aliases.concat([spot.name.toLowerCase()]).forEach(function (alias) {
+        entries.push({ spot:spot, alias:normalise(alias) });
+      });
+    });
+    entries.sort(function (a,b) { return b.alias.length - a.alias.length; });
+    for (let i=0;i<entries.length;i++) {
+      if (value.indexOf(entries[i].alias) >= 0) return entries[i].spot;
+    }
+    return null;
+  }
+
+  function total(w) {
+    return (w.spots || []).reduce(function (sum, spot) {
+      sum.makes += Number(spot.makes || 0);
+      sum.attempts += Number(spot.attempts || 0);
+      return sum;
+    }, { makes:0, attempts:0 });
+  }
+
+  function active() {
+    return S.activeWorkout && S.activeWorkout.status === 'active' ? S.activeWorkout : null;
+  }
+
+  function spotRecord(template) {
+    return {
+      id:template.id, name:template.name, x:template.x, y:template.y, p:template.p || 2,
+      makes:0, attempts:0, seriesMakes:0, seriesAttempts:0, history:[]
+    };
+  }
+
+  function selectSpot(template, quiet) {
+    const workout = active();
+    if (!workout || !template) return false;
+    let spot = workout.spots.find(function (item) { return item.id === template.id; });
+    if (!spot) {
+      spot = spotRecord(template);
+      workout.spots.push(spot);
+    }
+    if (workout.currentSpotId !== spot.id) {
+      spot.seriesMakes = 0;
+      spot.seriesAttempts = 0;
+    }
+    workout.currentSpotId = spot.id;
+    workout.currentSpotName = spot.name;
+    workout.updatedAt = Date.now();
+    save();
+    if (!quiet) {
+      Jarvis.undo = null;
+      say('Got it. ' + spot.name + (spot.p === 3 ? ', three pointer.' : spot.p === 1 ? '.' : ', two pointer.'));
+    }
+    renderJarvisIfVisible();
+    return true;
+  }
+
+  function selectNextSpot() {
+    const workout = active();
+    if (!workout) return say('Start a workout first.');
+    const templates = workout.templateSpots && workout.templateSpots.length ? workout.templateSpots : catalog;
+    const currentIndex = templates.findIndex(function (s) { return s.id === workout.currentSpotId; });
+    const next = templates[(currentIndex + 1 + templates.length) % templates.length];
+    selectSpot(next, false);
+  }
+
+  function attachDrill(drill) {
+    const workout = active();
+    if (!workout || !drill) return false;
+    const templates = Array.isArray(drill.spots) ? drill.spots : [];
+    workout.drillId = drill.id || drill.t;
+    workout.drillName = drill.t;
+    workout.title = drill.t;
+    workout.templateSpots = clone(templates);
+    workout.updatedAt = Date.now();
+    if (templates.length) selectSpot(templates[0], true);
+    save();
+    say(templates.length ? drill.t + ' selected. Starting at ' + templates[0].name + '.' : drill.t + ' selected. Tell me your first shooting location.');
+    renderJarvisIfVisible();
+    return true;
+  }
+
+  function startWorkout(drill) {
+    if (active()) {
+      alert('Finish your current workout before starting another one.');
+      return;
+    }
+    Jarvis.undo = null;
+    const templates = drill && Array.isArray(drill.spots) ? clone(drill.spots) : [];
+    S.activeWorkout = {
+      id:'workout-' + Date.now(),
+      title:drill ? drill.t : 'Shooting Workout',
+      drillId:drill ? (drill.id || drill.t) : null,
+      drillName:drill ? drill.t : '',
+      type:drill ? 'drill' : 'open',
+      status:'active',
+      startedAt:Date.now(),
+      endedAt:null,
+      templateSpots:templates,
+      currentSpotId:null,
+      currentSpotName:'',
+      spots:[],
+      commands:[]
+    };
+    save();
+    go('jarvis');
+    if (drill && templates.length) selectSpot(templates[0], true);
+    startListening();
+    say(drill ? 'Workout started. ' + drill.t + '. ' + (templates.length ? 'Starting at ' + templates[0].name + '.' : 'Tell me your first location.') : 'New workout started. Tell me your first shooting location.');
+    renderJarvisIfVisible();
+  }
+
+  function finishWorkout() {
+    const workout = active();
+    if (!workout) return;
+    stopListening();
+    workout.status = 'complete';
+    workout.endedAt = Date.now();
+    workout.updatedAt = workout.endedAt;
+    const saved = clone(workout);
+    S.workouts.unshift(saved);
+    S.activeWorkout = null;
+    Jarvis.lastCompletedId = saved.id;
+    Jarvis.undo = null;
+    save();
+    say('Workout saved. You made ' + total(saved).makes + ' out of ' + total(saved).attempts + '.');
+    go('jarvis');
+  }
+
+  function recordCumulative(makes, attempts, correction) {
+    const workout = active();
+    if (!workout) return say('Start a new workout first.');
+    const spot = workout.spots.find(function (item) { return item.id === workout.currentSpotId; });
+    if (!spot) return say('Tell me your shooting location first.');
+    if (makes < 0 || attempts < 1 || makes > attempts) return say('That score does not look right. Try makes out of attempts.');
+    Jarvis.undo = clone(workout);
+    const oldMakes = Number(spot.seriesMakes || 0);
+    const oldAttempts = Number(spot.seriesAttempts || 0);
+    if (correction) {
+      spot.makes = Math.max(0, Number(spot.makes || 0) - oldMakes + makes);
+      spot.attempts = Math.max(0, Number(spot.attempts || 0) - oldAttempts + attempts);
+      spot.seriesMakes = makes;
+      spot.seriesAttempts = attempts;
+    } else {
+      const addMakes = makes - oldMakes;
+      const addAttempts = attempts - oldAttempts;
+      if (addMakes < 0 || addAttempts < 0 || addMakes > addAttempts) {
+        Jarvis.undo = null;
+        return say('That is lower than the previous running score. Say correction, then your new score.');
+      }
+      spot.makes += addMakes;
+      spot.attempts += addAttempts;
+      spot.seriesMakes = makes;
+      spot.seriesAttempts = attempts;
+    }
+    spot.history.push({ at:Date.now(), seriesMakes:makes, seriesAttempts:attempts, correction:!!correction });
+    workout.updatedAt = Date.now();
+    workout.commands.push({ at:Date.now(), text:makes + ' for ' + attempts, spot:spot.name });
+    save();
+    const misses = Math.max(0, attempts - makes);
+    say(spot.name + '. ' + makes + ' for ' + attempts + ' this set. ' + spot.makes + ' makes, ' + (spot.attempts - spot.makes) + ' misses total.');
+    renderJarvisIfVisible();
+  }
+
+  function manualShot(made) {
+    const workout = active();
+    if (!workout) return alert('Start a workout first.');
+    const spot = workout.spots.find(function (item) { return item.id === workout.currentSpotId; });
+    if (!spot) return alert('Select a shooting location first.');
+    Jarvis.undo = clone(workout);
+    spot.attempts += 1;
+    spot.seriesAttempts += 1;
+    if (made) { spot.makes += 1; spot.seriesMakes += 1; }
+    spot.history.push({ at:Date.now(), manual:true, made:!!made });
+    workout.updatedAt = Date.now();
+    save();
+    renderJarvisIfVisible();
+  }
+
+  function undoLast() {
+    const workout = active();
+    if (!workout || !Jarvis.undo) return say('There is nothing to undo yet.');
+    S.activeWorkout = clone(Jarvis.undo);
+    Jarvis.undo = null;
+    save();
+    say('Last score update undone.');
+    renderJarvisIfVisible();
+  }
+
+  function startListening() {
+    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!Recognition) {
+      Jarvis.error = 'Voice recognition is not supported in this browser. Use the manual command box or shot buttons.';
+      Jarvis.wantListening = false;
+      renderJarvisIfVisible();
+      return;
+    }
+    Jarvis.recognitionSupported = true;
+    Jarvis.wantListening = true;
+    Jarvis.error = '';
+    if (Jarvis.rec) { try { Jarvis.rec.onend = null; Jarvis.rec.stop(); } catch (e) {} }
+    const rec = new Recognition();
+    Jarvis.rec = rec;
+    rec.lang = 'en-GB';
+    rec.continuous = true;
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+    rec.onstart = function () { Jarvis.listening = true; Jarvis.error = ''; renderJarvisIfVisible(); };
+    rec.onresult = function (event) {
+      for (let i=event.resultIndex;i<event.results.length;i++) {
+        if (!event.results[i].isFinal) continue;
+        const transcript = event.results[i][0].transcript || '';
+        Jarvis.lastCommand = transcript;
+        handleCommand(transcript);
+      }
+    };
+    rec.onerror = function (event) {
+      if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+        Jarvis.wantListening = false;
+        Jarvis.error = 'Microphone permission was blocked. Allow microphone access for this site in your browser settings.';
+      } else if (event.error !== 'no-speech' && event.error !== 'aborted') {
+        Jarvis.error = 'Voice recognition issue: ' + event.error + '. You can still enter commands manually.';
+      }
+      renderJarvisIfVisible();
+    };
+    rec.onend = function () {
+      Jarvis.listening = false;
+      if (Jarvis.wantListening && !Jarvis.speaking && active()) {
+        setTimeout(function () { if (Jarvis.wantListening && !Jarvis.speaking && active()) startListening(); }, 450);
+      } else renderJarvisIfVisible();
+    };
+    try { rec.start(); }
+    catch (error) {
+      Jarvis.listening = false;
+      Jarvis.error = 'Could not start the microphone. Tap Listen again and check browser permissions.';
+      renderJarvisIfVisible();
+    }
+  }
+
+  function stopListening() {
+    Jarvis.wantListening = false;
+    Jarvis.listening = false;
+    if (Jarvis.rec) {
+      try { Jarvis.rec.onend = null; Jarvis.rec.stop(); } catch (e) {}
+      Jarvis.rec = null;
+    }
+    renderJarvisIfVisible();
+  }
+
+  function say(message) {
+    Jarvis.lastResponse = message;
+    renderJarvisIfVisible();
+    if (!('speechSynthesis' in window) || typeof window.SpeechSynthesisUtterance !== 'function') return;
+    Jarvis.speaking = true;
+    if (Jarvis.rec) { try { Jarvis.rec.stop(); } catch (e) {} }
+    try {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(message);
+      utterance.lang = 'en-GB';
+      utterance.rate = 1.02;
+      utterance.pitch = 0.9;
+      utterance.onend = function () {
+        Jarvis.speaking = false;
+        if (Jarvis.wantListening && active()) startListening();
+      };
+      utterance.onerror = function () {
+        Jarvis.speaking = false;
+        if (Jarvis.wantListening && active()) startListening();
+      };
+      window.speechSynthesis.speak(utterance);
+    } catch (e) {
+      Jarvis.speaking = false;
+    }
+  }
+
+  function handleCommand(raw) {
+    const value = normalise(raw);
+    const workout = active();
+    if (!workout) {
+      const named = S.drills.find(function (d) { return value.indexOf(normalise(d.t)) >= 0; });
+      if (named) return startWorkout(named);
+      if (/new workout|start workout|begin workout/.test(value)) return startWorkout(null);
+      return say('Press New Workout or say the name of a saved drill to begin.');
+    }
+    workout.commands.push({ at:Date.now(), text:String(raw) });
+    if (/end workout|finish workout|stop workout|save workout/.test(value)) return finishWorkout();
+    if (/undo last|undo that|take that back/.test(value)) return undoLast();
+    if (/stop listening|mute jarvis|microphone off/.test(value)) { stopListening(); return say('Voice control paused.'); }
+    if (/start listening|listen again|jarvis listen/.test(value)) { startListening(); return say('Listening.'); }
+
+    const drill = S.drills.find(function (d) {
+      const title = normalise(d.t);
+      return title.length > 2 && value.indexOf(title) >= 0;
+    });
+    if (drill) {
+      if (total(workout).attempts === 0) return attachDrill(drill);
+      return say('Finish this workout before switching drills.');
+    }
+
+    const spot = matchSpot(value);
+    const nextWithName = value.match(/next spot (?:is |to )?(.+)/);
+    if (spot) {
+      selectSpot(spot, true);
+      if (!nextWithName && !/\d+\s*(?:for|out of|of)\s*\d+/.test(value)) {
+        say('Got it. ' + spot.name + (spot.p === 3 ? ', three pointer.' : '.'));
+        return;
+      }
+    } else if (/next spot|next location|change spot/.test(value)) {
+      selectNextSpot();
+      return;
+    }
+
+    const scoreText = value.replace(/\b(?:correction|correct that|actually)\b/g, '').trim();
+    const score = scoreText.match(/(\d+)\s*(?:for|out of|of)\s*(\d+)/);
+    if (score) return recordCumulative(Number(score[1]), Number(score[2]), /\bcorrection\b|\bactually\b/.test(value));
+    if (/left wing|right wing|corner|top of key|paint|block|free throw|midrange|mid range/.test(value)) return say('Location selected. Now call your running score, like 3 for 5.');
+    say('I heard you. Try a location, a running score like 3 for 5, next spot, undo last, or end workout.');
+  }
+
+  function manualCommand() {
+    const input = $j('#jarvisCommand');
+    if (!input || !input.value.trim()) return;
+    const text = input.value.trim();
+    input.value = '';
+    handleCommand(text);
+  }
+
+  function chartHtml(workout) {
+    if (!workout || !workout.spots || !workout.spots.length) {
+      return '<div class="hint">Your shooting chart will build as you log locations and attempts.</div>';
+    }
+    const overlays = workout.spots.map(function (spot) {
+      const percentage = spot.attempts ? Math.round(spot.makes / spot.attempts * 100) : null;
+      const color = percentage == null ? '#a89b8c' : percentage >= 60 ? '#39ff14' : percentage >= 40 ? '#ffb020' : '#ff2d4a';
+      const label = percentage == null ? '—' : percentage + '%';
+      return '<g transform="translate(' + spot.x + ' ' + spot.y + ')">' +
+        '<circle r="20" fill="#080706" fill-opacity=".78" stroke="' + color + '" stroke-width="3"/>' +
+        '<circle r="15" fill="' + color + '" fill-opacity=".2"/>' +
+        '<text x="0" y="4" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">' + label + '</text>' +
+        '</g>';
+    }).join('');
+    return '<div class="card" style="padding:5px"><div class="hint">Workout heatmap · percentage at each location</div>' +
+      court('', overlays, 'style="width:100%;max-height:54dvh;display:block"') +
+      '<div class="hint"><span style="color:#39ff14">●</span> 60%+ &nbsp; <span style="color:#ffb020">●</span> 40–59% &nbsp; <span style="color:#ff2d4a">●</span> Below 40%</div></div>';
+  }
+
+  function workoutStats(workout) {
+    const sums = total(workout);
+    const pct = sums.attempts ? Math.round(sums.makes / sums.attempts * 100) + '%' : '—';
+    return '<div class="grid">' +
+      '<div class="tile"><small>MAKES</small><b class="D">' + sums.makes + '</b></div>' +
+      '<div class="tile"><small>ATTEMPTS</small><b class="D">' + sums.attempts + '</b></div>' +
+      '<div class="tile"><small>ACCURACY</small><b class="D" style="color:var(--g)">' + pct + '</b></div></div>';
+  }
+
+  function spotRows(workout) {
+    return (workout.spots || []).map(function (spot) {
+      const pct = spot.attempts ? Math.round(spot.makes / spot.attempts * 100) : null;
+      const misses = Math.max(0, spot.attempts - spot.makes);
+      return '<div class="rk"><b class="D" style="color:' + (pct == null ? 'var(--mu)' : pct >= 60 ? '#39ff14' : pct >= 40 ? '#ffb020' : '#ff2d4a') + '">' + (pct == null ? '—' : pct + '%') + '</b>' +
+        '<div class="g1"><div class="row"><b>' + esc(spot.name) + '</b><span class="g1"></span><span>' + spot.makes + '/' + spot.attempts + '</span></div>' +
+        '<div class="hint" style="text-align:left">Makes ' + spot.makes + ' · Misses ' + misses + '</div>' +
+        '<div class="bar"><i style="width:' + (pct || 0) + '%;background:' + (pct == null ? 'var(--mu)' : pct >= 60 ? '#39ff14' : pct >= 40 ? '#ffb020' : '#ff2d4a') + '"></i></div></div></div>';
+    }).join('');
+  }
+
+  function jarvisPg() {
+    ensureData();
+    const workout = active();
+    const completed = S.workouts || [];
+    let html = hd() + '<div class="row" style="justify-content:space-between;margin:8px 0"><h2 style="font-size:22px">JARVIS WORKOUTS</h2><span class="badge"><b class="D">●</b><em>Voice shooting assistant</em></span></div>';
+    if (!workout) {
+      html += '<div class="card"><h2>Start a fresh session</h2><div class="hint" style="text-align:left">Every new workout gets its own empty court chart. Your old workouts stay saved in History.</div>' +
+        '<button class="btn on" style="width:100%;margin-top:8px" onclick="startJarvisWorkout()">＋ New Workout</button></div>';
+      html += '<div class="card"><h2>Saved drills</h2><div class="hint" style="text-align:left">Choose a drill or say its name after starting a blank workout. Jarvis will load its shooting locations.</div>' +
+        (S.drills.length ? S.drills.map(function (d,i) {
+          const locs = (d.spots || []).map(function (s) { return s.name; }).join(' · ') || 'Choose locations by voice';
+          return '<div class="rk"><div class="g1"><b>' + esc(d.t) + '</b><div class="hint" style="text-align:left">' + esc(locs) + '</div></div><button class="btn on" onclick="startJarvisDrill(' + i + ')">Start</button></div>';
+        }).join('') : '<div class="hint">Create a drill in the Drills tab first.</div>') + '</div>';
+      if (completed.length) {
+        html += '<div class="card"><h2>Recent workouts</h2>' + completed.slice(0,5).map(function (w) {
+          const t = total(w);
+          return '<div class="rk"><div class="g1"><b>' + esc(w.title || 'Shooting Workout') + '</b><div class="hint" style="text-align:left">' + new Date(w.startedAt).toLocaleDateString() + ' · ' + t.makes + '/' + t.attempts + ' (' + (t.attempts ? Math.round(t.makes/t.attempts*100) : 0) + '%)</div></div><button class="btn" onclick="openJarvisWorkout(\\'' + w.id + '\\')">View</button></div>';
+        }).join('') + '</div>';
+      }
+      return html;
+    }
+
+    const sums = total(workout);
+    const current = workout.spots.find(function (s) { return s.id === workout.currentSpotId; });
+    html += '<div class="card"><div class="row"><div class="g1"><h2>' + esc(workout.title) + '</h2><div class="hint" style="text-align:left">Started ' + new Date(workout.startedAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) + (workout.drillName ? ' · ' + esc(workout.drillName) : '') + '</div></div><span class="badge"><b class="D" style="background:' + (Jarvis.listening ? '#39ff14' : 'var(--mu)') + '">●</b><em>' + (Jarvis.listening ? 'LISTENING' : Jarvis.wantListening ? 'CONNECTING' : 'MIC OFF') + '</em></span></div>' +
+      '<div class="row wrap" style="margin-top:12px"><button class="btn ' + (Jarvis.wantListening ? '' : 'on') + ' g1" onclick="toggleJarvisListening()">' + (Jarvis.wantListening ? 'Ⅱ Pause listening' : '🎙 Start listening') + '</button><button class="btn warn" onclick="finishJarvisWorkout()">End workout</button></div>' +
+      (Jarvis.error ? '<div class="hint" style="color:#ffb020;text-align:left">' + esc(Jarvis.error) + '</div>' : '') +
+      '<div class="hint" style="text-align:left">Keep this page open while shooting. Phone browsers may pause speech recognition when the app is backgrounded or the screen locks.</div></div>';
+
+    html += workoutStats(workout);
+    html += '<div class="card"><h2>Current shooting spot</h2>' +
+      (current ? '<div class="row" style="align-items:flex-end"><div class="g1"><b style="font:700 22px Oswald, sans-serif">' + esc(current.name) + '</b><div class="hint" style="text-align:left">' + (current.p === 3 ? 'THREE POINTER' : current.p === 1 ? 'FREE THROW' : 'TWO POINTER') + '</div></div><div style="text-align:right"><b class="D" style="font-size:30px;color:var(--g)">' + current.makes + '/' + current.attempts + '</b><div class="hint">makes / attempts</div></div></div>' +
+       '<div class="row" style="margin-top:8px"><button class="btn g1" onclick="jarvisManualShot(1)">＋ Make</button><button class="btn g1" onclick="jarvisManualShot(0)">＋ Miss</button><button class="btn" onclick="jarvisUndo()">Undo</button></div>' :
+       '<div class="hint" style="text-align:left">Say a location, for example “Left wing three, Jarvis”.</div>') +
+      '</div>';
+
+    html += '<div class="card"><h2>Voice commands</h2><div class="hint" style="text-align:left">“Left wing three” · “1 for 1” · “1 out of 2” · “Next spot, top of key” · “Undo last” · “End workout”</div>' +
+      '<div class="row"><input id="jarvisCommand" placeholder="Type a command instead…" style="margin:0" onkeydown="if(event.key===\\'Enter\\')jarvisManualCommand()"><button class="btn on" onclick="jarvisManualCommand()">Send</button></div>' +
+      (Jarvis.lastCommand ? '<div class="hint" style="text-align:left">Heard: ' + esc(Jarvis.lastCommand) + '</div>' : '') +
+      (Jarvis.lastResponse ? '<div class="hint" style="text-align:left;color:var(--g)">Jarvis: ' + esc(Jarvis.lastResponse) + '</div>' : '') + '</div>';
+
+    if (workout.spots.length) {
+      html += chartHtml(workout);
+      html += '<div class="card"><h2>Spot-by-spot results</h2>' + spotRows(workout) + '</div>';
+    }
+    return html;
+  }
+
+  function completedWorkoutHtml(workout) {
+    const time = workout.startedAt ? new Date(workout.startedAt).toLocaleString() : '';
+    return '<div class="card"><div class="row"><div class="g1"><h2>' + esc(workout.title || 'Shooting Workout') + '</h2><div class="hint" style="text-align:left">' + esc(time) + (workout.drillName ? ' · ' + esc(workout.drillName) : '') + '</div></div><span class="badge"><b class="D">✓</b><em>Saved</em></span></div></div>' +
+      workoutStats(workout) + chartHtml(workout) + '<div class="card"><h2>Spot-by-spot results</h2>' + (workout.spots && workout.spots.length ? spotRows(workout) : '<div class="hint">No shots were logged in this workout.</div>') + '</div>';
+  }
+
+  function openWorkout(id) {
+    const workout = S.workouts.find(function (w) { return w.id === id; });
+    if (!workout) return;
+    window.jarvisViewedWorkout = workout;
+    renderJarvisIfVisible();
+  }
+
+  function renderJarvisIfVisible() {
+    if (typeof tab !== 'undefined' && tab === 'jarvis') render();
+  }
+
+  function startNewWorkout() { startWorkout(null); }
+  function startSavedDrill(index) { const drill = S.drills[index]; if (drill) startWorkout(drill); }
+  function toggleListening() { if (Jarvis.wantListening) stopListening(); else startListening(); }
+  function endWorkout() { finishWorkout(); }
+  function manualShotPublic(made) { manualShot(Number(made) === 1); }
+  function undoPublic() { undoLast(); }
+  function manualCommandPublic() { manualCommand(); }
+
+  function enhancedCourtPage() {
+    let html = originalCourtPage();
+    const header = hd();
+    const launcher = '<div class="card" style="border-color:#ff7a1a88"><div class="row"><div class="g1"><h2>Jarvis shooting workout</h2><div class="hint" style="text-align:left">Fresh session · voice logging · saved drill presets</div></div><button class="btn on" onclick="go(\\'jarvis\\')">Open Jarvis</button></div></div>';
+    html = html.replace(header, header + launcher);
+    if (S.mode === 'practice') html = html.replace(/<div class="sc">[\s\S]*?<\/div>/, '');
+    return html;
+  }
+
+  function enhancedDrillPage() {
+    ensureData();
+    let html = hd() + '<button class="btn on" style="width:100%;margin-bottom:8px" onclick="jarvisEditDrill(-1)">＋ New saved drill</button>';
+    if (!S.drills.length) return html + '<div class="hint">No saved drills yet.</div>';
+    html += S.drills.map(function (d,i) {
+      const locations = (d.spots || []).map(function (s) { return s.name; }).join(' · ') || 'Locations selected by voice during workout';
+      return '<div class="drill"><h2>' + esc(d.t) + '</h2><p>' + esc(d.d || '') + '</p>' +
+        '<div class="hint" style="text-align:left">' + esc(locations) + '</div>' +
+        '<div class="row" style="margin-top:9px;flex-wrap:wrap"><button class="pb" onclick="jarvisStartDrill(' + i + ')">▶ Start drill</button><button class="pb" onclick="jarvisEditDrill(' + i + ')">Edit</button><button class="pb" onclick="jarvisDeleteDrill(' + i + ')">Delete</button><span class="g1"></span><b class="D">' + (d.m || 0) + '/' + (d.g || 0) + '</b></div></div>';
+    }).join('');
+    return html;
+  }
+
+  function editDrill(index) {
+    ensureData();
+    const drill = index < 0 ? {t:'',d:'',g:20,m:0,spots:[]} : S.drills[index];
+    const chosen = (drill.spots || []).map(function (s) { return s.id; });
+    const options = catalog.map(function (spot) {
+      return '<label style="display:flex;align-items:center;gap:8px;padding:7px 2px;border-bottom:1px solid var(--ln)"><input class="jarvisDrillSpot" type="checkbox" value="' + spot.id + '" ' + (chosen.indexOf(spot.id) >= 0 ? 'checked' : '') + ' style="width:18px;height:18px;margin:0;flex:none"><span>' + esc(spot.name) + '</span><span class="g1"></span><small style="color:var(--mu)">' + (spot.p === 3 ? '3PT' : spot.p === 1 ? 'FT' : '2PT') + '</small></label>';
+    }).join('');
+    document.querySelector('#ov').innerHTML = '<div class="sheet" style="max-height:88dvh;overflow-y:auto"><h2>' + (index < 0 ? 'New saved drill' : 'Edit saved drill') + '</h2>' +
+      '<input id="jarvisDrillTitle" placeholder="Drill name" value="' + esc(drill.t || '') + '">' +
+      '<textarea id="jarvisDrillDescription" rows="3" placeholder="What are you working on?">' + esc(drill.d || '') + '</textarea>' +
+      '<div class="row"><span style="color:var(--mu)">Target makes</span><input id="jarvisDrillGoal" type="number" min="1" value="' + Math.max(1, Number(drill.g || 20)) + '" style="margin:0"></div>' +
+      '<h2 style="margin-top:14px">Shooting locations</h2><div class="hint" style="text-align:left">Select one or more places. During the drill, say “next spot” to move through them.</div>' + options +
+      '<div class="row" style="margin-top:14px"><button class="btn g1" onclick="cl()">Cancel</button><button class="btn on g1" onclick="jarvisSaveDrill(' + index + ')">Save drill</button></div></div>';
+  }
+
+  function saveDrill(index) {
+    const title = ($j('#jarvisDrillTitle') && $j('#jarvisDrillTitle').value.trim()) || 'Untitled drill';
+    const description = $j('#jarvisDrillDescription') ? $j('#jarvisDrillDescription').value : '';
+    const goal = Math.max(1, Number($j('#jarvisDrillGoal') && $j('#jarvisDrillGoal').value) || 1);
+    const ids = Array.from(document.querySelectorAll('.jarvisDrillSpot:checked')).map(function (el) { return el.value; });
+    const spots = ids.map(function (id) { return catalog.find(function (s) { return s.id === id; }); }).filter(Boolean).map(clone);
+    const item = { t:title, d:description, g:goal, spots:spots, m:index < 0 ? 0 : Number(S.drills[index].m || 0) };
+    if (index < 0) S.drills.unshift(item);
+    else Object.assign(S.drills[index], item);
+    save();
+    cl();
+    go('drills');
+  }
+
+  function deleteDrill(index) {
+    if (!confirm('Delete this saved drill?')) return;
+    S.drills.splice(index,1);
+    save();
+    go('drills');
+  }
+
+  function viewCompleted(id) {
+    const workout = S.workouts.find(function (w) { return w.id === id; });
+    if (!workout) return;
+    go('jarvis');
+    const root = document.querySelector('main');
+    if (root) {
+      const page = completedWorkoutHtml(workout);
+      root.innerHTML = hd() + '<button class="btn" onclick="go(\\'jarvis\\')">← Workouts</button>' + page;
+    }
+  }
+
+  const originalCourtPage = courtPg;
+  courtPg = enhancedCourtPage;
+  PG.court = enhancedCourtPage;
+  PG.jarvis = jarvisPg;
+  PG.drills = enhancedDrillPage;
+
+  window.startJarvisWorkout = startNewWorkout;
+  window.startJarvisDrill = startSavedDrill;
+  window.toggleJarvisListening = toggleListening;
+  window.finishJarvisWorkout = endWorkout;
+  window.jarvisManualShot = manualShotPublic;
+  window.jarvisUndo = undoPublic;
+  window.jarvisManualCommand = manualCommandPublic;
+  window.jarvisEditDrill = editDrill;
+  window.jarvisSaveDrill = saveDrill;
+  window.jarvisDeleteDrill = deleteDrill;
+  window.jarvisStartDrill = startSavedDrill;
+  window.openJarvisWorkout = viewCompleted;
+  window.jarvisHandleCommand = handleCommand;
+
+  ensureData();
+
+  const style = document.createElement('style');
+  style.id = 'jarvis-workout-styles';
+  style.textContent = '.jarvisDrillSpot{accent-color:var(--g)} #jarvisCommand{min-width:0} nav button{white-space:nowrap}';
+  document.head.appendChild(style);
+})();
