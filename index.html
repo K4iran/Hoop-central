@@ -75,6 +75,7 @@ select{width:100%;background:#0b0907;color:var(--tx);border:1px solid var(--ln);
 <button data-t="hist" onclick="go('hist')"><i>📍</i>History</button>
 <button data-t="drills" onclick="go('drills')"><i>📋</i>Drills</button>
 <button data-t="plays" onclick="go('plays')"><i>✏️</i>Plays</button>
+<button data-t="jarvis" onclick="go('jarvis')"><i>🤖</i>Jarvis</button>
 </nav>
 <div id="ov"></div>
 <script>
@@ -451,22 +452,36 @@ render();if(!S.p.name)prof();
     shot.estimateReason='';
     var rim=hoopAt(shot.t);
     if(!rim){shot.estimateReason='The hoop was not detected in this camera view near this shot. No make/miss estimate is safe to show.';return null}
-    var points=co.balls.filter(function(b){return b.segment===shot.segment&&b.t>=shot.t-.15&&b.t<=shot.t+3}).sort(function(a,b){return a.t-b.t});
-    if(points.length<2){shot.estimateReason='Not enough basketball detections in this shot. The ball may be obscured, too small, blurred, or hidden by the machine net.';return null}
-    var crossed=false,best=null;
+    var points=co.balls.filter(function(b){return b.segment===shot.segment&&b.t>=shot.t-.5&&b.t<=shot.t+3&&(b.score||0)>=.08}).sort(function(a,b){return a.t-b.t});
+    if(points.length<3){shot.estimateReason='Fewer than three usable ball detections were found near this shot. The ball may be obscured, too small, blurred, or hidden by the machine net.';return null}
+    var candidates=[];
     for(var i=1;i<points.length;i++){
       var a=points[i-1],b=points[i],gap=b.t-a.t;
-      if(gap<=0||gap>.45)continue;
-      if(a.y<rim.y&&b.y>=rim.y&&b.y>a.y){
-        crossed=true;
-        var f=(rim.y-a.y)/(b.y-a.y),crossX=a.x+(b.x-a.x)*f,dx=Math.abs(crossX-rim.x),r=rim.r;
-        if(dx<=r*1.05){best={out:'m',label:'Likely make',confidence:Math.min(.86,.5+(b.score||0)*.24+Math.max(0,.4-gap)*.22)};break}
-        if(dx<=r*3.3){best={out:'x',label:'Likely miss',confidence:Math.min(.78,.43+(b.score||0)*.22+Math.max(0,.4-gap)*.2)};break}
+      if(gap<=0||gap>.5||b.y<=a.y)continue;
+      if(a.y<=rim.y&&b.y>=rim.y){
+        var fraction=(rim.y-a.y)/(b.y-a.y);
+        var crossX=a.x+(b.x-a.x)*fraction;
+        var dx=Math.abs(crossX-rim.x);
+        var next=points[i+1];
+        var keepsFalling=!next||next.t-b.t>.5||next.y>=b.y-.035;
+        var confidenceScore=((a.score||0)+(b.score||0))*.5;
+        var radius=Math.max(.012,Math.min(.12,rim.r));
+        candidates.push({dx:dx,gap:gap,score:confidenceScore,keepsFalling:keepsFalling,radius:radius,time:b.t});
       }
     }
-    if(best){shot.estimateReason='The detected ball crossed the estimated rim line for this camera view. The rim centre comes from an object box, so review the video before accepting the suggestion.';return best}
-    if(crossed){shot.estimateReason='The detected ball crossed the rim height, but its path was too far from the calibrated rim for a useful estimate.';return null}
-    shot.estimateReason='The ball was detected, but there was no reliable downward crossing of the calibrated rim line. Check whether the rim is correctly marked and visible.';return null;
+    if(!candidates.length){shot.estimateReason='The detected ball did not show a reliable downward crossing of the calibrated rim line. Check that the rim is visible and correctly marked.';return null}
+    candidates.sort(function(a,b){return a.dx-b.dx});
+    var best=candidates[0],ratio=best.dx/best.radius;
+    if(ratio<=.9&&best.keepsFalling&&best.gap<=.35){
+      shot.estimateReason='The ball appears to pass close to the calibrated rim centre while travelling downward. This is a 2D camera estimate, so check the replay before accepting it.';
+      return {out:'m',label:'Possible make',confidence:Math.max(.55,Math.min(.78,.52+best.score*.2+Math.max(0,.35-best.gap)*.25))};
+    }
+    if(ratio<=2.5&&best.gap<=.4){
+      shot.estimateReason='The detected ball crossed near rim height but outside the estimated centre line. Camera perspective can make this misleading, so review the replay before deciding.';
+      return {out:'x',label:'Possible miss',confidence:Math.max(.5,Math.min(.68,.48+best.score*.18+Math.max(0,.4-best.gap)*.2))};
+    }
+    shot.estimateReason='The ball crossed rim height too far from the estimated rim centre for a useful suggestion. Review this shot manually.';
+    return null;
   }
 
   function analyse(){
@@ -712,4 +727,5 @@ window.cr()};
 })();
 
 </script>
+<script src="jarvis.js"></script>
 </body></html>
