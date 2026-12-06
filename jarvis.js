@@ -439,7 +439,7 @@
   function visibleWorkout() { return active() || (S.workouts || [])[0] || null; }
   function workoutOverlay(workout) {
     if (!workout || !Array.isArray(workout.spots)) return '';
-    return workout.spots.filter(function (spot) { return Number(spot.attempts || 0) > 0; }).map(function (spot) {
+    return workout.spots.filter(function (spot) { return Number(spot.attempts || 0) > 0 || (workout.status === 'active' && workout.currentSpotId === spot.id); }).map(function (spot) {
       const p = Math.round(Number(spot.makes || 0) / Number(spot.attempts || 1) * 100);
       const color = p >= 60 ? '#39d98a' : p >= 40 ? '#f2b65d' : '#ef6670';
       const current = workout.currentSpotId === spot.id && workout.status === 'active';
@@ -466,6 +466,14 @@
         map[spot.id].makes += Number(spot.makes || 0);
         map[spot.id].attempts += Number(spot.attempts || 0);
       });
+    });
+    const zoneIds = ['left-corner-3','left-wing-3','top-key-3','right-wing-3','right-corner-3','left-midrange','top-midrange','right-midrange','paint'];
+    (S.shots || []).filter(function (shot) { return shot.md === 'p'; }).forEach(function (shot) {
+      const id = zoneIds[Number(shot.z)];
+      if (!id) return;
+      if (!map[id]) map[id] = { id:id, name:Z[Number(shot.z)], x:shot.x, y:shot.y, p:shot.p, makes:0, attempts:0 };
+      map[id].makes += Number(!!shot.m);
+      map[id].attempts += 1;
     });
     result.spots = Object.keys(map).map(function (id) { return map[id]; });
     return result;
@@ -517,7 +525,7 @@
         '<div class="hc-live-top"><div class="hc-live-title"><span class="hc-live-dot ' + (Jarvis.listening?'is-live':'') + '"></span><div><div class="hc-eyebrow">' + (Jarvis.listening?'JARVIS LISTENING':Jarvis.wantListening?'CONNECTING':'VOICE PAUSED') + '</div><h2>' + esc(w.title || 'Shooting workout') + '</h2></div></div><div class="hc-live-controls"><button class="btn" onclick="toggleJarvisListening()">' + (Jarvis.wantListening?'Pause':'Listen') + '</button><button class="btn" onclick="jarvisUndo()">Undo</button><button class="btn warn" onclick="finishJarvisWorkout()">End</button></div></div>' +
         (Jarvis.error?'<div class="hc-error">' + esc(Jarvis.error) + '</div>':'') +
         '<div class="hc-live-score"><div><span class="hc-eyebrow">CURRENT SPOT</span><b>' + esc(current?current.name:'Say a shooting location') + '</b></div><div class="hc-live-numbers"><strong>' + (current?current.makes:0) + '/' + (current?current.attempts:0) + '</strong><small>' + (current&&current.attempts?Math.round(current.makes/current.attempts*100)+'%':'—') + '</small></div></div>' +
-        '<div class="hc-live-chart">' + workoutChart(w,false) + '</div><div class="hc-live-bottom"><button class="btn hc-make" onclick="jarvisManualShot(1)">Make</button><button class="btn hc-miss" onclick="jarvisManualShot(0)">Miss</button><span class="hc-live-total">' + sums.makes + ' / ' + sums.attempts + ' total</span></div>';
+        '<div class="hc-live-chart">' + workoutChart(w,false) + '</div><div class="hc-live-total" style="text-align:right;margin-top:7px">' + sums.makes + ' / ' + sums.attempts + ' makes</div>';
     }
     let html = hd() + '<div class="hc-page-title"><div><div class="hc-eyebrow">VOICE-ASSISTED SHOOTING</div><h2>Jarvis workouts</h2></div><button class="btn on" onclick="startJarvisWorkout()">New workout</button></div><div class="card"><div class="hc-section-head"><div><div class="hc-eyebrow">QUICK START</div><h2>Saved drills</h2></div></div>';
     html += S.drills.length ? S.drills.map(function (d,i) {
