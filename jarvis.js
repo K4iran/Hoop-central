@@ -436,51 +436,96 @@
     }).join('');
   }
 
+  function visibleWorkout() { return active() || (S.workouts || [])[0] || null; }
+  function workoutOverlay(workout) {
+    if (!workout || !Array.isArray(workout.spots)) return '';
+    return workout.spots.filter(function (spot) { return Number(spot.attempts || 0) > 0; }).map(function (spot) {
+      const p = Math.round(Number(spot.makes || 0) / Number(spot.attempts || 1) * 100);
+      const color = p >= 60 ? '#39d98a' : p >= 40 ? '#f2b65d' : '#ef6670';
+      const current = workout.currentSpotId === spot.id && workout.status === 'active';
+      return '<g transform="translate(' + spot.x + ' ' + spot.y + ')">' +
+        (current ? '<circle r="28" fill="none" stroke="#fff" stroke-width="2.2"/>' : '') +
+        '<circle r="22" fill="#0a1118" fill-opacity=".94" stroke="' + color + '" stroke-width="2.5"/>' +
+        '<text x="0" y="-1" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">' + p + '%</text>' +
+        '<text x="0" y="10" text-anchor="middle" fill="#c8d1da" font-size="7.5">' + spot.makes + '/' + spot.attempts + '</text></g>';
+    }).join('');
+  }
+  function workoutChart(workout, compact) {
+    return '<div class="hc-court-wrap">' + court('', workoutOverlay(workout), 'style="width:100%;max-height:' + (compact ? '52dvh' : '66dvh') + ';display:block"') + '</div>';
+  }
+  function allStatsWorkouts() {
+    const list = (S.workouts || []).slice();
+    if (active()) list.unshift(clone(active()));
+    return list;
+  }
+  function aggregateWorkouts(list) {
+    const result = { id:'practice-total', title:'All practice workouts', status:'complete', spots:[] }, map = {};
+    (list || []).forEach(function (w) {
+      (w.spots || []).forEach(function (spot) {
+        if (!map[spot.id]) map[spot.id] = { id:spot.id, name:spot.name, x:spot.x, y:spot.y, p:spot.p, makes:0, attempts:0 };
+        map[spot.id].makes += Number(spot.makes || 0);
+        map[spot.id].attempts += Number(spot.attempts || 0);
+      });
+    });
+    result.spots = Object.keys(map).map(function (id) { return map[id]; });
+    return result;
+  }
+  function statsWorkoutPanel() {
+    const list = allStatsWorkouts(), mode = Jarvis.statsMode || 'latest';
+    let w = mode === 'total' ? aggregateWorkouts(list) : mode === 'single' ? list.find(function (x) { return x.id === Jarvis.statsWorkoutId; }) : list[0];
+    let html = '<section class="hc-section"><div class="hc-section-head"><div><div class="hc-eyebrow">PRACTICE</div><h2>Workout shot chart</h2></div></div>';
+    if (mode === 'history') {
+      html += '<div class="card">' + (list.length ? list.map(function (x) {
+        const t = total(x), p = t.attempts ? Math.round(t.makes / t.attempts * 100) : 0;
+        return '<div class="hc-history-row"><div class="g1"><b>' + esc(x.title || 'Shooting Workout') + '</b><div class="hc-rank-sub">' + new Date(x.startedAt).toLocaleDateString() + ' · ' + t.makes + '/' + t.attempts + ' · ' + p + '%</div></div><button class="btn hc-small" onclick="jarvisStatsView(&quot;' + x.id + '&quot;)">View</button></div>';
+      }).join('') : '<div class="hint">No workouts yet.</div>') + '</div>';
+    } else if (!w || !w.spots.length) {
+      html += '<div class="card hc-empty"><span class="hint">Start a workout to build your practice chart.</span><button class="btn on" onclick="startJarvisWorkout()">New workout</button></div>';
+    } else {
+      const t = total(w), p = t.attempts ? Math.round(t.makes / t.attempts * 100) : 0;
+      html += '<div class="card hc-chart-card"><div class="hc-chart-meta"><div><div class="hc-eyebrow">' + (mode === 'total' ? 'ALL WORKOUTS' : active() && mode === 'latest' ? 'CURRENT SESSION' : 'LATEST SESSION') + '</div><b>' + esc(w.title) + '</b></div><div class="hc-chart-percent">' + p + '%<small>' + t.makes + ' / ' + t.attempts + '</small></div></div>' + workoutChart(w, true) + '<div class="hc-chart-actions"><button class="btn" onclick="jarvisStatsMode(&quot;history&quot;)">All previous workouts</button><button class="btn on" onclick="jarvisStatsMode(&quot;total&quot;)">Practice total</button></div></div>';
+    }
+    if (mode === 'total') html += '<div class="hc-chart-actions"><button class="btn" onclick="jarvisStatsMode(&quot;latest&quot;)">Latest workout</button><button class="btn" onclick="jarvisStatsMode(&quot;history&quot;)">Workout history</button></div>';
+    if (mode === 'single') html += '<button class="btn" onclick="jarvisStatsMode(&quot;history&quot;)">Back to all workouts</button>';
+    return html + '</section>';
+  }
+  function practiceSpotRanking() {
+    const map = [['left-corner-3',0],['left-wing-3',1],['top-key-3',2],['right-wing-3',3],['right-corner-3',4],['left-midrange',5],['top-midrange',6],['right-midrange',7],['paint',8]];
+    const values = Z.map(function (name) { return { name:name, makes:0, attempts:0 }; });
+    (S.shots || []).filter(function (x) { return x.md === 'p'; }).forEach(function (x) {
+      const i = Number(x.z); if (values[i]) { values[i].makes += Number(!!x.m); values[i].attempts += 1; }
+    });
+    allStatsWorkouts().forEach(function (w) {
+      (w.spots || []).forEach(function (spot) {
+        const entry = map.find(function (pair) { return pair[0] === spot.id; });
+        if (entry) { values[entry[1]].makes += Number(spot.makes || 0); values[entry[1]].attempts += Number(spot.attempts || 0); }
+      });
+    });
+    const ranked = values.filter(function (x) { return x.attempts > 0; }).sort(function (a,b) { return b.makes/b.attempts-a.makes/a.attempts || b.attempts-a.attempts; });
+    return '<section class="hc-section"><div class="hc-section-head"><div><div class="hc-eyebrow">BREAKDOWN</div><h2>Shooting spots</h2></div></div><div class="card">' +
+      (ranked.length ? ranked.map(function (x,i) {
+        const p = Math.round(x.makes/x.attempts*100), c = p>=60?'#39d98a':p>=40?'#f2b65d':'#ef6670';
+        return '<div class="hc-rank-row"><span class="hc-rank-index">' + (i+1) + '</span><div class="g1"><div class="row"><b>' + esc(x.name) + '</b><span class="g1"></span><strong style="color:' + c + '">' + p + '%</strong></div><div class="hc-rank-sub">' + x.makes + ' makes · ' + (x.attempts-x.makes) + ' misses</div><div class="bar"><i style="width:' + p + '%;background:' + c + '"></i></div></div></div>';
+      }).join('') : '<div class="hint">Shooting spots appear after your first workout.</div>') + '</div></section>';
+  }
   function jarvisPg() {
     ensureData();
-    const workout = active();
-    const completed = S.workouts || [];
-    let html = hd() + '<div class="row" style="justify-content:space-between;margin:8px 0"><h2 style="font-size:22px">JARVIS WORKOUTS</h2><span class="badge"><b class="D">●</b><em>Voice shooting assistant</em></span></div>';
-    if (!workout) {
-      html += '<div class="card"><h2>Start a fresh session</h2><div class="hint" style="text-align:left">Every new workout gets its own empty court chart. Your old workouts stay saved in History.</div>' +
-        '<button class="btn on" style="width:100%;margin-top:8px" onclick="startJarvisWorkout()">＋ New Workout</button></div>';
-      html += '<div class="card"><h2>Saved drills</h2><div class="hint" style="text-align:left">Choose a drill or say its name after starting a blank workout. Jarvis will load its shooting locations.</div>' +
-        (S.drills.length ? S.drills.map(function (d,i) {
-          const locs = (d.spots || []).map(function (s) { return s.name; }).join(' · ') || 'Choose locations by voice';
-          return '<div class="rk"><div class="g1"><b>' + esc(d.t) + '</b><div class="hint" style="text-align:left">' + esc(locs) + '</div></div><button class="btn on" onclick="startJarvisDrill(' + i + ')">Start</button></div>';
-        }).join('') : '<div class="hint">Create a drill in the Drills tab first.</div>') + '</div>';
-      if (completed.length) {
-        html += '<div class="card"><h2>Recent workouts</h2>' + completed.slice(0,5).map(function (w) {
-          const t = total(w);
-          return '<div class="rk"><div class="g1"><b>' + esc(w.title || 'Shooting Workout') + '</b><div class="hint" style="text-align:left">' + new Date(w.startedAt).toLocaleDateString() + ' · ' + t.makes + '/' + t.attempts + ' (' + (t.attempts ? Math.round(t.makes/t.attempts*100) : 0) + '%)</div></div><button class="btn" onclick="openJarvisWorkout(&quot;' + w.id + '&quot;)">View</button></div>';
-        }).join('') + '</div>';
-      }
-      return html;
+    const w = active(), completed = S.workouts || [];
+    if (w) {
+      const current = w.spots.find(function (x) { return x.id === w.currentSpotId; }), sums = total(w);
+      return hd() +
+        '<div class="hc-live-top"><div class="hc-live-title"><span class="hc-live-dot ' + (Jarvis.listening?'is-live':'') + '"></span><div><div class="hc-eyebrow">' + (Jarvis.listening?'JARVIS LISTENING':Jarvis.wantListening?'CONNECTING':'VOICE PAUSED') + '</div><h2>' + esc(w.title || 'Shooting workout') + '</h2></div></div><div class="hc-live-controls"><button class="btn" onclick="toggleJarvisListening()">' + (Jarvis.wantListening?'Pause':'Listen') + '</button><button class="btn" onclick="jarvisUndo()">Undo</button><button class="btn warn" onclick="finishJarvisWorkout()">End</button></div></div>' +
+        (Jarvis.error?'<div class="hc-error">' + esc(Jarvis.error) + '</div>':'') +
+        '<div class="hc-live-score"><div><span class="hc-eyebrow">CURRENT SPOT</span><b>' + esc(current?current.name:'Say a shooting location') + '</b></div><div class="hc-live-numbers"><strong>' + (current?current.makes:0) + '/' + (current?current.attempts:0) + '</strong><small>' + (current&&current.attempts?Math.round(current.makes/current.attempts*100)+'%':'—') + '</small></div></div>' +
+        '<div class="hc-live-chart">' + workoutChart(w,false) + '</div><div class="hc-live-bottom"><button class="btn hc-make" onclick="jarvisManualShot(1)">Make</button><button class="btn hc-miss" onclick="jarvisManualShot(0)">Miss</button><span class="hc-live-total">' + sums.makes + ' / ' + sums.attempts + ' total</span></div>';
     }
-
-    const sums = total(workout);
-    const current = workout.spots.find(function (s) { return s.id === workout.currentSpotId; });
-    html += '<div class="card"><div class="row"><div class="g1"><h2>' + esc(workout.title) + '</h2><div class="hint" style="text-align:left">Started ' + new Date(workout.startedAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) + (workout.drillName ? ' · ' + esc(workout.drillName) : '') + '</div></div><span class="badge"><b class="D" style="background:' + (Jarvis.listening ? '#39ff14' : 'var(--mu)') + '">●</b><em>' + (Jarvis.listening ? 'LISTENING' : Jarvis.wantListening ? 'CONNECTING' : 'MIC OFF') + '</em></span></div>' +
-      '<div class="row wrap" style="margin-top:12px"><button class="btn ' + (Jarvis.wantListening ? '' : 'on') + ' g1" onclick="toggleJarvisListening()">' + (Jarvis.wantListening ? 'Ⅱ Pause listening' : '🎙 Start listening') + '</button><button class="btn warn" onclick="finishJarvisWorkout()">End workout</button></div>' +
-      (Jarvis.error ? '<div class="hint" style="color:#ffb020;text-align:left">' + esc(Jarvis.error) + '</div>' : '') +
-      '<div class="hint" style="text-align:left">Keep this page open while shooting. Phone browsers may pause speech recognition when the app is backgrounded or the screen locks.</div></div>';
-
-    html += workoutStats(workout);
-    html += '<div class="card"><h2>Current shooting spot</h2>' +
-      (current ? '<div class="row" style="align-items:flex-end"><div class="g1"><b style="font:700 22px Oswald, sans-serif">' + esc(current.name) + '</b><div class="hint" style="text-align:left">' + (current.p === 3 ? 'THREE POINTER' : current.p === 1 ? 'FREE THROW' : 'TWO POINTER') + '</div></div><div style="text-align:right"><b class="D" style="font-size:30px;color:var(--g)">' + current.makes + '/' + current.attempts + '</b><div class="hint">makes / attempts</div></div></div>' +
-       '<div class="row" style="margin-top:8px"><button class="btn g1" onclick="jarvisManualShot(1)">＋ Make</button><button class="btn g1" onclick="jarvisManualShot(0)">＋ Miss</button><button class="btn" onclick="jarvisUndo()">Undo</button></div>' :
-       '<div class="hint" style="text-align:left">Say a location, for example “Left wing three, Jarvis”.</div>') +
-      '</div>';
-
-    html += '<div class="card"><h2>Voice commands</h2><div class="hint" style="text-align:left">“Left wing three” · “1 for 1” · “1 out of 2” · “Next spot, top of key” · “Undo last” · “End workout”</div>' +
-      '<div class="row"><input id="jarvisCommand" placeholder="Type a command instead…" style="margin:0" onkeydown="if(event.key===&quot;Enter&quot;)jarvisManualCommand()"><button class="btn on" onclick="jarvisManualCommand()">Send</button></div>' +
-      (Jarvis.lastCommand ? '<div class="hint" style="text-align:left">Heard: ' + esc(Jarvis.lastCommand) + '</div>' : '') +
-      (Jarvis.lastResponse ? '<div class="hint" style="text-align:left;color:var(--g)">Jarvis: ' + esc(Jarvis.lastResponse) + '</div>' : '') + '</div>';
-
-    if (workout.spots.length) {
-      html += chartHtml(workout);
-      html += '<div class="card"><h2>Spot-by-spot results</h2>' + spotRows(workout) + '</div>';
-    }
+    let html = hd() + '<div class="hc-page-title"><div><div class="hc-eyebrow">VOICE-ASSISTED SHOOTING</div><h2>Jarvis workouts</h2></div><button class="btn on" onclick="startJarvisWorkout()">New workout</button></div><div class="card"><div class="hc-section-head"><div><div class="hc-eyebrow">QUICK START</div><h2>Saved drills</h2></div></div>';
+    html += S.drills.length ? S.drills.map(function (d,i) {
+      const locs = (d.spots || []).map(function (x) { return x.name; }).join(' · ') || 'Choose locations by voice';
+      return '<div class="hc-drill-row"><div class="g1"><b>' + esc(d.t) + '</b><div class="hc-rank-sub">' + esc(locs) + '</div></div><button class="btn on hc-small" onclick="startJarvisDrill(' + i + ')">Start</button></div>';
+    }).join('') : '<div class="hint">Create a saved drill in the Drills tab.</div>';
+    html += '</div>';
+    if (completed.length) html += '<div class="card"><div class="hc-section-head"><h2>Last session</h2><b>' + total(completed[0]).makes + '/' + total(completed[0]).attempts + '</b></div><button class="btn" onclick="go(&quot;stats&quot;)">View in Stats</button></div>';
     return html;
   }
 
@@ -498,7 +543,7 @@
   }
 
   function renderJarvisIfVisible() {
-    if (typeof tab !== 'undefined' && tab === 'jarvis') render();
+    if (typeof tab !== 'undefined' && ['jarvis','stats','court'].indexOf(tab) >= 0) render();
   }
 
   function startNewWorkout() { startWorkout(null); }
