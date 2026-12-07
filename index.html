@@ -839,7 +839,7 @@ await new Promise(function(resolve,reject){
           }
         }else if(choices.length){
           choices.sort(function(a,b){return b.score-a.score});
-          if(choices[0].score>=.12)selected=choices[0];
+          if(choices[0].score>=.09)selected=choices[0];
         }
         if(selected){
           if(last){
