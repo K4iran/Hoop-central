@@ -552,7 +552,7 @@
         '<div class="hc-live-score"><div><span class="hc-eyebrow">CURRENT SPOT</span><b>' + esc(current?current.name:'Say a shooting location') + '</b></div><div class="hc-live-numbers"><strong>' + (current?current.makes:0) + '/' + (current?current.attempts:0) + '</strong><small>' + (current&&current.attempts?Math.round(current.makes/current.attempts*100)+'%':'—') + '</small></div></div>' +
         '<div class="hc-live-chart">' + workoutChart(w,false) + '</div><div class="hc-live-total" style="text-align:right;margin-top:7px">' + sums.makes + ' / ' + sums.attempts + ' makes</div>';
     }
-    let html = hd() + '<div class="hc-page-title"><div><div class="hc-eyebrow">VOICE-ASSISTED SHOOTING</div><h2>Jarvis workouts</h2></div><button class="btn on" onclick="startJarvisWorkout()">New workout</button></div><div class="card"><div class="hc-section-head"><div><div class="hc-eyebrow">QUICK START</div><h2>Saved drills</h2></div></div>';
+    let html = hd() + '<div class="hc-page-title"><div><div class="hc-eyebrow">VOICE-ASSISTED SHOOTING</div><h2>Z.E.R.O. workouts</h2></div><button class="btn on" onclick="startJarvisWorkout()">New workout</button></div><div class="card"><div class="hc-section-head"><div><div class="hc-eyebrow">QUICK START</div><h2>Saved drills</h2></div></div>';
     html += S.drills.length ? S.drills.map(function (d,i) {
       const locs = (d.spots || []).map(function (x) { return x.name; }).join(' · ') || 'Choose locations by voice';
       return '<div class="hc-drill-row"><div class="g1"><b>' + esc(d.t) + '</b><div class="hc-rank-sub">' + esc(locs) + '</div></div><button class="btn on hc-small" onclick="startJarvisDrill(' + i + ')">Start</button></div>';
