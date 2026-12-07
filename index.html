@@ -337,7 +337,7 @@ const PG={court:courtPg,stats,ranks,hist:histPg,drills:drillPg,plays,coach:coach
 function render(){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==(tab=='coach'?'court':tab)));$('main').innerHTML=PG[tab]()}
 render();if(!S.p.name)prof();
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=9',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}))</script><script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=10',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}))</script><script>
 
 /* ZERO data export and upgraded local AI shooting analysis */
 (function(){
@@ -401,13 +401,16 @@ render();if(!S.p.name)prof();
     return inter/Math.max(1e-8,aa+bb-inter);
   }
 
-  async function detectEbardInFrame(video){
+  async function detectEbardInFrame(video,region){
     var session=await getHoopSession(),size=HOOP_MODEL_SIZE,canvas=document.createElement('canvas');
     canvas.width=size;canvas.height=size;
     var ctx=canvas.getContext('2d',{willReadFrequently:true});
     ctx.fillStyle='rgb(114,114,114)';ctx.fillRect(0,0,size,size);
-    var scale=Math.min(size/video.videoWidth,size/video.videoHeight),dw=video.videoWidth*scale,dh=video.videoHeight*scale,px=(size-dw)/2,py=(size-dh)/2;
-    ctx.drawImage(video,px,py,dw,dh);
+    region=region||{x:0,y:0,w:1,h:1};
+    var sx=Math.max(0,Math.min(.999,region.x))*video.videoWidth,sy=Math.max(0,Math.min(.999,region.y))*video.videoHeight;
+    var sw=Math.max(1,Math.min(video.videoWidth-sx,region.w*video.videoWidth)),sh=Math.max(1,Math.min(video.videoHeight-sy,region.h*video.videoHeight));
+    var scale=Math.min(size/sw,size/sh),dw=sw*scale,dh=sh*scale,px=(size-dw)/2,py=(size-dh)/2;
+    ctx.drawImage(video,sx,sy,sw,sh,px,py,dw,dh);
     var pixels=ctx.getImageData(0,0,size,size).data,plane=size*size,input=new Float32Array(plane*3);
     for(var y=0;y<size;y++)for(var x=0;x<size;x++){
       var p=(y*size+x)*4,k=y*size+x;
@@ -428,8 +431,8 @@ render();if(!S.p.name)prof();
         var cx=val(0,i),cy=val(1,i),bw=val(2,i),bh=val(3,i);
         if(!Number.isFinite(cx)||!Number.isFinite(cy)||!Number.isFinite(bw)||!Number.isFinite(bh))continue;
         if(Math.max(Math.abs(cx),Math.abs(cy),Math.abs(bw),Math.abs(bh))<=2){cx*=size;cy*=size;bw*=size;bh*=size}
-        var x1=(cx-bw/2-px)/scale/video.videoWidth,y1=(cy-bh/2-py)/scale/video.videoHeight;
-        var x2=(cx+bw/2-px)/scale/video.videoWidth,y2=(cy+bh/2-py)/scale/video.videoHeight;
+        var x1=((cx-bw/2-px)/scale+sx)/video.videoWidth,y1=((cy-bh/2-py)/scale+sy)/video.videoHeight;
+        var x2=((cx+bw/2-px)/scale+sx)/video.videoWidth,y2=((cy+bh/2-py)/scale+sy)/video.videoHeight;
         x1=Math.max(0,Math.min(1,x1));y1=Math.max(0,Math.min(1,y1));x2=Math.max(0,Math.min(1,x2));y2=Math.max(0,Math.min(1,y2));
         if(x2<=x1||y2<=y1)continue;
         var box={x1:x1,y1:y1,x2:x2,y2:y2,score:score};
@@ -539,10 +542,13 @@ render();if(!S.p.name)prof();
   function shotSegmentForTime(time){return (co.cutTimes||[]).filter(function(t){return t<=time}).length}
 
   function hoopAt(time){
-    var segment=shotSegmentForTime(time),samples=(co.hoops||[]).filter(function(h){return h.segment===segment&&h.found&&h.box&&Math.abs(h.t-time)<=3.0}).sort(function(a,b){return Math.abs(a.t-time)-Math.abs(b.t-time)});
-    if(samples.length){var sample=samples[0],box=sample.box;return{x:box.x,y:box.y,r:Math.max(.015,Math.min(.12,box.w*.22)),score:box.score,t:sample.t,box:box,automatic:true}}
+    var segment=shotSegmentForTime(time);
     if(co.hoop&&co.hoop.manual&&co.hoop.segment===segment)return co.hoop;
-    return null;
+    var samples=(co.hoops||[]).filter(function(h){return h.segment===segment&&h.found&&h.box});
+    if(!samples.length)return null;
+    function median(values){values=values.filter(Number.isFinite).sort(function(a,b){return a-b});if(!values.length)return 0;var m=Math.floor(values.length/2);return values.length%2?values[m]:(values[m-1]+values[m])/2}
+    var box={x:median(samples.map(function(h){return h.box.x})),y:median(samples.map(function(h){return h.box.y})),w:median(samples.map(function(h){return h.box.w})),h:median(samples.map(function(h){return h.box.h})),score:median(samples.map(function(h){return h.box.score}))};
+    return{x:box.x,y:box.y,r:Math.max(.015,Math.min(.12,box.w*.22)),score:box.score,t:time,box:box,automatic:true,stableSamples:samples.length};
   }
 
   function estimateHoopOutcome(shot){
@@ -722,7 +728,7 @@ coachStage('Loading basketball-specific E-BARD detection...',.21);var hoopLoadEr
 await Promise.race([hoopLoadPromise,new Promise(function(resolve){setTimeout(resolve,12000)})]);
 if(!hoopSession){co.trackingWarning='The basketball-specific E-BARD model did not load. Body-form analysis can continue, but automatic ball and hoop tracking will be unavailable. '+(hoopLoadError||'');coachStage('Basketball detector unavailable — continuing with body tracking...',.25)}
 else{co.ballModelName='E-BARD YOLOv8n';co.ballModelRuntime=hoopSession.executionProvider||'WASM'}
-var interval=1/8,total=Math.max(1,Math.ceil(video.duration/interval)),frames=[],tracks=[],hoops=[],lastHoopScan=-Infinity,last=null,previous=null,ballVx=0,ballVy=0,cutFrames=[],cutTimesExact=[],segmentIndex=0,lastCut=-100,lastThumbDelta=0,previousThumb=null,previousPose=null,lastPoseTime=-Infinity,lastStamp=0,processedFrames=0,detectionFrames=0,droppedVideoFrames=0,lastPresentedFrames=0;
+var interval=1/8,total=Math.max(1,Math.ceil(video.duration/interval)),frames=[],tracks=[],hoops=[],lastHoopScan=-Infinity,last=null,previous=null,ballVx=0,ballVy=0,cutFrames=[],cutTimesExact=[],segmentIndex=0,lastCut=-100,lastThumbDelta=0,previousThumb=null,previousPose=null,lastPoseTime=-Infinity,lastStamp=0,processedFrames=0,detectionFrames=0,zoomRescues=0,droppedVideoFrames=0,lastPresentedFrames=0;
 var cutCanvas=document.createElement('canvas');cutCanvas.width=32;cutCanvas.height=18;var cutContext=cutCanvas.getContext('2d',{willReadFrequently:true});co.asp=video.videoWidth/video.videoHeight;co.dt=interval;
 function thumb(){if(!cutContext)return null;try{cutContext.drawImage(video,0,0,32,18);return cutContext.getImageData(0,0,32,18).data}catch(ignore){return null}}
 function compareThumb(a,b){if(!a||!b)return{mean:0,changed:0};var totalDiff=0,changed=0,pixels=a.length/4;for(var q=0;q<a.length;q+=4){var dr=Math.abs(a[q]-b[q]),dg=Math.abs(a[q+1]-b[q+1]),db=Math.abs(a[q+2]-b[q+2]),d=(dr+dg+db)/3;totalDiff+=d/255;if(d>48)changed++}return{mean:totalDiff/pixels,changed:changed/pixels}}
@@ -756,7 +762,7 @@ await new Promise(function(resolve,reject){
     if(hoopSession){
       try{
         var ebard=await detectEbardInFrame(video),choices=[];
-        if(time-lastHoopScan>=.8){
+        if(time-lastHoopScan>=.25){
           lastHoopScan=time;
           var hoopFound=ebard.hoops.length?ebard.hoops[0]:null;
           hoops.push({t:time,segment:segmentIndex,found:!!hoopFound,box:hoopFound});
@@ -766,36 +772,54 @@ await new Promise(function(resolve,reject){
           if(bw<.002||bh<.002||bw>.18||bh>.18||ratio<.45||ratio>2.2)return;
           choices.push({x:d.x,y:d.y,w:bw,h:bh,score:d.score,t:time});
         });
-        var selected=null;
-        if(choices.length){
-          if(last&&time-last.t<.7){
-            var dtBall=Math.max(.001,time-last.t),px=last.x+ballVx*dtBall,py=last.y+ballVy*dtBall;
+        var selected=null,predictedX=null,predictedY=null,dtBall=0;
+        if(last&&time-last.t<.55){
+          dtBall=Math.max(.001,time-last.t);
+          predictedX=Math.max(0,Math.min(1,last.x+ballVx*dtBall));
+          predictedY=Math.max(0,Math.min(1,last.y+ballVy*dtBall));
+          if(choices.length){
             choices.sort(function(a,b){
-              var da=Math.hypot(a.x-px,a.y-py)+(1-a.score)*.035;
-              var db=Math.hypot(b.x-px,b.y-py)+(1-b.score)*.035;
+              var da=Math.hypot(a.x-predictedX,a.y-predictedY)+(1-a.score)*.035+Math.abs(Math.log(Math.max(.001,a.w)/Math.max(.001,last.w)))*.018;
+              var db=Math.hypot(b.x-predictedX,b.y-predictedY)+(1-b.score)*.035+Math.abs(Math.log(Math.max(.001,b.w)/Math.max(.001,last.w)))*.018;
               return da-db;
             });
-            var close=choices[0],distance=Math.hypot(close.x-px,close.y-py);
-            var gate=Math.min(.38,.075+Math.hypot(ballVx,ballVy)*dtBall*2.25+Math.max(last.w,last.h)*.9);
+            var close=choices[0],distance=Math.hypot(close.x-predictedX,close.y-predictedY);
+            var gate=Math.min(.30,.055+Math.hypot(ballVx,ballVy)*dtBall*1.8+Math.max(last.w,last.h)*.75);
             if(distance<gate)selected=close;
-            else if(close.score>.58&&time-last.t>.32)selected=close;
-          }else{
-            choices.sort(function(a,b){return b.score-a.score});
-            if(choices[0].score>=.10)selected=choices[0];
           }
+          if(!selected&&dtBall<.38){
+            var cropW=.42,cropH=Math.min(.58,cropW*video.videoWidth/video.videoHeight);
+            var cropX=Math.max(0,Math.min(1-cropW,predictedX-cropW/2));
+            var cropY=Math.max(0,Math.min(1-cropH,predictedY-cropH/2));
+            var zoomed=await detectEbardInFrame(video,{x:cropX,y:cropY,w:cropW,h:cropH}),zoomChoices=[];
+            zoomed.balls.forEach(function(d){
+              var bw=d.w,bh=d.h,ratio=bw/Math.max(.0001,bh);
+              if(bw<.0015||bh<.0015||bw>.22||bh>.22||ratio<.45||ratio>2.2)return;
+              zoomChoices.push({x:d.x,y:d.y,w:bw,h:bh,score:d.score,t:time});
+            });
+            zoomChoices.sort(function(a,b){
+              var da=Math.hypot(a.x-predictedX,a.y-predictedY)+(1-a.score)*.025;
+              var db=Math.hypot(b.x-predictedX,b.y-predictedY)+(1-b.score)*.025;
+              return da-db;
+            });
+            if(zoomChoices.length&&Math.hypot(zoomChoices[0].x-predictedX,zoomChoices[0].y-predictedY)<.19){selected=zoomChoices[0];zoomRescues++}
+          }
+        }else if(choices.length){
+          choices.sort(function(a,b){return b.score-a.score});
+          if(choices[0].score>=.12)selected=choices[0];
         }
         if(selected){
           if(last){
             var elapsed=Math.max(.001,selected.t-last.t),measuredVx=(selected.x-last.x)/elapsed,measuredVy=(selected.y-last.y)/elapsed;
-            ballVx=ballVx*.55+measuredVx*.45;ballVy=ballVy*.55+measuredVy*.45;
+            ballVx=ballVx*.68+measuredVx*.32;ballVy=ballVy*.68+measuredVy*.32;
           }else{ballVx=0;ballVy=0}
           selected.segment=segmentIndex;previous=last;last=selected;tracks.push(selected);detectionFrames++;
-        }else if(last&&time-last.t>.7){last=null;previous=null;ballVx=0;ballVy=0}
+        }else if(last&&time-last.t>.55){last=null;previous=null;ballVx=0;ballVy=0}
       }catch(ballScanError){
         if(!co.trackingWarning)co.trackingWarning='The E-BARD frame detector encountered an error: '+(ballScanError&&ballScanError.message?ballScanError.message:'unknown inference error')+'. Body-form analysis will continue.';
       }
     }
-    co.videoFramesProcessed=processedFrames;co.ballDetectionFrames=detectionFrames;co.frameDropCount=droppedVideoFrames;co.hoops=hoops;co.prog=.25+.72*Math.min(1,time/Math.max(.001,video.duration));co.msg='Checking every presented frame for the basketball · '+processedFrames+' frames';co.FR=frames;co.balls=tracks;co.cutTimes=cutTimesExact.slice();
+    co.videoFramesProcessed=processedFrames;co.ballDetectionFrames=detectionFrames;co.ballZoomRescues=zoomRescues;co.frameDropCount=droppedVideoFrames;co.hoops=hoops;co.prog=.25+.72*Math.min(1,time/Math.max(.001,video.duration));co.msg='Checking every presented frame for the basketball · '+processedFrames+' frames';co.FR=frames;co.balls=tracks;co.cutTimes=cutTimesExact.slice();
     if(processedFrames%12===0)window.cr();
     if(video.ended){finish();return}
     schedule();
@@ -806,7 +830,7 @@ await new Promise(function(resolve,reject){
   video.play().catch(function(e){finish(new Error('Could not start frame-by-frame video processing: '+(e&&e.message?e.message:'Playback was blocked.')))});
 });
 try{if(pose)pose.close()}catch(ignore){}pose=null
-co.FR=frames;co.balls=tracks;co.hoops=hoops;co.ballFrames=tracks.length;co.videoFramesProcessed=processedFrames;co.ballDetectionFrames=detectionFrames;co.frameDropCount=droppedVideoFrames;co.cutTimes=cutTimesExact.slice();coachStage('Analysing each camera section separately...',.98);
+co.FR=frames;co.balls=tracks;co.hoops=hoops;co.ballFrames=tracks.length;co.videoFramesProcessed=processedFrames;co.ballDetectionFrames=detectionFrames;co.ballZoomRescues=zoomRescues;co.frameDropCount=droppedVideoFrames;co.cutTimes=cutTimesExact.slice();coachStage('Analysing each camera section separately...',.98);
 var bounds=[0].concat(cutFrames,[frames.length]),allShots=[],allNotes=[],sectionCount=0,skippedSections=0;
 for(var si=0;si<bounds.length-1;si++){var start=bounds[si],end=bounds[si+1],length=end-start;if(length<7){skippedSections++;continue}co.FR=frames.slice(start,end);co.balls=tracks.filter(function(b){return b.segment===si});co.offset=start*interval;co.activeSegment=si;try{analyse();var sectionShots=co.shots||[];if(sectionShots.length)sectionCount++;allShots=allShots.concat(sectionShots);(co.find||[]).forEach(function(note){allNotes.push(note)})}catch(sectionError){skippedSections++}}
 co.FR=frames;co.balls=tracks;co.offset=0;co.activeSegment=0;co.shots=allShots.sort(function(a,b){return a.t-b.t});var seenNotes={};co.find=allNotes.filter(function(note){var key=note.o;if(seenNotes[key])return false;seenNotes[key]=true;return true}).slice(0,8);var confidence=co.shots.length?co.shots.reduce(function(sum,shot){return sum+(shot.poseConfidence||0)},0)/co.shots.length:0;co.cutSummary={changes:cutFrames.length,sections:bounds.length-1,sectionsWithShots:sectionCount,skipped:skippedSections};
@@ -829,16 +853,16 @@ window.cr()};
     }else if(diagnostic)diagnostic.remove();
     if(co.st!=='done')return;
     var card=document.createElement('div');card.className='card';
-    var html='<h2>Ball tracking + hoop estimates</h2><div class="hint" style="text-align:left"><b>'+(co.ballModelName||'E-BARD YOLOv8n')+'</b> · '+(co.ballModelRuntime||'WASM')+' inference · '+(co.videoFramesProcessed||0)+' video frames checked · '+(co.ballDetectionFrames||0)+' frames contained a confirmed basketball detection · '+(co.balls||[]).length+' ball positions linked into the trail · '+(co.hoops||[]).filter(function(h){return h.found}).length+'/'+(co.hoops||[]).length+' hoop scans found the hoop. Orange shows the detected ball path; cyan shows the detected hoop region.</div><div class="hint" style="text-align:left">Model: E-BARD by Gabriele Giudici · CC BY 4.0 · adapted for local browser tracking. <a href="https://huggingface.co/GabrieleGiudici/E-BARD-detection-models" target="_blank" rel="noopener" style="color:var(--g)">Model source & attribution</a>.</div>';
+    var html='<h2>Ball tracking + hoop estimates</h2><div class="hint" style="text-align:left"><b>'+(co.ballModelName||'E-BARD YOLOv8n')+'</b> · '+(co.ballModelRuntime||'WASM')+' inference · '+(co.videoFramesProcessed||0)+' video frames checked · '+(co.ballDetectionFrames||0)+' frames contained a confirmed basketball detection · '+(co.balls||[]).length+' ball positions linked into the trail · '+(co.ballZoomRescues||0)+' zoom-rescued ball detections · '+(co.hoops||[]).filter(function(h){return h.found}).length+'/'+(co.hoops||[]).length+' hoop scans found the hoop. Orange shows the detected ball path; cyan shows the detected hoop region.</div><div class="hint" style="text-align:left">Model: E-BARD by Gabriele Giudici · CC BY 4.0 · adapted for local browser tracking. <a href="https://huggingface.co/GabrieleGiudici/E-BARD-detection-models" target="_blank" rel="noopener" style="color:var(--g)">Model source & attribution</a>.</div>';
     if(co.cutSummary)html+='<div class="hint" style="text-align:left">Camera sections: '+co.cutSummary.sections+' · Possible angle changes: '+co.cutSummary.changes+' · Sections with shots: '+co.cutSummary.sectionsWithShots+' · Skipped short/unusable: '+co.cutSummary.skipped+'.</div>';
     if(co.trackingWarning)html+='<div class="hint" style="text-align:left;color:#ffb020">'+esc(co.trackingWarning)+'</div>';
-    html+='<div class="hint" style="text-align:left;margin:8px 0">The hoop detector scans repeatedly through the video so its outline can follow camera changes. Cyan is the detected hoop region. Pink is only an estimated backboard area, not a separate AI detection. The green ellipse is an approximate rim centre derived from the hoop box; check it before trusting any make/miss suggestion.</div>';
+    html+='<div class="hint" style="text-align:left;margin:8px 0">The hoop detector samples every 0.25 seconds. For a fixed camera, detections from the same camera section are combined using a median position to reduce jitter. Cyan is the detected hoop region. Pink is only an estimated backboard area, not a separate AI detection. The green ellipse is an approximate rim centre derived from the hoop box; check it before trusting any make/miss suggestion.</div>';
     if(co.hoopDetectStatus)html+='<div class="hint" style="text-align:left;color:#48d9ff;margin:4px 0 8px">'+esc(co.hoopDetectStatus)+'</div>';
     html+='<div class="row" style="gap:8px"><button class="btn g1" onclick="autoDetectHoop()">Scan current frame</button><button class="btn g1" onclick="toggleHoopCalibration()">'+(co.calibratingHoop?'Tap rim centre above':co.hoop?'Adjust rim manually':'Mark rim manually')+'</button></div>';
     if(co.hoop)html+='<div class="hint">Rim radius: <b id="hoopRadiusValue">'+Math.round(co.hoop.r*100)+'%</b><input type="range" min="2" max="12" step=".5" value="'+co.hoop.r*100+'" oninput="setHoopRadius(this.value)" style="padding:0;margin:8px 0"></div>';
     var estimates=(co.shots||[]).map(function(s,i){var status=s.estimate?'<span>'+s.estimate.label+' ('+Math.round(s.estimate.confidence*100)+'%)</span><button class="btn" onclick="csel('+i+');cout(&quot;'+s.estimate.out+'&quot;)">Review suggestion</button>':'<span style="color:#ffb020">Uncertain</span>';var reason=s.estimateReason?'<div class="hint" style="text-align:left">'+esc(s.estimateReason)+'</div>':'';return '<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--ln)"><div class="row" style="justify-content:space-between"><b>'+mmss(s.t)+'</b>'+status+'</div>'+reason+'</div>'}).join('');
     if(estimates)html+='<div style="border-top:1px solid var(--ln);margin-top:9px;padding-top:8px"><b>Shot-by-shot tracking confidence</b>'+estimates+'</div>';
-    html+='<div class="hint" style="text-align:left;margin-top:8px">The E-BARD YOLOv8n model detects the basketball and hoop directly. It was trained mainly on NBA broadcast footage, so practice-court angles, small distant balls and heavy motion blur can reduce accuracy. It does not separately detect the backboard, rim or net. Tap the exact rim centre inside the highlighted box before using make/miss estimates. It was trained mainly on broadcast footage, so practice-court angles may be harder. Manual calibration remains available. A shooting-machine net can still hide the ball. Confirm every suggested result manually; only save a shot after reviewing it and selecting its court location.</div>';
+    html+='<div class="hint" style="text-align:left;margin-top:8px">The E-BARD YOLOv8n model detects the basketball and hoop directly. When a recently tracked ball disappears from the full-frame scan, Hoop Central makes a higher-detail crop around its predicted position and tries a second detection pass. This can recover some small or distant balls, but costs extra processing and cannot recover a ball fully hidden behind a player. It was trained mainly on NBA broadcast footage, so practice-court angles and heavy motion blur can still reduce accuracy. It does not separately detect the backboard, rim or net. Tap the exact rim centre inside the highlighted box before using make/miss estimates. It was trained mainly on broadcast footage, so practice-court angles may be harder. Manual calibration remains available. A shooting-machine net can still hide the ball. Confirm every suggested result manually; only save a shot after reviewing it and selecting its court location.</div>';
     card.innerHTML=html;root.appendChild(card);
     var overlay=$('#ballOverlay');if(overlay){overlay.style.pointerEvents=co.calibratingHoop?'auto':'none';overlay.style.cursor=co.calibratingHoop?'crosshair':'default'}
   };
