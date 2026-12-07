@@ -307,7 +307,7 @@ const H=FR.map(f=>f?(g(f,J.s).y-g(f,J.w).y)/T0:-9),pk=[];for(let i=1;i<H.length-
 const sep=Math.round(1.5/dt),acc=[];pk.sort((a,b)=>H[b]-H[a]).forEach(i=>{if(!acc.some(j=>Math.abs(j-i)<sep))acc.push(i)});acc.sort((a,b)=>a-b);
 const W=(a,b)=>{const r=[];for(let i=Math.max(0,a);i<=Math.min(FR.length-1,b);i++)if(FR[i])r.push(i);return r},S2=[];
 acc.forEach(p=>{const bef=W(p-Math.round(1.2/dt),p),aft=W(p,p+Math.round(1/dt));if(bef.length<4)return;const fp=FR[p],f0=FR[bef[0]],la=FR[aft[aft.length-1]],cw=W(p-7,p+5),sw=Math.abs(g(f0,12).x-g(f0,11).x)||1;
-S2.push({t:p*dt,id:Date.now()+p,out:'?',x:null,y:null,kn:Math.min(...bef.map(i=>ang(g(FR[i],J.h),g(FR[i],J.k),g(FR[i],J.a)))),el:Math.max(...W(p-2,p+1).map(i=>ang(g(FR[i],J.s),g(FR[i],J.e),g(FR[i],J.w)))),rel:(g(fp,0).y-g(fp,J.w).y)/T0,st:Math.abs(g(f0,27).x-g(f0,28).x)/sw,lean:Math.atan2(Math.abs(g(fp,J.s).x-g(fp,J.h).x),g(fp,J.h).y-g(fp,J.s).y)*180/Math.PI,dr:Math.abs(g(la,J.h).x-g(f0,J.h).x)/T0,sn:Math.min(...W(p,p+Math.round(.4/dt)).map(i=>ang(g(FR[i],J.e),g(FR[i],J.w),g(FR[i],J.i)))),cf:cw.reduce((a,i)=>a+[J.s,J.e,J.w,J.h,J.k,J.a].reduce((b,k)=>b+FR[i][k][2],0)/6,0)/cw.length})});
+S2.push({t:co.frameTimes&&Number.isFinite(co.frameTimes[p])?co.frameTimes[p]:p*dt+(co.offset||0),segment:Number.isFinite(co.activeSegment)?co.activeSegment:0,id:Date.now()+p,out:'?',x:null,y:null,kn:Math.min(...bef.map(i=>ang(g(FR[i],J.h),g(FR[i],J.k),g(FR[i],J.a)))),el:Math.max(...W(p-2,p+1).map(i=>ang(g(FR[i],J.s),g(FR[i],J.e),g(FR[i],J.w)))),rel:(g(fp,0).y-g(fp,J.w).y)/T0,st:Math.abs(g(f0,27).x-g(f0,28).x)/sw,lean:Math.atan2(Math.abs(g(fp,J.s).x-g(fp,J.h).x),g(fp,J.h).y-g(fp,J.s).y)*180/Math.PI,dr:Math.abs(g(la,J.h).x-g(f0,J.h).x)/T0,sn:Math.min(...W(p,p+Math.round(.4/dt)).map(i=>ang(g(FR[i],J.e),g(FR[i],J.w),g(FR[i],J.i)))),cf:cw.reduce((a,i)=>a+[J.s,J.e,J.w,J.h,J.k,J.a].reduce((b,k)=>b+FR[i][k][2],0)/6,0)/cw.length})});
 co.shots=S2;const n=S2.length,mean=k=>S2.reduce((a,s)=>a+s[k],0)/n,sd=k=>{const m=mean(k);return Math.sqrt(S2.reduce((a,s)=>a+(s[k]-m)**2,0)/n)},cf=n?mean('cf'):0,lv=c=>c>.75?'High':c>.5?'Medium':'Low',r1=k=>mean(k).toFixed(1);
 co.find=n?[
 [mean('kn')>165,`Shallow knee bend: the lowest knee angle averaged about ${Math.round(mean('kn'))}°.`,'The legs create much of the power, so a small dip can leave more of the work to the arms.','Try a smooth, slightly deeper dip before each shot.',cf],
@@ -554,36 +554,45 @@ render();if(!S.p.name)prof();
   function estimateHoopOutcome(shot){
     shot.estimateReason='';
     var rim=hoopAt(shot.t);
-    if(!rim){shot.estimateReason='The hoop was not detected in this camera view near this shot. No make/miss estimate is safe to show.';return null}
-    var points=co.balls.filter(function(b){return b.segment===shot.segment&&b.t>=shot.t-.5&&b.t<=shot.t+3&&(b.score||0)>=.08}).sort(function(a,b){return a.t-b.t});
-    if(points.length<3){shot.estimateReason='Fewer than three usable ball detections were found near this shot. The ball may be obscured, too small, blurred, or hidden by the machine net.';return null}
+    if(!rim){shot.estimateReason='No reliable hoop reference exists for this camera section. Mark the rim centre manually and try again.';return null}
+    var points=(co.balls||[]).filter(function(b){
+      return b.segment===shot.segment&&b.t>=shot.t-.7&&b.t<=shot.t+3.2&&Number.isFinite(b.x)&&Number.isFinite(b.y)&&(b.score||0)>=.08;
+    }).sort(function(a,b){return a.t-b.t});
+    if(points.length<2){shot.estimateReason='Only '+points.length+' usable ball position(s) were linked to this shot. The ball may be blurred, obscured, or lost by the detector.';return null}
     var candidates=[];
     for(var i=1;i<points.length;i++){
       var a=points[i-1],b=points[i],gap=b.t-a.t;
-      if(gap<=0||gap>.5||b.y<=a.y)continue;
+      if(gap<=0||gap>.72||b.y<=a.y)continue;
       if(a.y<=rim.y&&b.y>=rim.y){
         var fraction=(rim.y-a.y)/(b.y-a.y);
-        var crossX=a.x+(b.x-a.x)*fraction;
-        var dx=Math.abs(crossX-rim.x);
-        var next=points[i+1];
-        var keepsFalling=!next||next.t-b.t>.5||next.y>=b.y-.035;
+        if(fraction<0||fraction>1)continue;
+        var crossX=a.x+(b.x-a.x)*fraction,dx=Math.abs(crossX-rim.x);
+        var next=points[i+1],prev=points[i-2],afterGap=next?next.t-b.t:Infinity;
+        var continuesDown=next&&afterGap<=.72?next.y>=b.y-.025:true;
         var confidenceScore=((a.score||0)+(b.score||0))*.5;
         var radius=Math.max(.012,Math.min(.12,rim.r));
-        candidates.push({dx:dx,gap:gap,score:confidenceScore,keepsFalling:keepsFalling,radius:radius,time:b.t});
+        var ballRadius=Math.max(a.w||0,a.h||0,b.w||0,b.h||0)*.5;
+        var tolerance=radius+Math.min(radius*.28,ballRadius*.35);
+        var trajectoryConsistency=prev&&a.t>prev.t&&a.t-prev.t<=.72?Math.abs((b.x-a.x)/gap-(a.x-prev.x)/(a.t-prev.t)):0;
+        candidates.push({dx:dx,gap:gap,score:confidenceScore,continuesDown:continuesDown,radius:radius,tolerance:tolerance,time:a.t+gap*fraction,consistency:trajectoryConsistency,afterGap:afterGap});
       }
     }
-    if(!candidates.length){shot.estimateReason='The detected ball did not show a reliable downward crossing of the calibrated rim line. Check that the rim is visible and correctly marked.';return null}
-    candidates.sort(function(a,b){return a.dx-b.dx});
-    var best=candidates[0],ratio=best.dx/best.radius;
-    if(ratio<=.9&&best.keepsFalling&&best.gap<=.35){
-      shot.estimateReason='The ball appears to pass close to the calibrated rim centre while travelling downward. This is a 2D camera estimate, so check the replay before accepting it.';
-      return {out:'m',label:'Possible make',confidence:Math.max(.55,Math.min(.78,.52+best.score*.2+Math.max(0,.35-best.gap)*.25))};
+    if(!candidates.length){shot.estimateReason='No downward crossing of the rim-height line was found in the linked ball trail. Check the selected shot time and rim calibration; a missed detection can also break the trail.';return null}
+    candidates.sort(function(a,b){
+      var ar=a.dx/a.tolerance+a.gap*.12+(1-a.score)*.18+(a.continuesDown?0:.18);
+      var br=b.dx/b.tolerance+b.gap*.12+(1-b.score)*.18+(b.continuesDown?0:.18);
+      return ar-br;
+    });
+    var best=candidates[0],ratio=best.dx/best.tolerance;
+    if(ratio<=1.12&&best.score>=.12&&(best.continuesDown||best.afterGap>.72)){
+      shot.estimateReason='The linked ball trail crosses close to the calibrated rim centre while descending. This is a 2D estimate; confirm the replay because depth and the net are not measured.';
+      return {out:'m',label:'Possible make',confidence:Math.max(.56,Math.min(.84,.58+best.score*.18+Math.max(0,.72-best.gap)*.18+(best.continuesDown?.04:0)))};
     }
-    if(ratio<=2.5&&best.gap<=.4){
-      shot.estimateReason='The detected ball crossed near rim height but outside the estimated centre line. Camera perspective can make this misleading, so review the replay before deciding.';
-      return {out:'x',label:'Possible miss',confidence:Math.max(.5,Math.min(.68,.48+best.score*.18+Math.max(0,.4-best.gap)*.2))};
+    if(ratio<=2.8&&best.gap<=.65&&best.score>=.12){
+      shot.estimateReason='The ball crosses near rim height, but its estimated path is outside the likely opening. Camera perspective and imperfect rim localisation mean this should be reviewed.';
+      return {out:'x',label:'Possible miss',confidence:Math.max(.5,Math.min(.73,.49+best.score*.16+Math.max(0,.65-best.gap)*.16))};
     }
-    shot.estimateReason='The ball crossed rim height too far from the estimated rim centre for a useful suggestion. Review this shot manually.';
+    shot.estimateReason='A downward rim-height crossing was detected, but the path or tracking confidence is not strong enough for a useful make/miss suggestion.';
     return null;
   }
 
@@ -728,7 +737,7 @@ coachStage('Loading basketball-specific E-BARD detection...',.21);var hoopLoadEr
 await Promise.race([hoopLoadPromise,new Promise(function(resolve){setTimeout(resolve,12000)})]);
 if(!hoopSession){co.trackingWarning='The basketball-specific E-BARD model did not load. Body-form analysis can continue, but automatic ball and hoop tracking will be unavailable. '+(hoopLoadError||'');coachStage('Basketball detector unavailable — continuing with body tracking...',.25)}
 else{co.ballModelName='E-BARD YOLOv8n';co.ballModelRuntime=hoopSession.executionProvider||'WASM'}
-var interval=1/8,total=Math.max(1,Math.ceil(video.duration/interval)),frames=[],tracks=[],hoops=[],lastHoopScan=-Infinity,last=null,previous=null,ballVx=0,ballVy=0,cutFrames=[],cutTimesExact=[],segmentIndex=0,lastCut=-100,lastThumbDelta=0,previousThumb=null,previousPose=null,lastPoseTime=-Infinity,lastStamp=0,processedFrames=0,detectionFrames=0,zoomRescues=0,droppedVideoFrames=0,lastPresentedFrames=0;
+var interval=1/8,total=Math.max(1,Math.ceil(video.duration/interval)),frames=[],frameTimes=[],tracks=[],hoops=[],lastHoopScan=-Infinity,last=null,previous=null,ballVx=0,ballVy=0,cutFrames=[],cutTimesExact=[],segmentIndex=0,lastCut=-100,lastThumbDelta=0,previousThumb=null,previousPose=null,lastPoseTime=-Infinity,lastStamp=0,processedFrames=0,detectionFrames=0,zoomRescues=0,droppedVideoFrames=0,lastPresentedFrames=0;
 var cutCanvas=document.createElement('canvas');cutCanvas.width=32;cutCanvas.height=18;var cutContext=cutCanvas.getContext('2d',{willReadFrequently:true});co.asp=video.videoWidth/video.videoHeight;co.dt=interval;
 function thumb(){if(!cutContext)return null;try{cutContext.drawImage(video,0,0,32,18);return cutContext.getImageData(0,0,32,18).data}catch(ignore){return null}}
 function compareThumb(a,b){if(!a||!b)return{mean:0,changed:0};var totalDiff=0,changed=0,pixels=a.length/4;for(var q=0;q<a.length;q+=4){var dr=Math.abs(a[q]-b[q]),dg=Math.abs(a[q+1]-b[q+1]),db=Math.abs(a[q+2]-b[q+2]),d=(dr+dg+db)/3;totalDiff+=d/255;if(d>48)changed++}return{mean:totalDiff/pixels,changed:changed/pixels}}
@@ -757,7 +766,7 @@ await new Promise(function(resolve,reject){
     }
     var visualCut=(delta.mean>.42&&delta.changed>.72&&lastThumbDelta<.18)||(shouldPose&&delta.mean>.30&&delta.changed>.68&&poseJump&&lastThumbDelta<.28);lastThumbDelta=delta.mean;
     if(processedFrames>1&&frames.length>0&&visualCut&&frames.length-lastCut>=2){cutFrames.push(frames.length);cutTimesExact.push(time);segmentIndex++;lastCut=frames.length;last=null;previous=null;ballVx=0;ballVy=0;previousPose=null}
-    if(shouldPose){if(signature)previousPose=signature;frames.push(landmarks);lastPoseTime=time}
+    if(shouldPose){if(signature)previousPose=signature;frames.push(landmarks);frameTimes.push(time);lastPoseTime=time}
     previousThumb=currentThumb;
     if(hoopSession){
       try{
@@ -832,8 +841,8 @@ await new Promise(function(resolve,reject){
 try{if(pose)pose.close()}catch(ignore){}pose=null
 co.FR=frames;co.balls=tracks;co.hoops=hoops;co.ballFrames=tracks.length;co.videoFramesProcessed=processedFrames;co.ballDetectionFrames=detectionFrames;co.ballZoomRescues=zoomRescues;co.frameDropCount=droppedVideoFrames;co.cutTimes=cutTimesExact.slice();coachStage('Analysing each camera section separately...',.98);
 var bounds=[0].concat(cutFrames,[frames.length]),allShots=[],allNotes=[],sectionCount=0,skippedSections=0;
-for(var si=0;si<bounds.length-1;si++){var start=bounds[si],end=bounds[si+1],length=end-start;if(length<7){skippedSections++;continue}co.FR=frames.slice(start,end);co.balls=tracks.filter(function(b){return b.segment===si});co.offset=start*interval;co.activeSegment=si;try{analyse();var sectionShots=co.shots||[];if(sectionShots.length)sectionCount++;allShots=allShots.concat(sectionShots);(co.find||[]).forEach(function(note){allNotes.push(note)})}catch(sectionError){skippedSections++}}
-co.FR=frames;co.balls=tracks;co.offset=0;co.activeSegment=0;co.shots=allShots.sort(function(a,b){return a.t-b.t});var seenNotes={};co.find=allNotes.filter(function(note){var key=note.o;if(seenNotes[key])return false;seenNotes[key]=true;return true}).slice(0,8);var confidence=co.shots.length?co.shots.reduce(function(sum,shot){return sum+(shot.poseConfidence||0)},0)/co.shots.length:0;co.cutSummary={changes:cutFrames.length,sections:bounds.length-1,sectionsWithShots:sectionCount,skipped:skippedSections};
+for(var si=0;si<bounds.length-1;si++){var start=bounds[si],end=bounds[si+1],length=end-start;if(length<7){skippedSections++;continue}co.FR=frames.slice(start,end);co.frameTimes=frameTimes.slice(start,end);co.balls=tracks.filter(function(b){return b.segment===si});co.offset=start*interval;co.activeSegment=si;try{analyse();var sectionShots=co.shots||[];if(sectionShots.length)sectionCount++;allShots=allShots.concat(sectionShots);(co.find||[]).forEach(function(note){allNotes.push(note)})}catch(sectionError){skippedSections++}}
+co.FR=frames;co.frameTimes=frameTimes;co.balls=tracks;co.offset=0;co.activeSegment=0;co.shots=allShots.sort(function(a,b){return a.t-b.t});var seenNotes={};co.find=allNotes.filter(function(note){var key=note.o;if(seenNotes[key])return false;seenNotes[key]=true;return true}).slice(0,8);var confidence=co.shots.length?co.shots.reduce(function(sum,shot){return sum+(shot.poseConfidence||0)},0)/co.shots.length:0;co.cutSummary={changes:cutFrames.length,sections:bounds.length-1,sectionsWithShots:sectionCount,skipped:skippedSections};
 co.cons='Detected '+cutFrames.length+' possible camera-angle change(s), creating '+(bounds.length-1)+' independent section(s). '+sectionCount+' section(s) contained detected shooting motion; '+co.shots.length+' likely shot(s) were found. Average pose landmark visibility: '+(co.shots.length?Math.round(confidence*100)+'%':'not enough reliable shots')+'. Each section was analysed separately so body measurements and ball tracking do not carry across camera cuts.'+(skippedSections?' '+skippedSections+' very short or unusable section(s) were skipped.':'');
 co.hoops=hoops;var detectedHoops=hoops.filter(function(h){return h.found&&h.box});if(detectedHoops.length){var representative=detectedHoops[Math.floor(detectedHoops.length/2)],representativeBox=representative.box;co.hoopBox=representativeBox;co.backboardBox={x1:Math.max(0,representativeBox.x-representativeBox.w*.72),x2:Math.min(1,representativeBox.x+representativeBox.w*.72),y1:Math.max(0,representativeBox.y-representativeBox.h*.9),y2:Math.max(0,representativeBox.y-representativeBox.h*.12)};co.hoop={x:representativeBox.x,y:representativeBox.y,r:Math.max(.015,Math.min(.12,representativeBox.w*.22)),t:representative.t};co.hoopDetectStatus='Hoop found in '+detectedHoops.length+' of '+hoops.length+' sampled frames. The overlay follows the recorded detections; the rim centre is approximate and should be reviewed.'}
 if(!co.hoop){try{coachStage('Automatically locating the hoop...',.985);var hoopTarget=tracks.length?tracks.reduce(function(best,b){return b.y<best.y?b:best},tracks[0]).t:Math.max(0,Math.min(video.duration-.05,video.duration*.5));await withTimeout(new Promise(function(resolve,reject){var settled=false;function done(error){if(settled)return;settled=true;video.removeEventListener('seeked',onHoopSeek);if(error)reject(error);else resolve()}function onHoopSeek(){done()}video.addEventListener('seeked',onHoopSeek);try{video.currentTime=hoopTarget;if(Math.abs(video.currentTime-hoopTarget)<.001&&video.readyState>=2)done()}catch(e){done(e)}}),7000,'Hoop frame positioning');var found=await withTimeout(detectHoopInFrame(video),12000,'Automatic hoop detection');if(found){found.t=hoopTarget;co.hoopBox=found;co.backboardBox={x1:Math.max(0,found.x-found.w*.72),x2:Math.min(1,found.x+found.w*.72),y1:Math.max(0,found.y-found.h*.9),y2:Math.max(0,found.y-found.h*.12)};co.hoop={x:found.x,y:found.y,r:Math.max(.015,Math.min(.12,found.w*.22))};co.hoopDetectStatus='Hoop automatically located. The green rim marker is an estimate from the hoop bounding box; check its position before accepting any make/miss suggestions.'}else{co.hoopDetectStatus='Automatic hoop detection did not find a reliable hoop in the selected frame. The overlay will show this as not detected; try a clearer angle or adjust the rim manually.'}}catch(hoopError){co.hoopDetectStatus='Automatic hoop calibration was unavailable: '+(hoopError&&hoopError.message?hoopError.message:hoopLoadError||'detector failed')+'. Manual adjustment remains available.'}}
