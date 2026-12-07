@@ -106,6 +106,7 @@ input,textarea,select{background:#0b1117;border-color:#2b3742;border-radius:11px
 </style></head><body>
 <main></main>
 <nav>
+<span id="navIndicator" aria-hidden="true"></span>
 <button data-t="court" onclick="go('court')">Court</button>
 <button data-t="stats" onclick="go('stats')">Stats</button>
 <button data-t="hist" onclick="go('hist')">History</button>
@@ -130,6 +131,17 @@ const hc=p=>p==null?'#ffffff12':p>50?'#39ff1499':p>=30?'#ffb02099':'#ff2d4a99',c
 const mk=t=>{const d=new Date(t);return d.getFullYear()*12+d.getMonth()};
 const seg=(o,c,f)=>`<div class="seg">${o.map(([v,l])=>`<button class="${v==c?'on':''}" onclick="${f}('${v}')">${l}</button>`).join('')}</div>`;
 const setM=v=>{S.mode=v;pend=null;save();render()},setF=v=>{filt=v;rs=0;render()},setS=v=>{sub=v;rs=0;render()},go=t=>{tab=t;rs=0;render();$('main').scrollTop=0};
+function moveNavIndicator(){
+  const nav=document.querySelector('nav'),indicator=document.getElementById('navIndicator'),button=nav&&nav.querySelector('button[data-t="'+tab+'"]');
+  if(!nav||!indicator||!button)return;
+  const nr=nav.getBoundingClientRect(),br=button.getBoundingClientRect();
+  indicator.style.left=(br.left-nr.left+br.width*.34)+'px';
+  indicator.style.width=(br.width*.32)+'px';
+  indicator.style.background=tab==='jarvis'?'#4da5ff':'#ffad6c';
+  indicator.style.boxShadow=tab==='jarvis'?'0 0 9px #258cff,0 0 18px #1677ff88':'0 0 8px #ff8a3288';
+}
+window.addEventListener('resize',moveNavIndicator);
+requestAnimationFrame(moveNavIndicator);
 const hd=()=>`<div class="row" style="margin-bottom:8px"><button class="badge" onclick="prof()">${ava(30)}<b class="D">#${esc(S.p.num||'0')}</b><span>${esc(S.p.name||'Set up player')}</span><em>${S.p.pos}</em></button><span class="g1"></span><b class="D logo">Hoop <span style="color:var(--g)">Central</span></b></div>`;
 function court(u='',o='',a=''){return `<svg viewBox="0 0 500 470" ${a} role="img" aria-label="Basketball half court"><defs>
 <pattern id="wd" width="500" height="34" patternUnits="userSpaceOnUse">
@@ -337,7 +349,7 @@ const PG={court:courtPg,stats,ranks,hist:histPg,drills:drillPg,plays,coach:coach
 function render(){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==(tab=='coach'?'court':tab)));$('main').innerHTML=PG[tab]()}
 render();if(!S.p.name)prof();
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=14',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}))</script><script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=15',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}))</script><script>
 
 /* ZERO data export and upgraded local AI shooting analysis */
 (function(){
