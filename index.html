@@ -349,7 +349,7 @@ const PG={court:courtPg,stats,ranks,hist:histPg,drills:drillPg,plays,coach:coach
 function render(){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==(tab=='coach'?'court':tab)));$('main').innerHTML=PG[tab]()}
 render();if(!S.p.name)prof();
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=20',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}))</script><script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=21',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}))</script><script>
 
 /* ZERO data export and upgraded local AI shooting analysis */
 (function(){
