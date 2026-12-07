@@ -130,7 +130,7 @@ const pct=(m,a)=>a?Math.round(m/a*100):null,F=v=>v==null?'–':v+'%';
 const hc=p=>p==null?'#ffffff12':p>50?'#39ff1499':p>=30?'#ffb02099':'#ff2d4a99',col=p=>p==null?'#8b93a7':p>50?'#39ff14':p>=30?'#ffb020':'#ff2d4a';
 const mk=t=>{const d=new Date(t);return d.getFullYear()*12+d.getMonth()};
 const seg=(o,c,f)=>`<div class="seg">${o.map(([v,l])=>`<button class="${v==c?'on':''}" onclick="${f}('${v}')">${l}</button>`).join('')}</div>`;
-const setM=v=>{S.mode=v;pend=null;save();render()},setF=v=>{filt=v;rs=0;render()},setS=v=>{sub=v;rs=0;render()},go=t=>{tab=t;rs=0;render();$('main').scrollTop=0};
+const setM=v=>{S.mode=v;pend=null;save();render()},setF=v=>{filt=v;rs=0;render()},setS=v=>{sub=v;rs=0;render()},go=t=>{tab=t;rs=0;render();moveNavIndicator();$('main').scrollTop=0};
 function moveNavIndicator(){
   const nav=document.querySelector('nav'),indicator=document.getElementById('navIndicator'),button=nav&&nav.querySelector('button[data-t="'+tab+'"]');
   if(!nav||!indicator||!button)return;
@@ -349,7 +349,7 @@ const PG={court:courtPg,stats,ranks,hist:histPg,drills:drillPg,plays,coach:coach
 function render(){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==(tab=='coach'?'court':tab)));$('main').innerHTML=PG[tab]()}
 render();if(!S.p.name)prof();
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=15',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}))</script><script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=16',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}))</script><script>
 
 /* ZERO data export and upgraded local AI shooting analysis */
 (function(){
