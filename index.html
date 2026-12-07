@@ -103,7 +103,7 @@ input,textarea,select{background:#0b1117;border-color:#2b3742;border-radius:11px
 .drill:before{display:none}.drill h2{color:var(--tx)}.drill p{color:#b8c1ca}.drill .pb{background:#1d2933;border-color:#394653;color:#edf2f6}
 .logo{font-size:15px;letter-spacing:.08em}
 @media(min-width:700px){main{max-width:760px;width:100%;margin:0 auto}nav{justify-content:center}nav button{max-width:120px}}
-</style></head><body>
+</style><style id="zero-workout-button-cleanup">.hc-jarvis-home::before,.hc-jarvis-home::after,.hc-jarvis-home .particle,.hc-jarvis-home .particles,.hc-jarvis-home .spark,.hc-jarvis-home canvas{display:none!important;content:none!important;animation:none!important;filter:none!important;box-shadow:none!important}</style></head><body>
 <main></main>
 <nav>
 <span id="navIndicator" aria-hidden="true"></span>
@@ -112,7 +112,7 @@ input,textarea,select{background:#0b1117;border-color:#2b3742;border-radius:11px
 <button data-t="hist" onclick="go('hist')">History</button>
 <button data-t="drills" onclick="go('drills')">Drills</button>
 <button data-t="plays" onclick="go('plays')">Plays</button>
-<button data-t="jarvis" onclick="go('jarvis')">Jarvis</button>
+<button data-t="jarvis" onclick="go('jarvis')">Z.E.R.O.</button>
 </nav>
 <div id="ov"></div>
 <script>
@@ -232,7 +232,7 @@ function dsave(i){const o={t:$('#dt').value.trim()||'Untitled drill',d:$('#dd').
 const ava=n=>S.p.pic?`<img class="avi" src="${S.p.pic}" style="width:${n}px;height:${n}px">`:`<span class="avi" style="width:${n}px;height:${n}px;font-size:${Math.round(n*.45)}px">${esc((S.p.name||'?')[0].toUpperCase())}</span>`;
 const pread=()=>{if($('#pn'))S.p={...S.p,name:$('#pn').value.trim(),num:$('#pj').value,age:$('#pa').value,ht:$('#ph').value,pos:pp}};
 function prof(){pp=S.p.pos||'PG';const g=agg('g'),av=v=>g.gp?(v/g.gp).toFixed(1):'–',T=(l,v)=>`<div class="tile"><small>${l}</small><b class="D">${v}</b></div>`;
-$('#ov').innerHTML=`<div class="sheet" style="max-height:90dvh;overflow-y:auto"><div class="row" style="margin-bottom:12px"><div style="position:relative;width:76px;height:76px;flex:none">${ava(76)}<input type="file" accept="image/*" class="fo" onchange="pic(this)"></div><div class="g1"><h2 style="font-size:24px;margin:0">${esc(S.p.name||'Your name')} <span style="color:var(--g)">#${esc(S.p.num||'0')}</span></h2><div style="color:var(--mu)">${S.p.pos} · ${esc(S.p.age||'age?')} yrs · ${esc(S.p.ht||'height?')}</div><small style="color:var(--g)">Tap the photo to change it</small></div></div><div class="grid" style="margin-bottom:4px">${T('PPG',av(g.pts))}${T('RPG',av(g.reb))}${T('APG',av(g.ast))}${T('SPG',av(g.stl))}${T('BPG',av(g.blk))}${T('FG%',F(pct(g.fg.m,g.fg.a)))}</div><div class="hint" style="margin-bottom:10px">Game stats only (${g.gp} played)</div><input id="pn" placeholder="Player name" value="${esc(S.p.name)}"><div class="row"><input id="pj" type="number" inputmode="numeric" placeholder="Jersey #" value="${esc(S.p.num)}"><input id="pa" type="number" inputmode="numeric" placeholder="Age" value="${esc(S.p.age||'')}"></div><input id="ph" placeholder="Height, e.g. 6ft 2" value="${esc(S.p.ht||'')}"><div class="row">${['PG','SG','SF','PF','C'].map(p=>`<button class="btn pp g1 ${p==pp?'on':''}" onclick="pp='${p}';document.querySelectorAll('.pp').forEach(b=>b.classList.toggle('on',b.textContent==pp))">${p}</button>`).join('')}</div><div class="hint" style="margin:8px 0">Export your player profile, shot log and game stats for ZERO. Videos and profile photo are not included.</div><div class="row"><button class="btn g1" onclick="exportZero()">EXPORT FOR ZERO</button></div><div class="row" style="margin-top:12px"><button class="btn g1" onclick="cl()">Close</button><button class="btn on g1" onclick="psave()">Save profile</button></div></div>`}
+$('#ov').innerHTML=`<div class="sheet" style="max-height:90dvh;overflow-y:auto"><div class="row" style="margin-bottom:12px"><div style="position:relative;width:76px;height:76px;flex:none">${ava(76)}<input type="file" accept="image/*" class="fo" onchange="pic(this)"></div><div class="g1"><h2 style="font-size:24px;margin:0">${esc(S.p.name||'Your name')} <span style="color:var(--g)">#${esc(S.p.num||'0')}</span></h2><div style="color:var(--mu)">${S.p.pos} · ${esc(S.p.age||'age?')} yrs · ${esc(S.p.ht||'height?')}</div><small style="color:var(--g)">Tap the photo to change it</small></div></div><div class="grid" style="margin-bottom:4px">${T('PPG',av(g.pts))}${T('RPG',av(g.reb))}${T('APG',av(g.ast))}${T('SPG',av(g.stl))}${T('BPG',av(g.blk))}${T('FG%',F(pct(g.fg.m,g.fg.a)))}</div><div class="hint" style="margin-bottom:10px">Game stats only (${g.gp} played)</div><input id="pn" placeholder="Player name" value="${esc(S.p.name)}"><div class="row"><input id="pj" type="number" inputmode="numeric" placeholder="Jersey #" value="${esc(S.p.num)}"><input id="pa" type="number" inputmode="numeric" placeholder="Age" value="${esc(S.p.age||'')}"></div><input id="ph" placeholder="Height, e.g. 6ft 2" value="${esc(S.p.ht||'')}"><div class="row">${['PG','SG','SF','PF','C'].map(p=>`<button class="btn pp g1 ${p==pp?'on':''}" onclick="pp='${p}';document.querySelectorAll('.pp').forEach(b=>b.classList.toggle('on',b.textContent==pp))">${p}</button>`).join('')}</div><div class="hint" style="margin:8px 0">Export your player profile, shot log and game stats for ZERO. Videos and profile photo are not included.</div><div class="row"><button class="btn g1" onclick="exportZero()">EXPORT FOR Z.E.R.O.</button><a class="btn g1" href="https://k4iran.github.io/Jarvis/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none">OPEN Z.E.R.O. ↗</a></div><div class="row" style="margin-top:12px"><button class="btn g1" onclick="cl()">Close</button><button class="btn on g1" onclick="psave()">Save profile</button></div></div>`}
 function psave(){pread();S.p.name=S.p.name||'Rookie';S.p.num=S.p.num||'0';save();cl();render()}
 function pic(inp){const f=inp.files[0];if(!f)return;pread();const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=160;const m=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,160,160);S.p.pic=c.toDataURL('image/jpeg',.8);URL.revokeObjectURL(im.src);save();prof();render()};im.src=URL.createObjectURL(f)}
 /* PLAYMAKER */
@@ -355,7 +355,7 @@ render();if(!S.p.name)prof();
 (function(){
   window.exportZero=function(){
     pread();
-    var p=S.p||{},payload={format:'hoop-central-zero-export',version:1,exportedAt:new Date().toISOString(),profile:{name:p.name||'',number:p.num||'',position:p.pos||'PG',age:p.age||'',height:p.ht||''},shots:S.shots,events:S.ev,game:S.game,mode:S.mode};
+    var p=S.p||{},payload={format:'hoop-central-zero-export',version:1,exportedAt:new Date().toISOString(),profile:{name:p.name||'',number:p.num||'',position:p.pos||'PG',age:p.age||'',height:p.ht||''},shots:S.shots,events:S.ev,workouts:Array.isArray(S.workouts)?S.workouts:[],manualWorkouts:Array.isArray(S.manualWorkouts)?S.manualWorkouts:[],game:S.game,mode:S.mode};
     try{var blob=new Blob([JSON.stringify(payload)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='hoop-central-zero-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},1500);save()}catch(e){alert('Could not export the data in this browser.')}
   };
 
@@ -567,7 +567,7 @@ render();if(!S.p.name)prof();
       return b.segment===segment&&b.t>=shot.t-.7&&b.t<=shot.t+3.2&&Number.isFinite(b.x)&&Number.isFinite(b.y)&&(b.score||0)>=.045;
     }).sort(function(a,b){return a.t-b.t});
     shot.ballPointsInWindow=points.length;
-    if(points.length<3){
+    if(points.length<2){
       shot.estimateReason='Only '+points.length+' usable ball positions were detected near this shot. The ball may have been hidden by the rim or net; the tracker needs to reconnect with it before calling the result.';
       return null;
     }
@@ -577,26 +577,25 @@ render();if(!S.p.name)prof();
     // A short gap at the rim is expected: the net/backboard can hide the ball.
     // Join detections on either side of that gap only when the geometry and
     // post-gap direction agree with a ball emerging below the basket.
-    for(var i=1;i<points.length-1;i++){
-      var a=points[i-1],b=points[i],next=points[i+1],gap=b.t-a.t,afterGap=next.t-b.t;
-      if(gap<=0||gap>1.35||afterGap<=0||afterGap>.5)continue;
-      if(!(a.y<rim.y&&b.y>rim.y))continue;
+    for(var i=1;i<points.length;i++){
+      var a=points[i-1],b=points[i],next=points[i+1]||null,gap=b.t-a.t;
+      if(gap<=0||gap>1.8)continue;
+      var ballR=Math.max(ballRadius(a),ballRadius(b),next?ballRadius(next):0);
+      if(!(a.y<rim.y&&b.y>=rim.y-ballR*.55))continue;
       var fraction=(rim.y-a.y)/(b.y-a.y);
-      if(fraction<0||fraction>1)continue;
+      if(!Number.isFinite(fraction)||fraction<0||fraction>1)continue;
       var crossTime=a.t+gap*fraction;
       if(crossTime<shot.t-.15||crossTime>shot.t+2.4)continue;
       var crossX=a.x+(b.x-a.x)*fraction,dx=Math.abs(crossX-rim.x);
-      var continuesDown=next.y>b.y+.002&&next.y>=rim.y+.012;
-      var confidenceScore=((a.score||0)+(b.score||0)+(next.score||0))/3;
-      var ballR=Math.max(ballRadius(a),ballRadius(b),ballRadius(next));
-      var innerTolerance=Math.max(.006,radius-ballR*.65),outerTolerance=radius+ballR*.65;
-      var postX=Math.abs(next.x-rim.x);
-      // A ball emerging well below the rim after a short occlusion is stronger
-      // evidence than a missing detection. Keep the 2-D ambiguity explicit.
-      if(continuesDown&&dx<=outerTolerance*1.25&&postX<=outerTolerance*2.2){
+      var innerTolerance=Math.max(.006,radius-ballR*.65),outerTolerance=radius+ballR*.9;
+      var postX=Math.abs(b.x-rim.x);
+      var continuesDown=next?next.y>b.y-.006&&next.y>=rim.y+ballR*.35:b.y>a.y;
+      var confidenceScore=((a.score||0)+(b.score||0)+(next?(next.score||0):0))/(next?3:2);
+      if(continuesDown&&dx<=outerTolerance*1.65&&postX<=outerTolerance*2.8){
         var gapPenalty=Math.max(0,gap-.16);
-        candidates.push({kind:'make-gap',dx:dx,postX:postX,gap:gap,score:confidenceScore,innerTolerance:innerTolerance,outerTolerance:outerTolerance,confidence:Math.max(.55,Math.min(.78,.69-gapPenalty*.16+confidenceScore*.08))});
-      }else if(continuesDown&&dx>outerTolerance*1.35){
+        var confidence=Math.max(.56,Math.min(.82,.73-gapPenalty*.12+confidenceScore*.08-(next?0:.035)));
+        candidates.push({kind:'make-gap',dx:dx,postX:postX,gap:gap,score:confidenceScore,innerTolerance:innerTolerance,outerTolerance:outerTolerance,confidence:confidence});
+      }else if(continuesDown&&dx>outerTolerance*1.65){
         candidates.push({kind:'miss-path',dx:dx,gap:gap,score:confidenceScore,outerTolerance:outerTolerance,confidence:Math.max(.53,Math.min(.72,.57+confidenceScore*.12))});
       }
     }
