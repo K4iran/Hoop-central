@@ -795,7 +795,7 @@ await new Promise(function(resolve,reject){
           hoops.push({t:time,segment:segmentIndex,found:!!hoopFound,box:hoopFound});
         }
         ebard.balls.forEach(function(d){
-          var bw=d.w,bh=d.h,ratio=bw/Math.max(.0001,bh);
+          var bw=d.w,bh=d.h,ratio=(bw*video.videoWidth)/Math.max(.0001,bh*video.videoHeight);
           if(bw<.002||bh<.002||bw>.18||bh>.18||ratio<.45||ratio>2.2)return;
           choices.push({x:d.x,y:d.y,w:bw,h:bh,score:d.score,t:time});
         });
@@ -803,7 +803,7 @@ await new Promise(function(resolve,reject){
         if(!last&&video.videoHeight/video.videoWidth>1.15&&time-lastTileScan>=.10){
           lastTileScan=time;
           var tileRegions=[{x:0,y:0,w:1,h:.5},{x:0,y:.25,w:1,h:.5},{x:0,y:.5,w:1,h:.5}],tile=tileRegions[tileCursor%tileRegions.length];tileCursor++;
-          try{var tileResult=await detectEbardInFrame(video,tile,true);tileScanCount++;ballCandidateCount+=tileResult.balls.length;tileResult.balls.forEach(function(d){var bw=d.w,bh=d.h,ratio=bw/Math.max(.0001,bh);if(bw<.0015||bh<.0015||bw>.22||bh>.22||ratio<.45||ratio>2.2)return;choices.push({x:d.x,y:d.y,w:bw,h:bh,score:d.score,t:time})})}catch(tileError){}
+          try{var tileResult=await detectEbardInFrame(video,tile,true);tileScanCount++;ballCandidateCount+=tileResult.balls.length;tileResult.balls.forEach(function(d){var bw=d.w,bh=d.h,ratio=(bw*video.videoWidth)/Math.max(.0001,bh*video.videoHeight);if(bw<.0015||bh<.0015||bw>.22||bh>.22||ratio<.45||ratio>2.2)return;choices.push({x:d.x,y:d.y,w:bw,h:bh,score:d.score,t:time})})}catch(tileError){}
         }
         var selected=null,predictedX=null,predictedY=null,dtBall=0;
         if(last&&time-last.t<.80){
@@ -812,12 +812,12 @@ await new Promise(function(resolve,reject){
           predictedY=Math.max(0,Math.min(1,last.y+ballVy*dtBall));
           if(choices.length){
             choices.sort(function(a,b){
-              var da=Math.hypot(a.x-predictedX,a.y-predictedY)+(1-a.score)*.035+Math.abs(Math.log(Math.max(.001,a.w)/Math.max(.001,last.w)))*.018;
-              var db=Math.hypot(b.x-predictedX,b.y-predictedY)+(1-b.score)*.035+Math.abs(Math.log(Math.max(.001,b.w)/Math.max(.001,last.w)))*.018;
+              var da=Math.hypot((a.x-predictedX)*(co.asp||1),a.y-predictedY)+(1-a.score)*.035+Math.abs(Math.log(Math.max(.001,a.w)/Math.max(.001,last.w)))*.018;
+              var db=Math.hypot((b.x-predictedX)*(co.asp||1),b.y-predictedY)+(1-b.score)*.035+Math.abs(Math.log(Math.max(.001,b.w)/Math.max(.001,last.w)))*.018;
               return da-db;
             });
-            var close=choices[0],distance=Math.hypot(close.x-predictedX,close.y-predictedY);
-            var gate=Math.min(.30,.055+Math.hypot(ballVx,ballVy)*dtBall*1.8+Math.max(last.w,last.h)*.75);
+            var close=choices[0],distance=Math.hypot((close.x-predictedX)*(co.asp||1),close.y-predictedY);
+            var gate=Math.min(.30,.055+Math.hypot(ballVx*(co.asp||1),ballVy)*dtBall*1.8+Math.max(last.w*(co.asp||1),last.h)*.75);
             if(distance<gate)selected=close;
           }
           if(!selected&&dtBall<.65){
@@ -826,16 +826,16 @@ await new Promise(function(resolve,reject){
             var cropY=Math.max(0,Math.min(1-cropH,predictedY-cropH/2));
             var zoomed=await detectEbardInFrame(video,{x:cropX,y:cropY,w:cropW,h:cropH}),zoomChoices=[];
             zoomed.balls.forEach(function(d){
-              var bw=d.w,bh=d.h,ratio=bw/Math.max(.0001,bh);
+              var bw=d.w,bh=d.h,ratio=(bw*video.videoWidth)/Math.max(.0001,bh*video.videoHeight);
               if(bw<.0015||bh<.0015||bw>.22||bh>.22||ratio<.45||ratio>2.2)return;
               zoomChoices.push({x:d.x,y:d.y,w:bw,h:bh,score:d.score,t:time});
             });
             zoomChoices.sort(function(a,b){
-              var da=Math.hypot(a.x-predictedX,a.y-predictedY)+(1-a.score)*.025;
-              var db=Math.hypot(b.x-predictedX,b.y-predictedY)+(1-b.score)*.025;
+              var da=Math.hypot((a.x-predictedX)*(co.asp||1),a.y-predictedY)+(1-a.score)*.025;
+              var db=Math.hypot((b.x-predictedX)*(co.asp||1),b.y-predictedY)+(1-b.score)*.025;
               return da-db;
             });
-            if(zoomChoices.length&&Math.hypot(zoomChoices[0].x-predictedX,zoomChoices[0].y-predictedY)<.19){selected=zoomChoices[0];zoomRescues++}
+            if(zoomChoices.length&&Math.hypot((zoomChoices[0].x-predictedX)*(co.asp||1),zoomChoices[0].y-predictedY)<.19){selected=zoomChoices[0];zoomRescues++}
           }
         }else if(choices.length){
           choices.sort(function(a,b){return b.score-a.score});
