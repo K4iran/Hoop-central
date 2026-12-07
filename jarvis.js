@@ -359,8 +359,8 @@
     workout.commands.push({ at:Date.now(), text:String(raw) });
     if (/end workout|finish workout|stop workout|save workout/.test(value)) return finishWorkout();
     if (/undo last|undo that|take that back/.test(value)) return undoLast();
-    if (/stop listening|mute jarvis|microphone off/.test(value)) { stopListening(); return say('Voice control paused.'); }
-    if (/start listening|listen again|jarvis listen/.test(value)) { startListening(); return say('Listening.'); }
+    if (/stop listening|mute Z.E.R.O.|microphone off/.test(value)) { stopListening(); return say('Voice control paused.'); }
+    if (/start listening|listen again|Z.E.R.O. listen/.test(value)) { startListening(); return say('Listening.'); }
 
     const drill = S.drills.find(function (d) {
       const title = normalise(d.t);
@@ -506,7 +506,7 @@
   function statsWorkoutPanel() {
     const list = allStatsWorkouts(), mode = Jarvis.statsMode || 'latest';
     let w = mode === 'total' ? aggregateWorkouts(list) : mode === 'single' ? list.find(function (x) { return x.id === Jarvis.statsWorkoutId; }) : list[0];
-    let html = '<section class="hc-section"><div class="hc-section-head"><div><div class="hc-eyebrow">PRACTICE</div><h2>Workout shot chart</h2></div><button class="btn hc-small hc-jarvis-home" onclick="go(&quot;jarvis&quot;)">Jarvis home ↗</button></div>';
+    let html = '<section class="hc-section"><div class="hc-section-head"><div><div class="hc-eyebrow">PRACTICE</div><h2>Workout shot chart</h2></div><button class="btn hc-small hc-jarvis-home" onclick="go(&quot;jarvis&quot;)">Z.E.R.O. home ↗</button></div>';
     if (mode === 'history') {
       html += '<div class="card">' + (list.length ? list.map(function (x) {
         const t = total(x), p = t.attempts ? Math.round(t.makes / t.attempts * 100) : 0;
@@ -547,7 +547,7 @@
     if (w) {
       const current = w.spots.find(function (x) { return x.id === w.currentSpotId; }), sums = total(w);
       return hd() +
-        '<div class="hc-live-top"><div class="hc-live-title"><span class="hc-live-dot ' + (Jarvis.listening?'is-live':'') + '"></span><div><div class="hc-eyebrow">' + (Jarvis.listening?'JARVIS LISTENING':Jarvis.wantListening?'CONNECTING':'VOICE PAUSED') + '</div><h2>' + esc(w.title || 'Shooting workout') + '</h2></div></div><div class="hc-live-controls"><button class="btn" onclick="toggleJarvisListening()">' + (Jarvis.wantListening?'Pause':'Listen') + '</button><button class="btn" onclick="jarvisUndo()">Undo</button><button class="btn hc-make" onclick="jarvisManualShot(1)">Make</button><button class="btn hc-miss" onclick="jarvisManualShot(0)">Miss</button><button class="btn warn" onclick="finishJarvisWorkout()">End</button></div></div>' +
+        '<div class="hc-live-top"><div class="hc-live-title"><span class="hc-live-dot ' + (Jarvis.listening?'is-live':'') + '"></span><div><div class="hc-eyebrow">' + (Jarvis.listening?'Z.E.R.O. LISTENING':Jarvis.wantListening?'CONNECTING':'VOICE PAUSED') + '</div><h2>' + esc(w.title || 'Shooting workout') + '</h2></div></div><div class="hc-live-controls"><button class="btn" onclick="toggleJarvisListening()">' + (Jarvis.wantListening?'Pause':'Listen') + '</button><button class="btn" onclick="jarvisUndo()">Undo</button><button class="btn hc-make" onclick="jarvisManualShot(1)">Make</button><button class="btn hc-miss" onclick="jarvisManualShot(0)">Miss</button><button class="btn warn" onclick="finishJarvisWorkout()">End</button></div></div>' +
         (Jarvis.error?'<div class="hc-error">' + esc(Jarvis.error) + '</div>':'') +
         '<div class="hc-live-score"><div><span class="hc-eyebrow">CURRENT SPOT</span><b>' + esc(current?current.name:'Say a shooting location') + '</b></div><div class="hc-live-numbers"><strong>' + (current?current.makes:0) + '/' + (current?current.attempts:0) + '</strong><small>' + (current&&current.attempts?Math.round(current.makes/current.attempts*100)+'%':'—') + '</small></div></div>' +
         '<div class="hc-live-chart">' + workoutChart(w,false) + '</div><div class="hc-live-total" style="text-align:right;margin-top:7px">' + sums.makes + ' / ' + sums.attempts + ' makes</div>';
@@ -607,7 +607,7 @@
   }
   function finishManualWorkout() { if (!S.manualWorkout) return; saveManualWorkout(); render(); }
   function startManualWorkout() {
-    if (active()) { alert('Finish your JARVIS workout before starting a manual workout.'); return; }
+    if (active()) { alert('Finish your Z.E.R.O. workout before starting a manual workout.'); return; }
     if (S.manualWorkout) saveManualWorkout();
     S.manualWorkouts = Array.isArray(S.manualWorkouts) ? S.manualWorkouts : [];
     S.manualWorkout = {id:'manual-' + Date.now(),type:'manual',status:'active',startedAt:Date.now(),endedAt:null,shots:[],title:'New workout'};
@@ -621,7 +621,7 @@
         const isManual = w.type === 'manual';
         const totalShots = isManual ? (w.shots || []).length : total(w).attempts;
         const date = w.startedAt ? new Date(w.startedAt).toLocaleDateString() : '';
-        return '<button class="hc-history-row hc-history-button" onclick="' + (isManual ? 'viewManualWorkout(&quot;' + w.id + '&quot;)' : 'openJarvisWorkout(&quot;' + w.id + '&quot;)') + '"><span class="g1"><b>' + esc(w.title || 'Shooting Workout') + '</b><small>' + esc(date) + ' · ' + totalShots + ' shots/attempts</small></span><span class="hc-workout-type ' + (isManual ? 'manual' : 'jarvis') + '">' + (isManual ? 'NORMAL' : 'JARVIS') + '</span><span>›</span></button>';
+        return '<button class="hc-history-row hc-history-button" onclick="' + (isManual ? 'viewManualWorkout(&quot;' + w.id + '&quot;)' : 'openJarvisWorkout(&quot;' + w.id + '&quot;)') + '"><span class="g1"><b>' + esc(w.title || 'Shooting Workout') + '</b><small>' + esc(date) + ' · ' + totalShots + ' shots/attempts</small></span><span class="hc-workout-type ' + (isManual ? 'manual' : 'jarvis') + '">' + (isManual ? 'NORMAL' : 'Z.E.R.O.') + '</span><span>›</span></button>';
       }).join('') : '<div class="hint">Your completed workouts will appear here.</div>') + '</div>';
   }
   function viewManualWorkout(id) {
@@ -636,7 +636,7 @@
       html = html.replace(/<div class="sc">[\s\S]*?<\/div>/, '');
       const activeManual = !!S.manualWorkout;
       const viewing = window.hcManualViewingId ? (S.manualWorkouts || []).find(function(w){return w.id === window.hcManualViewingId;}) : null;
-      const top = '<div class="hc-court-action"><span>' + (activeManual ? 'Manual workout in progress' : viewing ? 'Viewing ' + esc(viewing.title) : workout ? esc(workout.title || 'JARVIS workout in progress') : 'Tap the court to log makes and misses') + '</span><div class="hc-court-buttons">' + (activeManual ? '<button class="btn on hc-small hc-manual-home" onclick="finishManualWorkout()">Finish workout</button>' : '<button class="btn on hc-small hc-manual-home" onclick="startManualWorkout()">New workout</button>') + '<button class="btn hc-small hc-jarvis-home" onclick="' + (active() ? 'go(&quot;jarvis&quot;)' : 'startJarvisWorkout()') + '">' + (active() ? 'Open JARVIS' : 'New JARVIS workout') + '</button></div></div>';
+      const top = '<div class="hc-court-action"><span>' + (activeManual ? 'Manual workout in progress' : viewing ? 'Viewing ' + esc(viewing.title) : workout ? esc(workout.title || 'Z.E.R.O. workout in progress') : 'Tap the court to log makes and misses') + '</span><div class="hc-court-buttons">' + (activeManual ? '<button class="btn on hc-small hc-manual-home" onclick="finishManualWorkout()">Finish workout</button>' : '<button class="btn on hc-small hc-manual-home" onclick="startManualWorkout()">New workout</button>') + '<button class="btn hc-small hc-jarvis-home" onclick="' + (active() ? 'go(&quot;jarvis&quot;)' : 'startJarvisWorkout()') + '">' + (active() ? 'Open Z.E.R.O.' : 'New Z.E.R.O. workout') + '</button></div></div>';
       html = html.replace('<div class="card" style="padding:5px">', '<div class="card hc-main-court' + (workout ? ' has-jarvis-workout' : '') + '" style="padding:8px">' + top);
       const history = '<button class="btn hc-history-toggle" onclick="toggleManualHistory()">' + (window.hcShowWorkoutHistory ? 'Hide previous workouts' : 'View previous workouts') + '</button>' + (window.hcShowWorkoutHistory ? manualWorkoutHistory() : '');
       html += history;
