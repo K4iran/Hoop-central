@@ -566,7 +566,7 @@ render();if(!S.p.name)prof();
       if(a.y<=rim.y&&b.y>=rim.y){
         var fraction=(rim.y-a.y)/(b.y-a.y);
         if(fraction<0||fraction>1)continue;
-        var crossX=a.x+(b.x-a.x)*fraction,dx=Math.abs(crossX-rim.x);
+        var crossTime=a.t+gap*fraction;if(crossTime<shot.t-.15||crossTime>shot.t+2.4)continue;var crossX=a.x+(b.x-a.x)*fraction,dx=Math.abs(crossX-rim.x);
         var next=points[i+1],prev=points[i-2],afterGap=next?next.t-b.t:Infinity;
         var continuesDown=next&&afterGap<=.72?next.y>=b.y-.025:true;
         var confidenceScore=((a.score||0)+(b.score||0))*.5;
