@@ -44,10 +44,17 @@ const host=document.querySelector('#stage');
 const scene=new THREE.Scene();
 scene.background=new THREE.Color('#080d13');
 scene.fog=new THREE.Fog('#080d13',25,58);
-const camera=new THREE.PerspectiveCamera(78,innerWidth/innerHeight,.1,100);
-// Player-eye view from just behind the half-court line, widened to keep both wings and corners visible.
-camera.position.set(10.4,1.72,0);
-camera.lookAt(-2.0,1.55,0);
+const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,100);
+// Player-eye view near the half-court line. Keep a consistent wide horizontal field of view,
+// so the full width of the court remains visible on both portrait and landscape screens.
+camera.position.set(9.8,1.72,0);
+camera.lookAt(-2.0,1.28,0);
+const desiredHorizontalFov=114;
+function updateCameraFraming(){
+ camera.aspect=innerWidth/innerHeight;
+ camera.fov=THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(THREE.MathUtils.degToRad(desiredHorizontalFov/2))/camera.aspect));
+ camera.updateProjectionMatrix();
+}
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.setSize(innerWidth,innerHeight);
@@ -122,7 +129,7 @@ for(let i=0;i<12;i++){
 
 // Equipment stations are placed ON the hardwood, each with its own floating glass label.
 const equipment=new THREE.Group();scene.add(equipment);
-const rack=new THREE.Group();rack.position.set(-.5,.02,-6.05);rack.scale.setScalar(.84);rack.rotation.y=0;equipment.add(rack);
+const rack=new THREE.Group();rack.position.set(-4.9,.02,-6.05);rack.scale.setScalar(.84);rack.rotation.y=0;equipment.add(rack);
 const tube=(parent,a,b,r,material)=>{const d=new THREE.Vector3().subVectors(b,a);const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),12),material);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());m.castShadow=true;m.receiveShadow=true;parent.add(m)};
 for(const z of [-.56,.56]){
  tube(rack,new THREE.Vector3(-1.08,.13,z),new THREE.Vector3(1.08,.13,z),.035,metal);
@@ -166,7 +173,8 @@ const bottleTag=new CSS2DObject(bottleLabel);bottleTag.position.set(.2,1.0,0);bo
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(100,100),mat('#080d13',.95));ground.rotation.x=-Math.PI/2;ground.position.y=-.34;ground.receiveShadow=true;scene.add(ground);
 const edgeGlow=new THREE.Mesh(new THREE.BoxGeometry(.035,.04,15.3),new THREE.MeshBasicMaterial({color:'#d98b53',transparent:true,opacity:.22}));edgeGlow.position.set(7.08,-.02,0);scene.add(edgeGlow);
 
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);labels.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2))});
+updateCameraFraming();
+addEventListener('resize',()=>{updateCameraFraming();renderer.setSize(innerWidth,innerHeight);labels.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2))});
 const loading=document.querySelector('#loading');setTimeout(()=>loading.classList.add('hide'),450);
 renderer.setAnimationLoop(()=>{renderer.render(scene,camera);labels.render(scene,camera)});
 </script>
