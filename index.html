@@ -71,7 +71,7 @@ select{width:100%;background:#0b0907;color:var(--tx);border:1px solid var(--ln);
 :root{--bg:#080b0f;--pn:#11171e;--ln:#26313b;--tx:#f4f6f8;--mu:#929eaa;--g:#ff8a32;--r:#ef5361;--o:#eab45c;color-scheme:dark}
 body{background:radial-gradient(100% 48% at 50% -8%,#222c35 0%,#0b1016 48%,#080b0f 100%);font-family:Inter,system-ui,-apple-system,sans-serif}
 main{padding:12px 14px 24px;scrollbar-width:thin;scrollbar-color:#36414c transparent}
-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));min-height:76px;background:#090d12;border-top:1px solid #26313b;box-shadow:0 -9px 28px #0007}
+nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));min-height:76px;background:#090d12;border-top:1px solid #26313b;box-shadow:0 -9px 28px #0007}
 nav button{position:relative;isolation:isolate;min-width:0;padding:13px 1px 11px;color:#8995a1;font:650 11px Inter,system-ui,sans-serif;letter-spacing:.015em;text-transform:none;border-radius:11px;transition:background .18s,color .18s;overflow:hidden}
 nav button.on{color:#ffd0aa;background:#ff8a3210;text-shadow:0 0 12px #ff8a3266}
 nav button.on:before{content:"";position:absolute;inset:1px;border-radius:10px;padding:1.5px;background:conic-gradient(from var(--nav-angle,0deg),transparent 0deg 245deg,#ff8a32 285deg,#ffd0aa 315deg,transparent 350deg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;animation:navOrbit 3.2s linear infinite}
@@ -108,7 +108,7 @@ input,textarea,select{background:#0b1117;border-color:#2b3742;border-radius:11px
 <main></main>
 <nav>
 <span id="navIndicator" aria-hidden="true"></span>
-<button data-t="court" onclick="go('court')">Court</button>
+<button data-t="dashboard" onclick="go('dashboard')">Dashboard</button><button data-t="court" onclick="go('court')">Court</button>
 <button data-t="stats" onclick="go('stats')">Stats</button>
 <button data-t="training" onclick="go('training')">Training</button>
 <button data-t="jarvis" onclick="go('jarvis')">Z.E.R.O.</button>
@@ -345,7 +345,7 @@ h+=s.length?`<div class="card"><h2>Shots found</h2>${s.map((x,i)=>`<button class
 h+=`<div class="card"><h2>Form observations</h2><div class="hint" style="text-align:left">${esc(co.cons)}</div>${co.find.length?co.find.map(f=>`<div style="border-top:1px solid var(--ln);padding:8px 0"><b>${esc(f.o)}</b><div class="hint" style="text-align:left"><b>Why it matters:</b> ${esc(f.w)}<br><b>Try:</b> ${esc(f.f)}<br><b>Confidence:</b> ${f.c}</div></div>`).join(''):'<div class="hint" style="text-align:left">No clear issues in the measured metrics.</div>'}</div><div class="hint" style="text-align:left">Measured in 2D from your camera angle, so results depend on where you filmed. These are observations, not proof of why a shot missed. Automatic make/miss detection, shot arc and miss direction need ball and hoop tracking, which is not built yet, so mark each result yourself.</div>`}
 el.innerHTML=h}
 const PG={court:courtPg,stats,ranks,hist:histPg,drills:drillPg,plays,coach:coachPg};
-function render(){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==(tab=='coach'?'court':tab)));$('main').innerHTML=PG[tab]()}
+function render(){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==(tab=='coach'?'court':tab)));document.body.classList.toggle('hc-dashboard-active',tab==='dashboard');$('main').innerHTML=PG[tab]();if(tab==='dashboard'&&window.initHoopDashboard)requestAnimationFrame(window.initHoopDashboard)}
 render();if(!S.p.name)prof();
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=21',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}))</script><script>
@@ -976,4 +976,77 @@ PG.training=function(){
   const content=hcTrainingMode==='plays'?plays():PG.drills();
   return content.replace(hd(),hd()+tabs);
 };
-</script></body></html>
+</script>
+<style id="hc-3d-dashboard-styles">
+body.hc-dashboard-active main{max-width:none;width:100%;padding:0;overflow:hidden;position:relative}
+body.hc-dashboard-active nav{display:none}
+.hc-dashboard{position:relative;min-height:100%;height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#182b3c 0%,#0a121c 48%,#070b11 100%);isolation:isolate}
+.hc-dashboard:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#8ccfff08 1px,transparent 1px),linear-gradient(90deg,#8ccfff08 1px,transparent 1px);background-size:42px 42px;mask-image:radial-gradient(ellipse at center,#000 0%,transparent 75%);pointer-events:none}
+.hc-dash-head{position:absolute;z-index:4;top:calc(18px + env(safe-area-inset-top,0px));left:20px;right:20px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+.hc-dash-brand{font:700 13px Inter,system-ui,sans-serif;letter-spacing:.18em;color:#e8f2fb;text-transform:uppercase}.hc-dash-brand span{color:#ff9a50}
+.hc-dash-kicker{font:600 9px Inter,sans-serif;letter-spacing:.18em;color:#7e9bb3;text-transform:uppercase;margin-top:5px}
+.hc-dash-status{font:600 9px Inter,sans-serif;letter-spacing:.12em;color:#8da8be;border:1px solid #8bbce533;border-radius:20px;padding:7px 10px;background:#09131dbb}
+.hc-dash-scene{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+.hc-dash-nodes{position:absolute;inset:0;z-index:3;pointer-events:none}
+.hc-dash-node{position:absolute;pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:5px;transform:translate(-50%,-50%);border:1px solid #8ccfff44;background:linear-gradient(145deg,#1a2c3cdd,#0b1724e8);color:#eaf5ff;border-radius:14px;padding:9px 10px;min-width:76px;box-shadow:0 8px 22px #0008,inset 0 1px #ffffff17;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:transform .2s,border-color .2s,box-shadow .2s}
+.hc-dash-node:active{transform:translate(-50%,-50%) scale(.94)}
+.hc-dash-node svg{width:21px;height:21px;stroke:#8fd2ff;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.hc-dash-node span{font:650 9px Inter,system-ui,sans-serif;white-space:nowrap;letter-spacing:.025em}
+.hc-dash-node.active{border-color:#ff9a50;box-shadow:0 0 18px #ff8b3c55,inset 0 0 14px #ff9a501c}
+.hc-dash-node.active svg{stroke:#ffb477}
+.hc-dash-node[data-node="court"]{left:16%;top:34%}.hc-dash-node[data-node="stats"]{left:84%;top:34%}
+.hc-dash-node[data-node="training"]{left:14%;top:68%}.hc-dash-node[data-node="coach"]{left:86%;top:68%}
+.hc-dash-node[data-node="jarvis"]{left:32%;top:84%}.hc-dash-node[data-node="ranks"]{left:68%;top:84%}
+.hc-dash-footer{position:absolute;z-index:4;bottom:calc(18px + env(safe-area-inset-bottom,0px));left:20px;right:20px;text-align:center;color:#6f8ba3;font:600 9px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;pointer-events:none}
+@media(max-width:430px){.hc-dash-node{min-width:67px;padding:8px 7px;border-radius:12px}.hc-dash-node svg{width:19px;height:19px}.hc-dash-node span{font-size:8px}.hc-dash-node[data-node="court"]{left:15%;top:33%}.hc-dash-node[data-node="stats"]{left:85%;top:33%}.hc-dash-node[data-node="training"]{left:15%;top:65%}.hc-dash-node[data-node="coach"]{left:85%;top:65%}.hc-dash-node[data-node="jarvis"]{left:31%;top:83%}.hc-dash-node[data-node="ranks"]{left:69%;top:83%}}
+@media(min-width:760px){.hc-dash-node[data-node="court"]{left:27%;top:35%}.hc-dash-node[data-node="stats"]{left:73%;top:35%}.hc-dash-node[data-node="training"]{left:25%;top:68%}.hc-dash-node[data-node="coach"]{left:75%;top:68%}.hc-dash-node[data-node="jarvis"]{left:40%;top:83%}.hc-dash-node[data-node="ranks"]{left:60%;top:83%}}
+@media(prefers-reduced-motion:reduce){.hc-dash-node{transition:none}}
+</style>
+<script>
+function hoopDashboardPage(){return `
+<section class="hc-dashboard" aria-label="Hoop Central development dashboard">
+ <header class="hc-dash-head"><div><div class="hc-dash-brand">HOOP <span>CENTRAL</span></div><div class="hc-dash-kicker">Player development system</div></div><div class="hc-dash-status">DEVELOPMENT HUB</div></header>
+ <canvas id="hcDashScene" class="hc-dash-scene" aria-label="Rotating 3D basketball"></canvas>
+ <div class="hc-dash-nodes">
+  <button class="hc-dash-node" data-node="court" onclick="go('court')" aria-label="Open Court"><svg viewBox="0 0 24 24"><path d="M3 3h18v18H3zM3 8h18M3 16h18M8 3v18M16 3v18"/><circle cx="12" cy="12" r="3"/></svg><span>Court</span></button>
+  <button class="hc-dash-node" data-node="stats" onclick="go('stats')" aria-label="Open Shot Analysis"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h17M7 15l4-4 3 2 6-7"/><circle cx="20" cy="6" r="1.5"/></svg><span>Shot Analysis</span></button>
+  <button class="hc-dash-node" data-node="training" onclick="go('training')" aria-label="Open Training"><svg viewBox="0 0 24 24"><path d="M4 9v6M7 6v12M17 6v12M20 9v6M7 12h10"/></svg><span>Training</span></button>
+  <button class="hc-dash-node" data-node="coach" onclick="go('coach')" aria-label="Open AI Coach"><svg viewBox="0 0 24 24"><path d="M12 3l2.1 5.1L20 10l-5.9 1.9L12 18l-2.1-6.1L4 10l5.9-1.9L12 3z"/><path d="M19 16l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/></svg><span>AI Coach</span></button>
+  <button class="hc-dash-node" data-node="jarvis" onclick="go('jarvis')" aria-label="Open Z.E.R.O. Workouts"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17M6 6l12 12M18 6L6 18"/></svg><span>Z.E.R.O. Workouts</span></button>
+  <button class="hc-dash-node" data-node="ranks" onclick="go('ranks')" aria-label="Open Development Profile"><svg viewBox="0 0 24 24"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9L12 3z"/></svg><span>Development</span></button>
+ </div>
+ <div class="hc-dash-footer">Select a module to continue</div>
+</section>`}
+PG.dashboard=hoopDashboardPage;
+tab='dashboard';render();
+</script>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+let hcRenderer=null,hcResize=null,hcFrame=0;
+window.initHoopDashboard=function(){
+ const canvas=document.getElementById('hcDashScene');if(!canvas)return;
+ if(hcRenderer){cancelAnimationFrame(hcFrame);if(hcResize)hcResize.disconnect();hcRenderer.dispose();hcRenderer=null}
+ const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
+ hcRenderer=renderer;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+ const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(34,1,.1,100);camera.position.set(0,0,9.5);
+ const root=new THREE.Group();scene.add(root);const assembly=new THREE.Group();root.add(assembly);
+ scene.add(new THREE.HemisphereLight(0xc4e4ff,0x261308,1.35));
+ const key=new THREE.DirectionalLight(0xffd2ad,3.0);key.position.set(-4,5,6);key.castShadow=true;key.shadow.mapSize.set(1024,1024);scene.add(key);
+ const fill=new THREE.PointLight(0x368eff,28,14,2);fill.position.set(3,1,3);scene.add(fill);
+ const orange=new THREE.PointLight(0xff823c,15,10,2);orange.position.set(-3,-2,1);scene.add(orange);
+ const tex=document.createElement('canvas');tex.width=1024;tex.height=512;const ctx=tex.getContext('2d');const grad=ctx.createLinearGradient(0,0,1024,512);grad.addColorStop(0,'#c85b20');grad.addColorStop(.5,'#f18b3d');grad.addColorStop(1,'#a94218');ctx.fillStyle=grad;ctx.fillRect(0,0,1024,512);
+ const bump=document.createElement('canvas');bump.width=1024;bump.height=512;const bx=bump.getContext('2d');bx.fillStyle='#888';bx.fillRect(0,0,1024,512);let seed=23;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+ for(let i=0;i<28000;i++){const x=rand()*1024,y=rand()*512,r=.5+rand()*.75,v=Math.floor(105+rand()*115);ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=rand()>.5?'rgba(65,24,7,.24)':'rgba(255,210,155,.18)';ctx.fill();bx.beginPath();bx.arc(x,y,r,0,Math.PI*2);bx.fillStyle='rgb('+v+','+v+','+v+')';bx.fill()}
+ const map=new THREE.CanvasTexture(tex);map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=8;const bumpMap=new THREE.CanvasTexture(bump);bumpMap.anisotropy=8;
+ const ball=new THREE.Mesh(new THREE.SphereGeometry(1.03,112,80),new THREE.MeshStandardMaterial({map,bumpMap,bumpScale:.045,roughness:.9}));ball.castShadow=true;ball.receiveShadow=true;assembly.add(ball);
+ const seamMat=new THREE.MeshStandardMaterial({color:0x28140d,roughness:.9});const radius=1.038;
+ function seam(plane){const pts=[];for(let i=0;i<=240;i++){const a=i/240*Math.PI*2;let p=plane==='xy'?[radius*Math.cos(a),radius*Math.sin(a),0]:plane==='xz'?[radius*Math.cos(a),0,radius*Math.sin(a)]:[0,radius*Math.cos(a),radius*Math.sin(a)];pts.push(new THREE.Vector3(...p))}const curve=new THREE.CatmullRomCurve3(pts,true);const tube=new THREE.Mesh(new THREE.TubeGeometry(curve,240,.019,8,true),seamMat);tube.castShadow=true;assembly.add(tube)}
+ seam('xy');seam('xz');seam('yz');
+ const floor=new THREE.Mesh(new THREE.PlaneGeometry(100,100),new THREE.ShadowMaterial({opacity:.28}));floor.rotation.x=-Math.PI/2;floor.position.y=-1.85;floor.receiveShadow=true;scene.add(floor);
+ const dust=new THREE.Group();scene.add(dust);for(let i=0;i<60;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.012+Math.random()*.014,6,6),new THREE.MeshBasicMaterial({color:0x80caff,transparent:true,opacity:.3}));m.position.set((Math.random()-.5)*7,(Math.random()-.5)*5,(Math.random()-.5)*1.2);dust.add(m)}
+ const clock=new THREE.Clock();function resize(){const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.position.z=window.innerWidth<600?9.9:8.8;camera.updateProjectionMatrix()}hcResize=new ResizeObserver(resize);hcResize.observe(canvas);resize();
+ function animate(){if(!document.getElementById('hcDashScene'))return;hcFrame=requestAnimationFrame(animate);const t=clock.getElapsedTime();root.rotation.y=Math.sin(t*.18)*.11;root.rotation.x=-.1+Math.sin(t*.25)*.025;assembly.rotation.y=t*.18;assembly.rotation.x=Math.sin(t*.21)*.04;dust.rotation.y=t*.012;renderer.render(scene,camera)}animate();
+};
+if(document.getElementById('hcDashScene'))requestAnimationFrame(window.initHoopDashboard);
+</script>
+</body></html>
