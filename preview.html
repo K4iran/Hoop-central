@@ -114,6 +114,7 @@ input,textarea,select{background:#0b1117;border-color:#2b3742;border-radius:11px
 <button data-t="jarvis" onclick="go('jarvis')">Z.E.R.O.</button>
 </nav>
 <div id="ov"></div>
+<script>try{localStorage.setItem('hc',JSON.stringify({p:{name:'Preview Player',num:'00',pos:'PG'}}))}catch(e){}</script>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let S={p:{name:'',num:'',pos:'PG'},shots:[],ev:[],drills:[{t:'Free Throw Ladder',d:'Make 2 in a row to move up a rung. Start over on a miss.',g:20,m:0},{t:'Corner 3 Catch & Shoot',d:'5 sets of 5 from each corner.',g:25,m:0}],game:1,mode:'practice'};
