@@ -23,7 +23,7 @@ canvas{display:block;width:100%;height:100%}
 .loading.hide{opacity:0;pointer-events:none}
 .item-label{display:flex;flex-direction:column;align-items:center;gap:1px;padding:2px 5px;background:rgba(8,13,19,.16);border:0;border-radius:0;box-shadow:none;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);color:rgba(245,249,253,.9);text-shadow:0 1px 5px rgba(0,0,0,.85);white-space:nowrap;pointer-events:none}
 .item-label b{display:block;font-size:10px;font-weight:600;letter-spacing:.015em}
-.item-label span{display:block;margin-top:0;font-size:8px;color:rgba(220,230,238,.82)}
+.item-label span{display:none}
 @media(max-width:600px){.top{left:10px;right:10px}.brand{padding:10px 12px}.brand span{display:none}.pill{font-size:10px;padding:9px 10px}.hint{font-size:10px;max-width:calc(100vw - 22px);overflow:hidden}}
 </style>
 </head>
@@ -44,10 +44,10 @@ const host=document.querySelector('#stage');
 const scene=new THREE.Scene();
 scene.background=new THREE.Color('#080d13');
 scene.fog=new THREE.Fog('#080d13',25,58);
-const camera=new THREE.PerspectiveCamera(66,innerWidth/innerHeight,.1,100);
-// Player-eye view from near the half-court line, with a moderate field of view.
-camera.position.set(12.4,1.78,0);
-camera.lookAt(-4.9,2.0,0);
+const camera=new THREE.PerspectiveCamera(78,innerWidth/innerHeight,.1,100);
+// Player-eye view from just behind the half-court line, widened to keep both wings and corners visible.
+camera.position.set(10.4,1.72,0);
+camera.lookAt(-2.0,1.55,0);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.setSize(innerWidth,innerHeight);
@@ -140,26 +140,26 @@ function addBall(parent,x,y,z,s=1){const g=new THREE.Group();g.position.set(x,y,
 }
 addBall(rack,-.72,.42,0);addBall(rack,0,.42,0);addBall(rack,.72,.42,0);addBall(rack,-.36,1.02,0,.88);addBall(rack,.36,1.02,0,.88);
 // Rack feet / tidy parallel frame make its alignment obvious.
-const rackLabel=document.createElement('div');rackLabel.className='item-label';rackLabel.innerHTML='<b>Ball rack</b><span>Corner 3 station</span>';
+const rackLabel=document.createElement('div');rackLabel.className='item-label';rackLabel.innerHTML='<b>Shooting</b>';
 const rackTag=new CSS2DObject(rackLabel);rackTag.position.set(0,1.42,0);rack.add(rackTag);
 
 // Cone drill station at right wing.
 const cones=new THREE.Group();cones.position.set(2.3,.01,4.1);cones.scale.setScalar(.86);equipment.add(cones);
 for(const [x,z] of [[-.55,-.35],[.55,-.35],[0,.55]]){const c=new THREE.Mesh(new THREE.ConeGeometry(.17,.48,20),orange);c.position.set(x,.24,z);c.castShadow=true;cones.add(c);const base=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.045,24),mat('#343e47',.45,.3));base.position.set(x,.025,z);cones.add(base)}
-const coneLabel=document.createElement('div');coneLabel.className='item-label';coneLabel.innerHTML='<b>Footwork</b><span>Cone drill</span>';
+const coneLabel=document.createElement('div');coneLabel.className='item-label';coneLabel.innerHTML='<b>Footwork</b>';
 const coneTag=new CSS2DObject(coneLabel);coneTag.position.set(0,1.05,0);cones.add(coneTag);
 
 // A spare ball at the top of the key and a compact bottle/towel station by the sideline.
 const spare=new THREE.Group();spare.position.set(1.7,.02,-1.1);spare.scale.setScalar(.88);equipment.add(spare);
 addBall(spare,0,.32,0);
-const spareLabel=document.createElement('div');spareLabel.className='item-label';spareLabel.innerHTML='<b>Game ball</b><span>Ready to shoot</span>';
+const spareLabel=document.createElement('div');spareLabel.className='item-label';spareLabel.innerHTML='<b>Training</b>';
 const spareTag=new CSS2DObject(spareLabel);spareTag.position.set(0,.85,0);spare.add(spareTag);
 
 const bottleStation=new THREE.Group();bottleStation.position.set(5.7,.02,5.9);bottleStation.scale.setScalar(.86);equipment.add(bottleStation);
 const bottle=new THREE.Mesh(new THREE.CylinderGeometry(.12,.14,.62,24),new THREE.MeshPhysicalMaterial({color:'#75a9c9',roughness:.18,metalness:.12,clearcoat:1,transparent:true,opacity:.9}));bottle.position.set(0,.34,0);bottle.castShadow=true;bottleStation.add(bottle);
 const cap=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.09,20),mat('#dce5ec',.28,.2));cap.position.set(0,.7,0);bottleStation.add(cap);
 const towel=new THREE.Mesh(new THREE.BoxGeometry(.62,.08,.48),mat('#d8dce0',.9));towel.position.set(.48,.06,.08);towel.rotation.y=-.18;bottleStation.add(towel);
-const bottleLabel=document.createElement('div');bottleLabel.className='item-label';bottleLabel.innerHTML='<b>Sideline</b><span>Water & towel</span>';
+const bottleLabel=document.createElement('div');bottleLabel.className='item-label';bottleLabel.innerHTML='<b>Recovery</b>';
 const bottleTag=new CSS2DObject(bottleLabel);bottleTag.position.set(.2,1.0,0);bottleStation.add(bottleTag);
 
 // Dark, minimal surrounding stage.
