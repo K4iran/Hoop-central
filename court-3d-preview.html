@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d13">
+<title>Hoop Central — 3D Court Preview</title>
+<style>
+:root{color-scheme:dark;--bg:#080d13;--panel:#111a23;--line:#283541;--text:#eef3f7;--muted:#91a0ad;--orange:#ff8a32;--blue:#68baff}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font:14px Inter,system-ui,sans-serif}
+#stage{position:fixed;inset:0}canvas{display:block;width:100%;height:100%;touch-action:none}
+.top{position:fixed;top:env(safe-area-inset-top,14px);left:16px;right:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;pointer-events:none}
+.brand{display:flex;align-items:center;gap:10px;padding:10px 13px;border:1px solid #ffffff18;border-radius:14px;background:#0a1119bd;backdrop-filter:blur(14px);box-shadow:0 8px 30px #0005}
+.mark{width:9px;height:9px;border-radius:50%;background:var(--orange);box-shadow:0 0 14px var(--orange)}
+.brand b{font-size:12px;letter-spacing:.13em;text-transform:uppercase}.brand span{display:block;color:var(--muted);font-size:10px;margin-top:2px}
+.actions{display:flex;gap:8px;pointer-events:auto}
+button{border:1px solid #ffffff20;border-radius:12px;background:#0a1119d9;color:var(--text);padding:10px 13px;font:600 12px Inter,system-ui;backdrop-filter:blur(14px);cursor:pointer}
+button.active{background:#ff8a3222;border-color:#ff8a3280;color:#ffd1b0}
+.hint{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);white-space:nowrap;padding:10px 14px;border:1px solid #ffffff18;border-radius:30px;background:#0a1119c9;color:#aab7c2;font-size:11px;backdrop-filter:blur(14px);pointer-events:none}
+.hint strong{color:#f3a66e;font-weight:650}
+.loading{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);color:var(--muted);letter-spacing:.12em;text-transform:uppercase;font-size:11px;transition:opacity .4s}
+.loading.hide{opacity:0;pointer-events:none}
+@media(max-width:600px){.top{left:10px;right:10px}.brand{padding:9px 10px}.brand span{display:none}button{padding:9px 10px}.hint{font-size:10px;max-width:calc(100vw - 24px);overflow:hidden}}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div class="top">
+  <div class="brand"><i class="mark"></i><div><b>Hoop Central</b><span>3D court preview · development build</span></div></div>
+  <div class="actions"><button id="reset">Reset view</button><button id="spin" class="active">Auto rotate</button></div>
+</div>
+<div class="hint"><strong>Drag</strong> to orbit · <strong>Pinch / scroll</strong> to zoom · <strong>Right-drag</strong> to pan</div>
+<div class="loading" id="loading">Building the court…</div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+
+const host=document.querySelector('#stage');
+const scene=new THREE.Scene();
+scene.background=new THREE.Color('#080d13');
+scene.fog=new THREE.Fog('#080d13',34,78);
+const camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,.1,150);
+camera.position.set(24,21,27);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
+host.appendChild(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.target.set(0,0,0);controls.enableDamping=true;controls.dampingFactor=.06;
+controls.minDistance=15;controls.maxDistance=58;controls.maxPolarAngle=Math.PI*.47;
+controls.autoRotate=true;controls.autoRotateSpeed=.55;
+
+scene.add(new THREE.HemisphereLight(0xc8ddf2,0x32251c,2.0));
+const key=new THREE.DirectionalLight(0xffe0c0,3.0);key.position.set(-10,22,12);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.camera.left=-24;key.shadow.camera.right=24;key.shadow.camera.top=24;key.shadow.camera.bottom=-24;key.shadow.bias=-.00025;scene.add(key);
+const fill=new THREE.DirectionalLight(0x78baff,1.0);fill.position.set(15,12,-14);scene.add(fill);
+const rimLight=new THREE.PointLight(0xff8a32,28,24,2);rimLight.position.set(2,5,8);scene.add(rimLight);
+
+const mat=(color,roughness=.7,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+const wood=mat('#b77a43',.72),darkWood=mat('#8c542f',.78),lineMat=mat('#f4e6d3',.55),metal=mat('#65717d',.34,.72),black=mat('#17212b',.45,.3),orange=mat('#f27d32',.38,.1),rubber=mat('#24282c',.8);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(28,15),wood);floor.rotation.x=-Math.PI/2;floor.position.y=.02;floor.receiveShadow=true;scene.add(floor);
+// Subtle individual maple boards.
+const boardGroup=new THREE.Group();scene.add(boardGroup);
+for(let i=0;i<28;i++){
+ const b=new THREE.Mesh(new THREE.PlaneGeometry(.98,14.96),mat(i%3===0?'#c18750':i%3===1?'#b97b45':'#b47a47',.8));
+ b.rotation.x=-Math.PI/2;b.position.set(-13.5+i, .031,0);b.receiveShadow=true;boardGroup.add(b);
+}
+const line=(points,material=lineMat,r=.035)=>{const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(p[0],.075,p[1])));const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(32,points.length*8),r,6,false),material);scene.add(mesh);return mesh};
+const straight=(x1,z1,x2,z2)=>line([[x1,z1],[x2,z2]],lineMat,.027);
+straight(-14,-7.5,14,-7.5);straight(-14,7.5,14,7.5);straight(-14,-7.5,-14,7.5);straight(14,-7.5,14,7.5);
+straight(0,-7.5,0,7.5);
+const circle=(cx,cz,rad,start=0,end=Math.PI*2,material=lineMat,tube=.028)=>{const pts=[];for(let i=0;i<=96;i++){const a=start+(end-start)*i/96;pts.push([cx+Math.cos(a)*rad,cz+Math.sin(a)*rad])}return line(pts,material,tube)};
+circle(0,0,1.8);circle(0,0,.12,0,Math.PI*2,orange,.045);
+for(const sign of [-1,1]){
+ const bx=sign*12.1;
+ // Key rectangle and free-throw semicircle.
+ straight(sign*14,-2.45,bx,-2.45);straight(sign*14,2.45,bx,2.45);straight(bx,-2.45,bx,2.45);
+ circle(bx,0,1.8,sign<0?-Math.PI/2:Math.PI/2,sign<0?Math.PI/2:Math.PI*1.5);
+ // Restricted area arcs and three-point arc.
+ circle(sign*12.85,0,1.25, -Math.PI/2,Math.PI/2);
+ const pts=[];for(let i=0;i<=80;i++){const a=-1.19+(2.38*i/80);pts.push([sign*(12.45+6.55*Math.cos(a)),6.55*Math.sin(a)])}
+ line(pts,lineMat,.035);
+ straight(sign*14,-6.65,sign*14,-6.65); // baseline corner marker
+ straight(sign*7.1,-7.5,sign*7.1,-6.65);straight(sign*7.1,7.5,sign*7.1,6.65);
+}
+
+// Low-profile dark surround and raised plinth.
+const plinth=new THREE.Mesh(new THREE.BoxGeometry(29,.42,16),mat('#18212a',.55,.18));plinth.position.y=-.25;plinth.receiveShadow=true;plinth.castShadow=true;scene.add(plinth);
+const trim=new THREE.Mesh(new THREE.BoxGeometry(29.15,.08,16.15),mat('#394957',.38,.5));trim.position.y=-.02;scene.add(trim);
+// Hoop assembly at the left baseline.
+const hoop=new THREE.Group();scene.add(hoop);
+const post=new THREE.Mesh(new THREE.BoxGeometry(.22,3.5,.22),metal);post.position.set(-14.7,1.65,0);post.castShadow=true;hoop.add(post);
+const arm=new THREE.Mesh(new THREE.BoxGeometry(2.1,.16,.16),metal);arm.position.set(-13.75,3.05,0);arm.castShadow=true;hoop.add(arm);
+const board=new THREE.Mesh(new THREE.BoxGeometry(.12,1.08,1.82),mat('#d9e0e4',.35,.2));board.position.set(-12.8,3.05,0);board.castShadow=true;hoop.add(board);
+const boardInset=new THREE.Mesh(new THREE.BoxGeometry(.035,.55,.9),mat('#24313b',.5));boardInset.position.set(-12.72,3.05,0);hoop.add(boardInset);
+const boardSquare=new THREE.Mesh(new THREE.BoxGeometry(.04,.38,.58),mat('#d8e3e8',.4));boardSquare.position.set(-12.68,3.05,0);hoop.add(boardSquare);
+const ringPts=[];for(let i=0;i<=64;i++){const a=i/64*Math.PI*2;ringPts.push(new THREE.Vector3(-11.95,2.98+Math.cos(a)*.23,Math.sin(a)*.75))}
+const ring=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ringPts),96,.035,8,false),orange);ring.castShadow=true;hoop.add(ring);
+// Net strands.
+for(let i=0;i<12;i++){const a=i/12*Math.PI*2;const b=a+.22;const pts=[new THREE.Vector3(-11.95,2.95,Math.sin(a)*.72),new THREE.Vector3(-11.82,2.55,Math.sin(a)*.48),new THREE.Vector3(-11.72,2.48,Math.sin(b)*.48)];const strand=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),12,.012,4,false),mat('#e4e9ec',.65));hoop.add(strand)}
+
+// Ball rack, set just beyond the right sideline.
+const rack=new THREE.Group();rack.position.set(5.2,0,9.25);rack.rotation.y=-.16;scene.add(rack);
+const tube=(a,b,r,material)=>{const d=new THREE.Vector3().subVectors(b,a);const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),10),material);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());m.castShadow=true;rack.add(m)};
+for(const z of [-.9,.9]){tube(new THREE.Vector3(-1.25,.15,z),new THREE.Vector3(1.25,.15,z),.045,metal);tube(new THREE.Vector3(-1.25,.15,z),new THREE.Vector3(-1.25,1.2,z),.045,metal);tube(new THREE.Vector3(1.25,.15,z),new THREE.Vector3(1.25,1.2,z),.045,metal);tube(new THREE.Vector3(-1.25,1.2,z),new THREE.Vector3(1.25,1.2,z),.045,metal)}
+for(const x of [-1.25,1.25])for(const z of [-.9,.9])tube(new THREE.Vector3(x,.15,z),new THREE.Vector3(x,.15,-z),.04,metal);
+const ballMat=mat('#d87932',.55),seamMat=mat('#271b15',.8);
+function addBall(x,y,z,scale=1){const g=new THREE.Group();g.position.set(x,y,z);g.scale.setScalar(scale);rack.add(g);const sphere=new THREE.Mesh(new THREE.SphereGeometry(.38,32,24),ballMat);sphere.castShadow=true;g.add(sphere);
+ const paths=[[],[],[],[]];for(let i=0;i<=64;i++){const a=i/64*Math.PI*2;paths[0].push(new THREE.Vector3(.382*Math.cos(a),.382*Math.sin(a),0));paths[1].push(new THREE.Vector3(.382*Math.cos(a),0,.382*Math.sin(a)));paths[2].push(new THREE.Vector3(0,.382*Math.cos(a),.382*Math.sin(a)));paths[3].push(new THREE.Vector3(.382*Math.cos(a)*.72,.382*Math.sin(a)*.72,.11*Math.sin(a*2)));}
+ paths.forEach(p=>g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p),64,.009,5,false),seamMat)));
+}
+addBall(-.82,.55,0,.95);addBall(0,.55,0,.95);addBall(.82,.55,0,.95);addBall(-.4,1.27,0,.82);addBall(.42,1.27,0,.82);
+// Rack label plate.
+const plate=new THREE.Mesh(new THREE.BoxGeometry(1.7,.28,.08),black);plate.position.set(0,.25,.97);rack.add(plate);
+
+// Minimal environment ground and soft architectural light bars.
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),mat('#0a1118',.95));ground.rotation.x=-Math.PI/2;ground.position.y=-.49;ground.receiveShadow=true;scene.add(ground);
+for(const x of [-15,15]){const glow=new THREE.Mesh(new THREE.BoxGeometry(.08,5,18),new THREE.MeshBasicMaterial({color:'#ff8a32',transparent:true,opacity:.12}));glow.position.set(x,2.2,0);scene.add(glow)}
+const grid=new THREE.GridHelper(80,40,'#263541','#17232e');grid.position.y=-.485;grid.material.transparent=true;grid.material.opacity=.22;scene.add(grid);
+
+document.querySelector('#reset').addEventListener('click',()=>{camera.position.set(24,21,27);controls.target.set(0,0,0);controls.update()});
+const spin=document.querySelector('#spin');spin.addEventListener('click',()=>{controls.autoRotate=!controls.autoRotate;spin.classList.toggle('active',controls.autoRotate)});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2))});
+const loading=document.querySelector('#loading');setTimeout(()=>loading.classList.add('hide'),350);
+renderer.setAnimationLoop(()=>{controls.update();renderer.render(scene,camera)});
+</script>
+</body>
+</html>
