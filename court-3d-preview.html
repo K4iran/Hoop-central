@@ -21,9 +21,9 @@ canvas{display:block;width:100%;height:100%}
 .hint{position:fixed;left:50%;bottom:calc(17px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);padding:10px 15px;border-radius:15px;white-space:nowrap;font-size:11px;color:#d4dee7}
 .loading{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);color:#aab7c4;letter-spacing:.12em;text-transform:uppercase;font-size:11px;transition:opacity .4s}
 .loading.hide{opacity:0;pointer-events:none}
-.item-label{min-width:94px;padding:6px 10px;border-radius:18px;background:linear-gradient(135deg,rgba(245,249,255,.15),rgba(205,224,242,.055));border:1px solid rgba(255,255,255,.2);box-shadow:0 5px 16px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.15);backdrop-filter:blur(16px) saturate(145%);-webkit-backdrop-filter:blur(16px) saturate(145%);color:#f4f8fc;pointer-events:none}
-.item-label b{display:block;font-size:10px;font-weight:550;letter-spacing:.005em}
-.item-label span{display:block;margin-top:2px;font-size:8px;color:#c3d0dc}
+.item-label{display:flex;flex-direction:column;align-items:center;gap:1px;padding:2px 5px;background:rgba(8,13,19,.16);border:0;border-radius:0;box-shadow:none;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);color:rgba(245,249,253,.9);text-shadow:0 1px 5px rgba(0,0,0,.85);white-space:nowrap;pointer-events:none}
+.item-label b{display:block;font-size:10px;font-weight:600;letter-spacing:.015em}
+.item-label span{display:block;margin-top:0;font-size:8px;color:rgba(220,230,238,.82)}
 @media(max-width:600px){.top{left:10px;right:10px}.brand{padding:10px 12px}.brand span{display:none}.pill{font-size:10px;padding:9px 10px}.hint{font-size:10px;max-width:calc(100vw - 22px);overflow:hidden}}
 </style>
 </head>
@@ -44,10 +44,10 @@ const host=document.querySelector('#stage');
 const scene=new THREE.Scene();
 scene.background=new THREE.Color('#080d13');
 scene.fog=new THREE.Fog('#080d13',25,58);
-const camera=new THREE.PerspectiveCamera(90,innerWidth/innerHeight,.1,120);
-// Pulled back along the half-court line so the whole playable half and equipment remain in frame on phones.
-camera.position.set(17.5,2.35,0);
-camera.lookAt(-1.4,1.05,0);
+const camera=new THREE.PerspectiveCamera(66,innerWidth/innerHeight,.1,100);
+// Player-eye view from near the half-court line, with a moderate field of view.
+camera.position.set(12.4,1.78,0);
+camera.lookAt(-4.9,2.0,0);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.setSize(innerWidth,innerHeight);
@@ -63,7 +63,7 @@ const key=new THREE.DirectionalLight(0xffe8d1,3.1);key.position.set(-7,19,10);ke
 const fill=new THREE.DirectionalLight(0x86bfff,1.25);fill.position.set(12,13,-13);scene.add(fill);
 const soft=new THREE.PointLight(0xffa45e,18,22,2);soft.position.set(-3,6,5);scene.add(soft);
 const mat=(color,roughness=.5,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
-const floorMat=new THREE.MeshPhysicalMaterial({color:'#754a2e',roughness:.22,metalness:.04,clearcoat:.85,clearcoatRoughness:.16});
+const floorMat=new THREE.MeshPhysicalMaterial({color:'#69452f',roughness:.28,metalness:.025,clearcoat:.62,clearcoatRoughness:.22});
 const lineMat=mat('#f0e5d6',.38),metal=mat('#8995a0',.28,.72),orange=mat('#e87832',.3,.12),rubber=mat('#24282c',.8);
 const woodBase=new THREE.Mesh(new THREE.BoxGeometry(14.4,.22,15.4),mat('#202a33',.48,.25));woodBase.position.y=-.18;woodBase.receiveShadow=true;scene.add(woodBase);
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(14,15),floorMat);floor.rotation.x=-Math.PI/2;floor.position.y=-.055;floor.receiveShadow=true;scene.add(floor);
@@ -93,7 +93,11 @@ const post=new THREE.Mesh(new THREE.BoxGeometry(.18,3.65,.18),metal);post.positi
 const foot=new THREE.Mesh(new THREE.BoxGeometry(1.15,.16,1.05),mat('#303b45',.38,.55));foot.position.set(-7.35,.02,0);hoop.add(foot);
 const arm=new THREE.Mesh(new THREE.BoxGeometry(1.45,.12,.12),metal);arm.position.set(-6.95,3.2,0);arm.castShadow=true;hoop.add(arm);
 const boardFrame=new THREE.Mesh(new THREE.BoxGeometry(.075,1.05,1.8),mat('#dce6ed',.28,.12));boardFrame.position.set(-6.55,3.15,0);boardFrame.castShadow=true;hoop.add(boardFrame);
-const boardGlass=new THREE.Mesh(new THREE.BoxGeometry(.025,.91,1.66),new THREE.MeshPhysicalMaterial({color:'#b8d4e4',transparent:true,opacity:.22,roughness:.12,metalness:.08,clearcoat:1}));boardGlass.position.set(-6.49,3.15,0);hoop.add(boardGlass);
+const boardGlass=new THREE.Mesh(new THREE.BoxGeometry(.026,.91,1.66),new THREE.MeshPhysicalMaterial({color:'#c9e3f1',transparent:true,opacity:.34,roughness:.09,metalness:.18,clearcoat:1,clearcoatRoughness:.06,reflectivity:1,envMapIntensity:1.35}));boardGlass.position.set(-6.49,3.15,0);hoop.add(boardGlass);
+// Subtle cool glass reflections on the backboard face.
+const boardGlintMat=new THREE.MeshBasicMaterial({color:'#e8f7ff',transparent:true,opacity:.22,side:THREE.DoubleSide});
+const glintA=new THREE.Mesh(new THREE.PlaneGeometry(.018,.72),boardGlintMat);glintA.position.set(-6.472,3.15,-.53);glintA.rotation.y=Math.PI/2;glintA.rotation.z=-.22;hoop.add(glintA);
+const glintB=new THREE.Mesh(new THREE.PlaneGeometry(.012,.42),new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.12,side:THREE.DoubleSide}));glintB.position.set(-6.471,3.31,.38);glintB.rotation.y=Math.PI/2;glintB.rotation.z=.3;hoop.add(glintB);
 const square=new THREE.Mesh(new THREE.BoxGeometry(.018,.45,.58),mat('#f2f5f7',.35));square.position.set(-6.465,3.08,0);hoop.add(square);
 // Rim lies level, projects toward the court (+X).
 const rimPts=[];for(let i=0;i<=96;i++){const a=i/96*Math.PI*2;rimPts.push(new THREE.Vector3(-5.52+Math.cos(a)*.228,3.05,Math.sin(a)*.228))}
@@ -118,7 +122,7 @@ for(let i=0;i<12;i++){
 
 // Equipment stations are placed ON the hardwood, each with its own floating glass label.
 const equipment=new THREE.Group();scene.add(equipment);
-const rack=new THREE.Group();rack.position.set(-.5,.02,-6.05);rack.rotation.y=0;equipment.add(rack);
+const rack=new THREE.Group();rack.position.set(-.5,.02,-6.05);rack.scale.setScalar(.84);rack.rotation.y=0;equipment.add(rack);
 const tube=(parent,a,b,r,material)=>{const d=new THREE.Vector3().subVectors(b,a);const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),12),material);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());m.castShadow=true;m.receiveShadow=true;parent.add(m)};
 for(const z of [-.56,.56]){
  tube(rack,new THREE.Vector3(-1.08,.13,z),new THREE.Vector3(1.08,.13,z),.035,metal);
@@ -127,7 +131,7 @@ for(const z of [-.56,.56]){
  tube(rack,new THREE.Vector3(-1.08,.88,z),new THREE.Vector3(1.08,.88,z),.035,metal);
 }
 for(const x of [-1.08,1.08])tube(rack,new THREE.Vector3(x,.13,-.56),new THREE.Vector3(x,.13,.56),.035,metal);
-const ballMat=mat('#c66c32',.48),seamMat=mat('#281b14',.8);
+const ballMat=new THREE.MeshPhysicalMaterial({color:'#b96532',roughness:.62,metalness:0,clearcoat:.12,clearcoatRoughness:.5}),seamMat=mat('#281b14',.8);
 function addBall(parent,x,y,z,s=1){const g=new THREE.Group();g.position.set(x,y,z);g.scale.setScalar(s);parent.add(g);const ball=new THREE.Mesh(new THREE.SphereGeometry(.31,40,32),ballMat);ball.castShadow=true;g.add(ball);
  // Two clean, continuous curved channels following great circles on the spherical surface.
  const seamRadius=.3125;
@@ -140,18 +144,18 @@ const rackLabel=document.createElement('div');rackLabel.className='item-label';r
 const rackTag=new CSS2DObject(rackLabel);rackTag.position.set(0,1.42,0);rack.add(rackTag);
 
 // Cone drill station at right wing.
-const cones=new THREE.Group();cones.position.set(2.3,.01,4.1);equipment.add(cones);
+const cones=new THREE.Group();cones.position.set(2.3,.01,4.1);cones.scale.setScalar(.86);equipment.add(cones);
 for(const [x,z] of [[-.55,-.35],[.55,-.35],[0,.55]]){const c=new THREE.Mesh(new THREE.ConeGeometry(.17,.48,20),orange);c.position.set(x,.24,z);c.castShadow=true;cones.add(c);const base=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.045,24),mat('#343e47',.45,.3));base.position.set(x,.025,z);cones.add(base)}
 const coneLabel=document.createElement('div');coneLabel.className='item-label';coneLabel.innerHTML='<b>Footwork</b><span>Cone drill</span>';
 const coneTag=new CSS2DObject(coneLabel);coneTag.position.set(0,1.05,0);cones.add(coneTag);
 
 // A spare ball at the top of the key and a compact bottle/towel station by the sideline.
-const spare=new THREE.Group();spare.position.set(1.7,.02,-1.1);equipment.add(spare);
+const spare=new THREE.Group();spare.position.set(1.7,.02,-1.1);spare.scale.setScalar(.88);equipment.add(spare);
 addBall(spare,0,.32,0);
 const spareLabel=document.createElement('div');spareLabel.className='item-label';spareLabel.innerHTML='<b>Game ball</b><span>Ready to shoot</span>';
 const spareTag=new CSS2DObject(spareLabel);spareTag.position.set(0,.85,0);spare.add(spareTag);
 
-const bottleStation=new THREE.Group();bottleStation.position.set(5.7,.02,5.9);equipment.add(bottleStation);
+const bottleStation=new THREE.Group();bottleStation.position.set(5.7,.02,5.9);bottleStation.scale.setScalar(.86);equipment.add(bottleStation);
 const bottle=new THREE.Mesh(new THREE.CylinderGeometry(.12,.14,.62,24),new THREE.MeshPhysicalMaterial({color:'#75a9c9',roughness:.18,metalness:.12,clearcoat:1,transparent:true,opacity:.9}));bottle.position.set(0,.34,0);bottle.castShadow=true;bottleStation.add(bottle);
 const cap=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.09,20),mat('#dce5ec',.28,.2));cap.position.set(0,.7,0);bottleStation.add(cap);
 const towel=new THREE.Mesh(new THREE.BoxGeometry(.62,.08,.48),mat('#d8dce0',.9));towel.position.set(.48,.06,.08);towel.rotation.y=-.18;bottleStation.add(towel);
