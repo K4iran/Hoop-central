@@ -6,126 +6,162 @@
 <meta name="theme-color" content="#080d13">
 <title>Hoop Central — 3D Court Preview</title>
 <style>
-:root{color-scheme:dark;--bg:#080d13;--panel:#111a23;--line:#283541;--text:#eef3f7;--muted:#91a0ad;--orange:#ff8a32;--blue:#68baff}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font:14px Inter,system-ui,sans-serif}
-#stage{position:fixed;inset:0}canvas{display:block;width:100%;height:100%;touch-action:none}
-.top{position:fixed;top:env(safe-area-inset-top,14px);left:16px;right:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;pointer-events:none}
-.brand{display:flex;align-items:center;gap:10px;padding:10px 13px;border:1px solid #ffffff18;border-radius:14px;background:#0a1119bd;backdrop-filter:blur(14px);box-shadow:0 8px 30px #0005}
-.mark{width:9px;height:9px;border-radius:50%;background:var(--orange);box-shadow:0 0 14px var(--orange)}
-.brand b{font-size:12px;letter-spacing:.13em;text-transform:uppercase}.brand span{display:block;color:var(--muted);font-size:10px;margin-top:2px}
-.actions{display:flex;gap:8px;pointer-events:auto}
-button{border:1px solid #ffffff20;border-radius:12px;background:#0a1119d9;color:var(--text);padding:10px 13px;font:600 12px Inter,system-ui;backdrop-filter:blur(14px);cursor:pointer}
-button.active{background:#ff8a3222;border-color:#ff8a3280;color:#ffd1b0}
-.hint{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);white-space:nowrap;padding:10px 14px;border:1px solid #ffffff18;border-radius:30px;background:#0a1119c9;color:#aab7c2;font-size:11px;backdrop-filter:blur(14px);pointer-events:none}
-.hint strong{color:#f3a66e;font-weight:650}
-.loading{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);color:var(--muted);letter-spacing:.12em;text-transform:uppercase;font-size:11px;transition:opacity .4s}
+:root{color-scheme:dark;--bg:#080d13;--text:#f3f6fa;--muted:#aab7c4}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font:14px Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+#stage{position:fixed;inset:0}
+canvas{display:block;width:100%;height:100%}
+.top{position:fixed;top:calc(env(safe-area-inset-top,0px) + 13px);left:16px;right:16px;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+.glass{background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.055));border:1px solid rgba(255,255,255,.2);box-shadow:0 12px 36px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.16);backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%)}
+.brand{display:flex;align-items:center;gap:11px;padding:11px 15px;border-radius:17px}
+.mark{width:9px;height:9px;border-radius:50%;background:#ff984f;box-shadow:0 0 15px #ff984f}
+.brand b{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.brand span{display:block;color:#b8c4cf;font-size:10px;margin-top:3px}
+.pill{padding:9px 13px;border-radius:14px;font-size:11px;color:#eaf2f9;letter-spacing:.02em}
+.hint{position:fixed;left:50%;bottom:calc(17px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);padding:10px 15px;border-radius:15px;white-space:nowrap;font-size:11px;color:#d4dee7}
+.loading{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);color:#aab7c4;letter-spacing:.12em;text-transform:uppercase;font-size:11px;transition:opacity .4s}
 .loading.hide{opacity:0;pointer-events:none}
-@media(max-width:600px){.top{left:10px;right:10px}.brand{padding:9px 10px}.brand span{display:none}button{padding:9px 10px}.hint{font-size:10px;max-width:calc(100vw - 24px);overflow:hidden}}
+.item-label{min-width:104px;padding:9px 12px;border-radius:13px;background:linear-gradient(135deg,rgba(245,249,255,.2),rgba(205,224,242,.075));border:1px solid rgba(255,255,255,.3);box-shadow:0 8px 24px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.24);backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);color:#f4f8fc;pointer-events:none}
+.item-label b{display:block;font-size:11px;font-weight:650;letter-spacing:.01em}
+.item-label span{display:block;margin-top:3px;font-size:9px;color:#c3d0dc}
+@media(max-width:600px){.top{left:10px;right:10px}.brand{padding:10px 12px}.brand span{display:none}.pill{font-size:10px;padding:9px 10px}.hint{font-size:10px;max-width:calc(100vw - 22px);overflow:hidden}}
 </style>
 </head>
 <body>
 <div id="stage"></div>
 <div class="top">
-  <div class="brand"><i class="mark"></i><div><b>Hoop Central</b><span>3D court preview · development build</span></div></div>
-  <div class="actions"><button id="reset">Reset view</button><button id="spin" class="active">Auto rotate</button></div>
+ <div class="brand glass"><i class="mark"></i><div><b>Hoop Central</b><span>3D training court · preview</span></div></div>
+ <div class="pill glass">HALF COURT · FIXED VIEW</div>
 </div>
-<div class="hint"><strong>Drag</strong> to orbit · <strong>Pinch / scroll</strong> to zoom · <strong>Right-drag</strong> to pan</div>
+<div class="hint glass">A fixed courtside view of your training setup</div>
 <div class="loading" id="loading">Building the court…</div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+import {CSS2DRenderer,CSS2DObject} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/renderers/CSS2DRenderer.js';
 
 const host=document.querySelector('#stage');
 const scene=new THREE.Scene();
 scene.background=new THREE.Color('#080d13');
-scene.fog=new THREE.Fog('#080d13',34,78);
-const camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,.1,150);
-camera.position.set(24,21,27);
+scene.fog=new THREE.Fog('#080d13',25,58);
+const camera=new THREE.PerspectiveCamera(34,innerWidth/innerHeight,.1,100);
+camera.position.set(1.3,14.8,22.8);
+camera.lookAt(0,.2,0);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
 host.appendChild(renderer.domElement);
-const controls=new OrbitControls(camera,renderer.domElement);
-controls.target.set(0,0,0);controls.enableDamping=true;controls.dampingFactor=.06;
-controls.minDistance=15;controls.maxDistance=58;controls.maxPolarAngle=Math.PI*.47;
-controls.autoRotate=true;controls.autoRotateSpeed=.55;
+const labels=new CSS2DRenderer();labels.setSize(innerWidth,innerHeight);
+labels.domElement.style.position='absolute';labels.domElement.style.inset='0';labels.domElement.style.pointerEvents='none';host.appendChild(labels.domElement);
 
-scene.add(new THREE.HemisphereLight(0xc8ddf2,0x32251c,2.0));
-const key=new THREE.DirectionalLight(0xffe0c0,3.0);key.position.set(-10,22,12);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.camera.left=-24;key.shadow.camera.right=24;key.shadow.camera.top=24;key.shadow.camera.bottom=-24;key.shadow.bias=-.00025;scene.add(key);
-const fill=new THREE.DirectionalLight(0x78baff,1.0);fill.position.set(15,12,-14);scene.add(fill);
-const rimLight=new THREE.PointLight(0xff8a32,28,24,2);rimLight.position.set(2,5,8);scene.add(rimLight);
-
-const mat=(color,roughness=.7,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
-const wood=mat('#b77a43',.72),darkWood=mat('#8c542f',.78),lineMat=mat('#f4e6d3',.55),metal=mat('#65717d',.34,.72),black=mat('#17212b',.45,.3),orange=mat('#f27d32',.38,.1),rubber=mat('#24282c',.8);
-const floor=new THREE.Mesh(new THREE.PlaneGeometry(28,15),wood);floor.rotation.x=-Math.PI/2;floor.position.y=.02;floor.receiveShadow=true;scene.add(floor);
-// Subtle individual maple boards.
-const boardGroup=new THREE.Group();scene.add(boardGroup);
+scene.add(new THREE.HemisphereLight(0xd9e8f7,0x211b18,1.65));
+const key=new THREE.DirectionalLight(0xffe8d1,3.1);key.position.set(-7,19,10);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.camera.left=-17;key.shadow.camera.right=17;key.shadow.camera.top=18;key.shadow.camera.bottom=-18;key.shadow.bias=-.0002;scene.add(key);
+const fill=new THREE.DirectionalLight(0x86bfff,1.25);fill.position.set(12,13,-13);scene.add(fill);
+const soft=new THREE.PointLight(0xffa45e,18,22,2);soft.position.set(-3,6,5);scene.add(soft);
+const mat=(color,roughness=.5,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+const floorMat=new THREE.MeshPhysicalMaterial({color:'#754a2e',roughness:.22,metalness:.04,clearcoat:.85,clearcoatRoughness:.16});
+const lineMat=mat('#f0e5d6',.38),metal=mat('#8995a0',.28,.72),orange=mat('#e87832',.3,.12),rubber=mat('#24282c',.8);
+const woodBase=new THREE.Mesh(new THREE.BoxGeometry(14.4,.22,15.4),mat('#202a33',.48,.25));woodBase.position.y=-.18;woodBase.receiveShadow=true;scene.add(woodBase);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(14,15),floorMat);floor.rotation.x=-Math.PI/2;floor.position.y=-.055;floor.receiveShadow=true;scene.add(floor);
+// Fine maple board seams and subtle reflections.
 for(let i=0;i<28;i++){
- const b=new THREE.Mesh(new THREE.PlaneGeometry(.98,14.96),mat(i%3===0?'#c18750':i%3===1?'#b97b45':'#b47a47',.8));
- b.rotation.x=-Math.PI/2;b.position.set(-13.5+i, .031,0);b.receiveShadow=true;boardGroup.add(b);
+ const seam=new THREE.Mesh(new THREE.PlaneGeometry(.012,14.96),new THREE.MeshBasicMaterial({color:'#e5b17d',transparent:true,opacity:.13}));
+ seam.rotation.x=-Math.PI/2;seam.position.set(-6.75+i*.5,-.048,0);scene.add(seam);
 }
-const line=(points,material=lineMat,r=.035)=>{const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(p[0],.075,p[1])));const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(32,points.length*8),r,6,false),material);scene.add(mesh);return mesh};
-const straight=(x1,z1,x2,z2)=>line([[x1,z1],[x2,z2]],lineMat,.027);
-straight(-14,-7.5,14,-7.5);straight(-14,7.5,14,7.5);straight(-14,-7.5,-14,7.5);straight(14,-7.5,14,7.5);
-straight(0,-7.5,0,7.5);
-const circle=(cx,cz,rad,start=0,end=Math.PI*2,material=lineMat,tube=.028)=>{const pts=[];for(let i=0;i<=96;i++){const a=start+(end-start)*i/96;pts.push([cx+Math.cos(a)*rad,cz+Math.sin(a)*rad])}return line(pts,material,tube)};
-circle(0,0,1.8);circle(0,0,.12,0,Math.PI*2,orange,.045);
-for(const sign of [-1,1]){
- const bx=sign*12.1;
- // Key rectangle and free-throw semicircle.
- straight(sign*14,-2.45,bx,-2.45);straight(sign*14,2.45,bx,2.45);straight(bx,-2.45,bx,2.45);
- circle(bx,0,1.8,sign<0?-Math.PI/2:Math.PI/2,sign<0?Math.PI/2:Math.PI*1.5);
- // Restricted area arcs and three-point arc.
- circle(sign*12.85,0,1.25, -Math.PI/2,Math.PI/2);
- const pts=[];for(let i=0;i<=80;i++){const a=-1.19+(2.38*i/80);pts.push([sign*(12.45+6.55*Math.cos(a)),6.55*Math.sin(a)])}
- line(pts,lineMat,.035);
- straight(sign*14,-6.65,sign*14,-6.65); // baseline corner marker
- straight(sign*7.1,-7.5,sign*7.1,-6.65);straight(sign*7.1,7.5,sign*7.1,6.65);
-}
+const line=(pts,r=.027)=>{const c=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(p[0],.012,p[1])));const m=new THREE.Mesh(new THREE.TubeGeometry(c,Math.max(32,pts.length*7),r,7,false),lineMat);scene.add(m);return m};
+const straight=(x1,z1,x2,z2)=>line([[x1,z1],[x2,z2]]);
+const circle=(cx,cz,rad,start=0,end=Math.PI*2,r=.027)=>{const pts=[];for(let i=0;i<=100;i++){const a=start+(end-start)*i/100;pts.push([cx+Math.cos(a)*rad,cz+Math.sin(a)*rad])}return line(pts,r)};
+// Half-court boundaries, centre line, key, free throw circle and three-point arc.
+straight(-7,-7.5,7,-7.5);straight(-7,7.5,7,7.5);straight(-7,-7.5,-7,7.5);straight(7,-7.5,7,7.5);straight(7,-7.5,7,7.5);
+const hoopX=-5.8;
+straight(hoopX,-2.45,-1.2,-2.45);straight(hoopX,2.45,-1.2,2.45);straight(-1.2,-2.45,-1.2,2.45);
+circle(-1.2,0,1.8,-Math.PI/2,Math.PI/2);
+circle(hoopX,0,1.22,-Math.PI/2,Math.PI/2);
+const arc=[];for(let i=0;i<=100;i++){const a=-1.34+2.68*i/100;arc.push([hoopX+6.75*Math.cos(a),6.75*Math.sin(a)])}line(arc,.032);
+straight(hoopX,-6.6,hoopX,-7.5);straight(hoopX,6.6,hoopX,7.5);
+circle(0,0,.13,0,Math.PI*2,.035);
+// Subtle sideline apron.
+const apron=new THREE.Mesh(new THREE.PlaneGeometry(17,18),mat('#0d151d',.82));apron.rotation.x=-Math.PI/2;apron.position.y=-.31;scene.add(apron);
 
-// Low-profile dark surround and raised plinth.
-const plinth=new THREE.Mesh(new THREE.BoxGeometry(29,.42,16),mat('#18212a',.55,.18));plinth.position.y=-.25;plinth.receiveShadow=true;plinth.castShadow=true;scene.add(plinth);
-const trim=new THREE.Mesh(new THREE.BoxGeometry(29.15,.08,16.15),mat('#394957',.38,.5));trim.position.y=-.02;scene.add(trim);
-// Hoop assembly at the left baseline.
+// Regulation-style hoop: compact support, correctly sized backboard, 18-inch rim and open net.
 const hoop=new THREE.Group();scene.add(hoop);
-const post=new THREE.Mesh(new THREE.BoxGeometry(.22,3.5,.22),metal);post.position.set(-14.7,1.65,0);post.castShadow=true;hoop.add(post);
-const arm=new THREE.Mesh(new THREE.BoxGeometry(2.1,.16,.16),metal);arm.position.set(-13.75,3.05,0);arm.castShadow=true;hoop.add(arm);
-const board=new THREE.Mesh(new THREE.BoxGeometry(.12,1.08,1.82),mat('#d9e0e4',.35,.2));board.position.set(-12.8,3.05,0);board.castShadow=true;hoop.add(board);
-const boardInset=new THREE.Mesh(new THREE.BoxGeometry(.035,.55,.9),mat('#24313b',.5));boardInset.position.set(-12.72,3.05,0);hoop.add(boardInset);
-const boardSquare=new THREE.Mesh(new THREE.BoxGeometry(.04,.38,.58),mat('#d8e3e8',.4));boardSquare.position.set(-12.68,3.05,0);hoop.add(boardSquare);
-const ringPts=[];for(let i=0;i<=64;i++){const a=i/64*Math.PI*2;ringPts.push(new THREE.Vector3(-11.95,2.98+Math.cos(a)*.23,Math.sin(a)*.75))}
-const ring=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ringPts),96,.035,8,false),orange);ring.castShadow=true;hoop.add(ring);
-// Net strands.
-for(let i=0;i<12;i++){const a=i/12*Math.PI*2;const b=a+.22;const pts=[new THREE.Vector3(-11.95,2.95,Math.sin(a)*.72),new THREE.Vector3(-11.82,2.55,Math.sin(a)*.48),new THREE.Vector3(-11.72,2.48,Math.sin(b)*.48)];const strand=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),12,.012,4,false),mat('#e4e9ec',.65));hoop.add(strand)}
-
-// Ball rack, set just beyond the right sideline.
-const rack=new THREE.Group();rack.position.set(5.2,0,9.25);rack.rotation.y=-.16;scene.add(rack);
-const tube=(a,b,r,material)=>{const d=new THREE.Vector3().subVectors(b,a);const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),10),material);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());m.castShadow=true;rack.add(m)};
-for(const z of [-.9,.9]){tube(new THREE.Vector3(-1.25,.15,z),new THREE.Vector3(1.25,.15,z),.045,metal);tube(new THREE.Vector3(-1.25,.15,z),new THREE.Vector3(-1.25,1.2,z),.045,metal);tube(new THREE.Vector3(1.25,.15,z),new THREE.Vector3(1.25,1.2,z),.045,metal);tube(new THREE.Vector3(-1.25,1.2,z),new THREE.Vector3(1.25,1.2,z),.045,metal)}
-for(const x of [-1.25,1.25])for(const z of [-.9,.9])tube(new THREE.Vector3(x,.15,z),new THREE.Vector3(x,.15,-z),.04,metal);
-const ballMat=mat('#d87932',.55),seamMat=mat('#271b15',.8);
-function addBall(x,y,z,scale=1){const g=new THREE.Group();g.position.set(x,y,z);g.scale.setScalar(scale);rack.add(g);const sphere=new THREE.Mesh(new THREE.SphereGeometry(.38,32,24),ballMat);sphere.castShadow=true;g.add(sphere);
- const paths=[[],[],[],[]];for(let i=0;i<=64;i++){const a=i/64*Math.PI*2;paths[0].push(new THREE.Vector3(.382*Math.cos(a),.382*Math.sin(a),0));paths[1].push(new THREE.Vector3(.382*Math.cos(a),0,.382*Math.sin(a)));paths[2].push(new THREE.Vector3(0,.382*Math.cos(a),.382*Math.sin(a)));paths[3].push(new THREE.Vector3(.382*Math.cos(a)*.72,.382*Math.sin(a)*.72,.11*Math.sin(a*2)));}
- paths.forEach(p=>g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p),64,.009,5,false),seamMat)));
+const post=new THREE.Mesh(new THREE.BoxGeometry(.18,3.65,.18),metal);post.position.set(-7.65,1.65,0);post.castShadow=true;hoop.add(post);
+const foot=new THREE.Mesh(new THREE.BoxGeometry(1.15,.16,1.05),mat('#303b45',.38,.55));foot.position.set(-7.35,.02,0);hoop.add(foot);
+const arm=new THREE.Mesh(new THREE.BoxGeometry(1.45,.12,.12),metal);arm.position.set(-6.95,3.2,0);arm.castShadow=true;hoop.add(arm);
+const boardFrame=new THREE.Mesh(new THREE.BoxGeometry(.075,1.05,1.8),mat('#dce6ed',.28,.12));boardFrame.position.set(-6.55,3.15,0);boardFrame.castShadow=true;hoop.add(boardFrame);
+const boardGlass=new THREE.Mesh(new THREE.BoxGeometry(.025,.91,1.66),new THREE.MeshPhysicalMaterial({color:'#b8d4e4',transparent:true,opacity:.22,roughness:.12,metalness:.08,clearcoat:1}));boardGlass.position.set(-6.49,3.15,0);hoop.add(boardGlass);
+const square=new THREE.Mesh(new THREE.BoxGeometry(.018,.45,.58),mat('#f2f5f7',.35));square.position.set(-6.465,3.08,0);hoop.add(square);
+// Rim lies level, projects toward the court (+X).
+const rimPts=[];for(let i=0;i<=80;i++){const a=i/80*Math.PI*2;rimPts.push(new THREE.Vector3(-5.52,3.05+Math.sin(a)*.228,Math.cos(a)*.228))}
+const rim=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rimPts),100,.025,8,true),orange);rim.castShadow=true;hoop.add(rim);
+// White nylon net: wide at rim, tapering naturally toward the bottom, with cross-lacing.
+const netMat=new THREE.MeshStandardMaterial({color:'#f0f2f4',roughness:.72,metalness:0});
+const netPoints=[];
+for(let i=0;i<12;i++){
+ const a=i/12*Math.PI*2;
+ const top=new THREE.Vector3(-5.52,3.02+Math.sin(a)*.215,Math.cos(a)*.215);
+ const mid=new THREE.Vector3(-5.48,2.72+Math.sin(a)*.145,Math.cos(a)*.145);
+ const bottom=new THREE.Vector3(-5.42,2.42+Math.sin(a+.12)*.105,Math.cos(a+.12)*.105);
+ const curve=new THREE.CatmullRomCurve3([top,mid,bottom]);
+ hoop.add(new THREE.Mesh(new THREE.TubeGeometry(curve,16,.009,5,false),netMat));
+ netPoints.push([mid,bottom]);
 }
-addBall(-.82,.55,0,.95);addBall(0,.55,0,.95);addBall(.82,.55,0,.95);addBall(-.4,1.27,0,.82);addBall(.42,1.27,0,.82);
-// Rack label plate.
-const plate=new THREE.Mesh(new THREE.BoxGeometry(1.7,.28,.08),black);plate.position.set(0,.25,.97);rack.add(plate);
+for(let i=0;i<12;i++){
+ const a=netPoints[i][0],b=netPoints[(i+1)%12][0],c=netPoints[(i+1)%12][1];
+ const curve=new THREE.CatmullRomCurve3([a,b,c]);
+ hoop.add(new THREE.Mesh(new THREE.TubeGeometry(curve,12,.007,4,false),netMat));
+}
 
-// Minimal environment ground and soft architectural light bars.
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),mat('#0a1118',.95));ground.rotation.x=-Math.PI/2;ground.position.y=-.49;ground.receiveShadow=true;scene.add(ground);
-for(const x of [-15,15]){const glow=new THREE.Mesh(new THREE.BoxGeometry(.08,5,18),new THREE.MeshBasicMaterial({color:'#ff8a32',transparent:true,opacity:.12}));glow.position.set(x,2.2,0);scene.add(glow)}
-const grid=new THREE.GridHelper(80,40,'#263541','#17232e');grid.position.y=-.485;grid.material.transparent=true;grid.material.opacity=.22;scene.add(grid);
+// Equipment stations are placed ON the hardwood, each with its own floating glass label.
+const equipment=new THREE.Group();scene.add(equipment);
+const rack=new THREE.Group();rack.position.set(-.5,.02,-6.05);rack.rotation.y=0;equipment.add(rack);
+const tube=(parent,a,b,r,material)=>{const d=new THREE.Vector3().subVectors(b,a);const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),12),material);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());m.castShadow=true;m.receiveShadow=true;parent.add(m)};
+for(const z of [-.56,.56]){
+ tube(rack,new THREE.Vector3(-1.08,.13,z),new THREE.Vector3(1.08,.13,z),.035,metal);
+ tube(rack,new THREE.Vector3(-1.08,.13,z),new THREE.Vector3(-1.08,.88,z),.035,metal);
+ tube(rack,new THREE.Vector3(1.08,.13,z),new THREE.Vector3(1.08,.88,z),.035,metal);
+ tube(rack,new THREE.Vector3(-1.08,.88,z),new THREE.Vector3(1.08,.88,z),.035,metal);
+}
+for(const x of [-1.08,1.08])tube(rack,new THREE.Vector3(x,.13,-.56),new THREE.Vector3(x,.13,.56),.035,metal);
+const ballMat=mat('#c66c32',.48),seamMat=mat('#281b14',.8);
+function addBall(parent,x,y,z,s=1){const g=new THREE.Group();g.position.set(x,y,z);g.scale.setScalar(s);parent.add(g);const ball=new THREE.Mesh(new THREE.SphereGeometry(.31,32,24),ballMat);ball.castShadow=true;g.add(ball);
+ for(let j=0;j<3;j++){const pts=[];for(let i=0;i<=64;i++){const a=i/64*Math.PI*2;const u=j===0?Math.cos(a):j===1?0:Math.cos(a);const v=j===0?Math.sin(a):j===1?Math.cos(a):0;const w=j===0?0:j===1?Math.sin(a):Math.sin(a);pts.push(new THREE.Vector3(.313*u,.313*v,.313*w))}g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),64,.008,5,false),seamMat))}
+}
+addBall(rack,-.72,.42,0);addBall(rack,0,.42,0);addBall(rack,.72,.42,0);addBall(rack,-.36,1.02,0,.88);addBall(rack,.36,1.02,0,.88);
+// Rack feet / tidy parallel frame make its alignment obvious.
+const rackLabel=document.createElement('div');rackLabel.className='item-label';rackLabel.innerHTML='<b>Ball rack</b><span>Corner 3 station</span>';
+const rackTag=new CSS2DObject(rackLabel);rackTag.position.set(0,1.42,0);rack.add(rackTag);
 
-document.querySelector('#reset').addEventListener('click',()=>{camera.position.set(24,21,27);controls.target.set(0,0,0);controls.update()});
-const spin=document.querySelector('#spin');spin.addEventListener('click',()=>{controls.autoRotate=!controls.autoRotate;spin.classList.toggle('active',controls.autoRotate)});
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2))});
-const loading=document.querySelector('#loading');setTimeout(()=>loading.classList.add('hide'),350);
-renderer.setAnimationLoop(()=>{controls.update();renderer.render(scene,camera)});
+// Cone drill station at right wing.
+const cones=new THREE.Group();cones.position.set(2.3,.01,4.1);equipment.add(cones);
+for(const [x,z] of [[-.55,-.35],[.55,-.35],[0,.55]]){const c=new THREE.Mesh(new THREE.ConeGeometry(.17,.48,20),orange);c.position.set(x,.24,z);c.castShadow=true;cones.add(c);const base=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.045,24),mat('#343e47',.45,.3));base.position.set(x,.025,z);cones.add(base)}
+const coneLabel=document.createElement('div');coneLabel.className='item-label';coneLabel.innerHTML='<b>Footwork</b><span>Cone drill</span>';
+const coneTag=new CSS2DObject(coneLabel);coneTag.position.set(0,1.05,0);cones.add(coneTag);
+
+// A spare ball at the top of the key and a compact bottle/towel station by the sideline.
+const spare=new THREE.Group();spare.position.set(1.7,.34,-1.1);equipment.add(spare);
+const spareBall=new THREE.Mesh(new THREE.SphereGeometry(.32,32,24),ballMat);spareBall.castShadow=true;spare.add(spareBall);
+for(let j=0;j<2;j++){const pts=[];for(let i=0;i<=64;i++){const a=i/64*Math.PI*2;pts.push(j===0?new THREE.Vector3(.323*Math.cos(a),.323*Math.sin(a),0):new THREE.Vector3(0,.323*Math.cos(a),.323*Math.sin(a)))}spare.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),64,.008,5,false),seamMat))}
+const spareLabel=document.createElement('div');spareLabel.className='item-label';spareLabel.innerHTML='<b>Game ball</b><span>Ready to shoot</span>';
+const spareTag=new CSS2DObject(spareLabel);spareTag.position.set(0,.85,0);spare.add(spareTag);
+
+const bottleStation=new THREE.Group();bottleStation.position.set(5.7,.02,5.9);equipment.add(bottleStation);
+const bottle=new THREE.Mesh(new THREE.CylinderGeometry(.12,.14,.62,24),new THREE.MeshPhysicalMaterial({color:'#75a9c9',roughness:.18,metalness:.12,clearcoat:1,transparent:true,opacity:.9}));bottle.position.set(0,.34,0);bottle.castShadow=true;bottleStation.add(bottle);
+const cap=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.09,20),mat('#dce5ec',.28,.2));cap.position.set(0,.7,0);bottleStation.add(cap);
+const towel=new THREE.Mesh(new THREE.BoxGeometry(.62,.08,.48),mat('#d8dce0',.9));towel.position.set(.48,.06,.08);towel.rotation.y=-.18;bottleStation.add(towel);
+const bottleLabel=document.createElement('div');bottleLabel.className='item-label';bottleLabel.innerHTML='<b>Sideline</b><span>Water & towel</span>';
+const bottleTag=new CSS2DObject(bottleLabel);bottleTag.position.set(.2,1.0,0);bottleStation.add(bottleTag);
+
+// Dark, minimal surrounding stage.
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(100,100),mat('#080d13',.95));ground.rotation.x=-Math.PI/2;ground.position.y=-.34;ground.receiveShadow=true;scene.add(ground);
+const edgeGlow=new THREE.Mesh(new THREE.BoxGeometry(.035,.04,15.3),new THREE.MeshBasicMaterial({color:'#d98b53',transparent:true,opacity:.22}));edgeGlow.position.set(7.08,-.02,0);scene.add(edgeGlow);
+
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);labels.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2))});
+const loading=document.querySelector('#loading');setTimeout(()=>loading.classList.add('hide'),450);
+renderer.setAnimationLoop(()=>{renderer.render(scene,camera);labels.render(scene,camera)});
 </script>
 </body>
 </html>
