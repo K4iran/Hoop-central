@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d14">
+<title>Hoop Central — Development Hub Preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#080d14;--panel:#111b27;--line:#26384a;--text:#f3f7fb;--muted:#8d9cac;--blue:#55baff;--orange:#e8752d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif}
+body{background:radial-gradient(ellipse at 50% 38%,#17283a 0%,#0b1420 45%,#070b11 100%)}
+#app{height:100dvh;min-height:560px;display:flex;flex-direction:column;position:relative;overflow:hidden}
+header{height:64px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid #ffffff10;background:linear-gradient(180deg,#0b121dcc,#0b121d66);backdrop-filter:blur(16px);z-index:5}
+.brand{font:700 22px 'Barlow Condensed',sans-serif;letter-spacing:.11em}.brand span{color:#ff9b5a}
+.header-tag{font-size:10px;letter-spacing:.18em;color:#91a7ba;text-transform:uppercase}
+main{flex:1;min-height:0;position:relative;display:flex;flex-direction:column}
+.intro{position:absolute;z-index:2;top:22px;left:0;right:0;text-align:center;pointer-events:none;padding:0 20px}
+.eyebrow{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:#75bdf0;font-weight:700}
+h1{font:700 clamp(28px,5vw,43px)/.98 'Barlow Condensed',sans-serif;letter-spacing:.035em;margin:8px 0 7px;text-transform:uppercase}
+.intro p{font-size:12px;color:#9eacbb;margin:0}
+.stage{position:absolute;inset:0;overflow:hidden;perspective:1000px}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,transparent 22%,#050a10a8 82%),linear-gradient(180deg,#070c1455,transparent 25%,transparent 75%,#070c14aa)}
+.orbit-label{position:absolute;left:50%;top:50%;transform:translate(-50%,125px);z-index:2;pointer-events:none;text-align:center;white-space:nowrap}
+.orbit-label strong{display:block;font:600 11px 'Barlow Condensed',sans-serif;letter-spacing:.22em;color:#e7edf4;text-transform:uppercase;text-shadow:0 2px 12px #000}
+.orbit-label span{font-size:9px;color:#7f91a3;letter-spacing:.14em;text-transform:uppercase}
+.node{position:absolute;z-index:4;display:flex;align-items:center;gap:10px;width:174px;padding:10px 12px;border:1px solid #9bc9ee38;border-radius:15px;background:linear-gradient(145deg,#203347d9,#101c2bd9);box-shadow:0 12px 28px #0008,inset 0 1px #ffffff20,0 0 20px #51a9e51a;backdrop-filter:blur(13px);color:var(--text);text-align:left;cursor:pointer;transition:transform .25s,border-color .25s,box-shadow .25s,background .25s}
+.node:hover,.node:focus-visible{transform:translateY(-3px) scale(1.025);border-color:#73c5ffbb;box-shadow:0 16px 34px #0009,0 0 24px #4aaeff35,inset 0 1px #ffffff33;outline:none}
+.node.active{border-color:#ffad78cc;box-shadow:0 0 0 1px #ffad7844,0 0 26px #ff8a3b38,0 14px 32px #0009}
+.node-icon{width:38px;height:38px;flex:none;border-radius:11px;display:grid;place-items:center;background:linear-gradient(145deg,#41617b88,#16283b);border:1px solid #b9dcf044;box-shadow:inset 0 1px #ffffff24,0 5px 12px #0005;color:#a8dfff}
+.node.active .node-icon{color:#ffd0ae;background:linear-gradient(145deg,#a6532f99,#3c2a27);border-color:#ffb27b66}
+.node-icon svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.node-copy{min-width:0}.node-copy b{display:block;font:600 15px 'Barlow Condensed',sans-serif;letter-spacing:.045em;text-transform:uppercase;white-space:nowrap}
+.node-copy small{display:block;color:#9aabba;font-size:9px;margin-top:3px;white-space:nowrap}
+.node:after{content:"";position:absolute;width:5px;height:5px;border-radius:50%;background:#75c8ff;box-shadow:0 0 10px #75c8ff;right:-3px;top:50%}
+.node[data-id="training"]{left:5%;top:23%}
+.node[data-id="analysis"]{right:5%;top:23%}
+.node[data-id="coach"]{right:3%;top:59%}
+.node[data-id="skills"]{left:3%;top:59%}
+.node[data-id="profile"]{left:50%;bottom:7%;transform:translateX(-50%);width:190px;justify-content:center}
+.node[data-id="profile"]:hover{transform:translateX(-50%) translateY(-3px) scale(1.025)}
+.node[data-id="profile"]:after{right:auto;left:50%;top:-3px}
+.bottom-hint{position:absolute;z-index:3;bottom:20px;left:0;right:0;text-align:center;font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:#71879a;pointer-events:none}
+.panel{position:absolute;z-index:10;inset:auto 16px 16px auto;width:min(390px,calc(100% - 32px));max-height:min(66%,560px);overflow:auto;border:1px solid #91cfff44;border-radius:20px;background:linear-gradient(145deg,#1b2b3beF,#0d1723f5);box-shadow:0 25px 70px #000b,inset 0 1px #ffffff20;backdrop-filter:blur(22px);padding:20px;transform:translateY(16px);opacity:0;pointer-events:none;transition:opacity .22s,transform .22s}
+.panel.open{opacity:1;transform:translateY(0);pointer-events:auto}
+.panel-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.panel-kicker{font-size:9px;letter-spacing:.2em;color:#8acfff;text-transform:uppercase;font-weight:700}
+.close{border:1px solid #ffffff22;background:#ffffff0a;color:#dce8f2;border-radius:10px;width:32px;height:32px;font-size:18px;cursor:pointer}
+.panel h2{font:700 29px 'Barlow Condensed',sans-serif;text-transform:uppercase;margin:10px 0 5px}
+.panel-desc{font-size:12px;color:#a6b6c5;line-height:1.55;margin:0 0 16px}
+.panel-list{display:grid;gap:8px}
+.panel-item{display:flex;align-items:center;gap:10px;border:1px solid #ffffff12;background:#ffffff08;border-radius:12px;padding:11px}
+.panel-item i{width:28px;height:28px;display:grid;place-items:center;border-radius:8px;background:#4d9bd326;color:#a8dfff;font-style:normal;font-size:14px}
+.panel-item b{display:block;font-size:11px}.panel-item small{display:block;color:#8fa2b4;font-size:9px;margin-top:3px}
+.panel-action{width:100%;margin-top:14px;padding:12px;border:1px solid #ffad6b88;border-radius:12px;background:linear-gradient(135deg,#f18a48,#b95728);color:#1b1009;font-weight:800;letter-spacing:.04em;cursor:pointer;box-shadow:0 8px 22px #e8752d33}
+.toast{position:absolute;z-index:20;left:50%;top:76px;transform:translate(-50%,-8px);background:#152536ee;border:1px solid #77caff55;border-radius:30px;padding:8px 13px;font-size:10px;color:#d9efff;opacity:0;pointer-events:none;transition:.2s;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:600px){
+ header{height:56px;padding:0 16px}.brand{font-size:19px}.header-tag{font-size:8px}
+ .intro{top:17px}h1{font-size:31px}.intro p{font-size:10px}
+ .node{width:148px;padding:8px 9px;gap:8px;border-radius:13px}
+ .node-icon{width:32px;height:32px;border-radius:9px}.node-icon svg{width:18px;height:18px}
+ .node-copy b{font-size:13px}.node-copy small{font-size:8px}
+ .node[data-id="training"]{left:3%;top:24%}
+ .node[data-id="analysis"]{right:3%;top:24%}
+ .node[data-id="coach"]{right:2%;top:57%}
+ .node[data-id="skills"]{left:2%;top:57%}
+ .node[data-id="profile"]{bottom:8%;width:170px}
+ .orbit-label{transform:translate(-50%,105px)}
+ .bottom-hint{bottom:12px;font-size:8px}
+ .panel{inset:auto 10px 10px;width:calc(100% - 20px);max-height:62%;padding:17px}
+}
+@media(max-width:370px){.node{width:136px;padding:7px}.node[data-id="training"]{left:1%}.node[data-id="analysis"]{right:1%}.node[data-id="coach"]{right:0}.node[data-id="skills"]{left:0}.node-copy small{font-size:7px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<header><div class="brand">HOOP <span>CENTRAL</span></div><div class="header-tag">Player development system</div></header>
+<main>
+<div class="intro"><div class="eyebrow">Your game. Your growth.</div><h1>BUILD YOUR NEXT LEVEL</h1><p>Choose an area to train, analyse and improve.</p></div>
+<div class="stage">
+<canvas id="scene" aria-label="A rotating three-dimensional basketball connected to development sections"></canvas>
+<div class="vignette"></div>
+<div class="orbit-label"><strong>PLAYER DEVELOPMENT</strong><span>Tap a connected section</span></div>
+<button class="node" data-id="training" aria-label="Open Training">
+ <span class="node-icon"><svg viewBox="0 0 24 24"><path d="M3 7h18M6 7v10m12-10v10M4 17h16M8 4v3m8-3v3M8 17v3m8-3v3"/><path d="M6 10h12v4H6z"/></svg></span><span class="node-copy"><b>Training</b><small>Workouts & sessions</small></span>
+</button>
+<button class="node" data-id="analysis" aria-label="Open Shot Analysis">
+ <span class="node-icon"><svg viewBox="0 0 24 24"><path d="M4 19V5m0 14h16"/><path d="m7 15 4-4 3 2 5-7"/><circle cx="7" cy="15" r="1"/><circle cx="11" cy="11" r="1"/><circle cx="14" cy="13" r="1"/><circle cx="19" cy="6" r="1"/></svg></span><span class="node-copy"><b>Shot Analysis</b><small>Accuracy & shot zones</small></span>
+</button>
+<button class="node" data-id="coach" aria-label="Open AI Coach">
+ <span class="node-icon"><svg viewBox="0 0 24 24"><path d="M12 3 14 8l5 2-5 2-2 5-2-5-5-2 5-2 2-5Z"/><path d="M19 15v6m-3-3h6M4 3v5M1.5 5.5h5"/></svg></span><span class="node-copy"><b>AI Coach</b><small>Video & technique feedback</small></span>
+</button>
+<button class="node" data-id="skills" aria-label="Open Skill Development">
+ <span class="node-icon"><svg viewBox="0 0 24 24"><path d="M12 3 14.8 8.5 21 9.4l-4.5 4.4 1.1 6.2L12 17.1l-5.6 2.9 1.1-6.2L3 9.4l6.2-.9L12 3Z"/><path d="m9 12 2 2 4-4"/></svg></span><span class="node-copy"><b>Skill Development</b><small>Handles, finishing & more</small></span>
+</button>
+<button class="node" data-id="profile" aria-label="Open Development Profile">
+ <span class="node-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.3 3.2-5 7-5s6.3 1.7 7 5"/><path d="M18 4v4m-2-2h4"/></svg></span><span class="node-copy"><b>Development Profile</b><small>Ratings, priorities & progress</small></span>
+</button>
+<div class="bottom-hint">A focused system for getting better — not tracking game stats</div>
+</div>
+<div class="toast" id="toast">Section selected</div>
+<aside class="panel" id="panel" aria-live="polite">
+ <div class="panel-top"><div class="panel-kicker">Development module</div><button class="close" id="close" aria-label="Close panel">×</button></div>
+ <h2 id="panelTitle">Training</h2><p class="panel-desc" id="panelDesc"></p>
+ <div class="panel-list" id="panelList"></div>
+ <button class="panel-action" id="panelAction">Open section</button>
+</aside>
+</main>
+</div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+const canvas=document.querySelector('#scene');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.18;
+
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(34,1,.1,100);
+camera.position.set(0,0,10.8);
+const root=new THREE.Group();scene.add(root);
+scene.add(new THREE.HemisphereLight(0xb9dcff,0x21130b,1.45));
+const key=new THREE.DirectionalLight(0xffd2a8,3.1);key.position.set(-4,6,7);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-5;key.shadow.camera.right=5;key.shadow.camera.top=5;key.shadow.camera.bottom=-5;key.shadow.bias=-.0002;scene.add(key);
+const fill=new THREE.PointLight(0x3b9dff,34,15,2);fill.position.set(4,1,3);scene.add(fill);
+const rim=new THREE.PointLight(0xff813c,18,12,2);rim.position.set(-3,-2,-1);scene.add(rim);
+
+function leatherTexture(){
+ const c=document.createElement('canvas');c.width=1024;c.height=512;const x=c.getContext('2d');
+ const g=x.createLinearGradient(0,0,1024,512);g.addColorStop(0,'#d96b28');g.addColorStop(.48,'#f18b3d');g.addColorStop(1,'#a84419');x.fillStyle=g;x.fillRect(0,0,1024,512);
+ let seed=29;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+ for(let i=0;i<24000;i++){const px=rand()*1024,py=rand()*512,r=.35+rand()*1.15;x.beginPath();x.arc(px,py,r,0,Math.PI*2);x.fillStyle=rand()>.5?'rgba(75,29,9,.17)':'rgba(255,198,130,.13)';x.fill()}
+ const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.wrapS=THREE.RepeatWrapping;tex.wrapT=THREE.ClampToEdgeWrapping;tex.anisotropy=8;return tex;
+}
+const ballGeo=new THREE.SphereGeometry(1.62,96,72);
+const ballMat=new THREE.MeshStandardMaterial({map:leatherTexture(),roughness:.82,metalness:.015});
+const ball=new THREE.Mesh(ballGeo,ballMat);ball.castShadow=true;ball.receiveShadow=true;root.add(ball);
+// Raised, dark rubber channel seams on the basketball.
+const seamMat=new THREE.MeshStandardMaterial({color:0x32180f,roughness:.72});
+function seam(points,r=.027){const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,100,r,8,false),seamMat);mesh.castShadow=true;root.add(mesh)}
+const R=1.626;
+seam(Array.from({length:65},(_,i)=>{const a=-Math.PI/2+i/64*Math.PI;return [0,R*Math.sin(a),R*Math.cos(a)]}));
+seam(Array.from({length:65},(_,i)=>{const a=-Math.PI/2+i/64*Math.PI;return [0,-R*Math.sin(a),-R*Math.cos(a)]}));
+seam(Array.from({length:65},(_,i)=>{const a=i/64*Math.PI*2;return [R*Math.sin(a),0,R*Math.cos(a)]}));
+seam(Array.from({length:65},(_,i)=>{const a=i/64*Math.PI*2;return [R*Math.cos(a),R*Math.sin(a),0]}));
+// A subtle reflective floor catches the ball's shadow.
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.ShadowMaterial({opacity:.24}));floor.rotation.x=-Math.PI/2;floor.position.y=-2.05;floor.receiveShadow=true;scene.add(floor);
+
+const anchors={training:[-3.15,1.5,0],analysis:[3.15,1.5,0],coach:[3.2,-1.05,0],skills:[-3.2,-1.05,0],profile:[0,-2.35,0]};
+const connectorMat=new THREE.LineBasicMaterial({color:0x65bfff,transparent:true,opacity:.62});
+const glowMat=new THREE.MeshBasicMaterial({color:0x6acaff});
+const lines=[];
+Object.entries(anchors).forEach(([id,pos])=>{
+ const end=new THREE.Vector3(...pos),start=new THREE.Vector3(pos[0]*.43,pos[1]*.43,0);
+ const mid=start.clone().lerp(end,.45);mid.z=.22;
+ const curve=new THREE.QuadraticBezierCurve3(start,mid,end);
+ const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(40)),connectorMat);scene.add(line);lines.push(line);
+ const dot=new THREE.Mesh(new THREE.SphereGeometry(.045,16,12),glowMat);dot.position.copy(end);scene.add(dot);
+ const pulse=new THREE.Mesh(new THREE.SphereGeometry(.075,16,12),new THREE.MeshBasicMaterial({color:0x66caff,transparent:true,opacity:.18}));pulse.position.copy(end);scene.add(pulse);
+});
+const dust=new THREE.Group();scene.add(dust);
+for(let i=0;i<95;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.009+Math.random()*.015,6,6),new THREE.MeshBasicMaterial({color:0x80caff,transparent:true,opacity:.25+Math.random()*.3}));m.position.set((Math.random()-.5)*8,(Math.random()-.5)*6,(Math.random()-.5)*1.5);dust.add(m)}
+let targetRotY=0,targetRotX=-.12,selected='';
+const clock=new THREE.Clock();
+function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.position.z=window.innerWidth<600?12.2:10.8;camera.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(canvas);resize();
+function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();root.rotation.y+=(targetRotY+Math.sin(t*.22)*.045-root.rotation.y)*.025;root.rotation.x+=(targetRotX+Math.sin(t*.3)*.025-root.rotation.x)*.025;root.rotation.z=Math.sin(t*.16)*.035;ball.rotation.y=t*.045;dust.rotation.y=t*.012;dust.rotation.x=Math.sin(t*.1)*.025;renderer.render(scene,camera)}
+animate();
+
+const data={
+ training:{title:'Training',desc:'Build purposeful sessions around the skills you want to improve. Keep every workout connected to a development goal.',items:[['▦','Workout builder','Create focused sessions for a specific skill'],['◷','Session history','Review makes, attempts and training consistency'],['✦','Drill library','Find drills for your next workout']]},
+ analysis:{title:'Shot Analysis',desc:'Understand your shooting through location-based data, trends and repeatable practice results — not box scores.',items:[['⌖','Shot chart','See makes and misses by court location'],['↗','Progress trends','Track changes in accuracy over time'],['◎','Weak zones','Identify areas that need more focused reps']]},
+ coach:{title:'AI Coach',desc:'Use video and training evidence to get practical feedback on technique, mechanics and the next adjustment to work on.',items:[['▣','Video breakdown','Review shooting form and movement'],['✧','Technique feedback','Get clear, actionable coaching points'],['↻','Progress checks','Compare technique across sessions']]},
+ skills:{title:'Skill Development',desc:'Build a balanced skill set with individual development tracks and measurable practice targets.',items:[['⌁','Ball handling','Control, pace, change of direction and weak hand'],['◉','Finishing','Touch, footwork and both-side finishes'],['⌖','Shooting & footwork','Mechanics, balance, movement and shot prep']]},
+ profile:{title:'Development Profile',desc:'Your personal improvement overview: current strengths, development priorities and evidence-backed progress over time.',items:[['◆','Skill ratings','A clear view of each skill, based on recorded assessments'],['⚑','Current priorities','The areas that should get the most attention'],['↗','Growth history','See where your work is translating into progress']]}
+};
+const panel=document.querySelector('#panel'),title=document.querySelector('#panelTitle'),desc=document.querySelector('#panelDesc'),list=document.querySelector('#panelList'),action=document.querySelector('#panelAction'),toast=document.querySelector('#toast');
+function openSection(id){selected=id;const d=data[id];title.textContent=d.title;desc.textContent=d.desc;list.innerHTML=d.items.map(([icon,name,sub])=>'<div class="panel-item"><i>'+icon+'</i><span><b>'+name+'</b><small>'+sub+'</small></span></div>').join('');panel.classList.add('open');document.querySelectorAll('.node').forEach(n=>n.classList.toggle('active',n.dataset.id===id));toast.textContent=d.title+' selected';toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),1400);targetRotY=({training:-.45,analysis:.45,coach:.8,skills:-.8,profile:0})[id];}
+document.querySelectorAll('.node').forEach(n=>n.addEventListener('click',()=>openSection(n.dataset.id)));
+document.querySelector('#close').addEventListener('click',()=>{panel.classList.remove('open');document.querySelectorAll('.node').forEach(n=>n.classList.remove('active'));selected=''});
+action.addEventListener('click',()=>{if(!selected)return;toast.textContent=data[selected].title+' preview — module layout ready';toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),1700)});
+</script>
+</body>
+</html>
