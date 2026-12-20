@@ -28,21 +28,21 @@ h1{font:700 clamp(28px,5vw,43px)/.98 'Barlow Condensed',sans-serif;letter-spacin
 .orbit-label{position:absolute;left:50%;top:50%;transform:translate(-50%,125px);z-index:2;pointer-events:none;text-align:center;white-space:nowrap}
 .orbit-label strong{display:block;font:600 11px 'Barlow Condensed',sans-serif;letter-spacing:.22em;color:#e7edf4;text-transform:uppercase;text-shadow:0 2px 12px #000}
 .orbit-label span{font-size:9px;color:#7f91a3;letter-spacing:.14em;text-transform:uppercase}
-.node{position:absolute;z-index:4;display:flex;align-items:center;gap:10px;width:174px;padding:10px 12px;border:1px solid #9bc9ee38;border-radius:15px;background:linear-gradient(145deg,#203347d9,#101c2bd9);box-shadow:0 12px 28px #0008,inset 0 1px #ffffff20,0 0 20px #51a9e51a;backdrop-filter:blur(13px);color:var(--text);text-align:left;cursor:pointer;transition:transform .25s,border-color .25s,box-shadow .25s,background .25s}
-.node:hover,.node:focus-visible{transform:translateY(-3px) scale(1.025);border-color:#73c5ffbb;box-shadow:0 16px 34px #0009,0 0 24px #4aaeff35,inset 0 1px #ffffff33;outline:none}
-.node.active{border-color:#ffad78cc;box-shadow:0 0 0 1px #ffad7844,0 0 26px #ff8a3b38,0 14px 32px #0009}
-.node-icon{width:38px;height:38px;flex:none;border-radius:11px;display:grid;place-items:center;background:linear-gradient(145deg,#41617b88,#16283b);border:1px solid #b9dcf044;box-shadow:inset 0 1px #ffffff24,0 5px 12px #0005;color:#a8dfff}
+.node{position:absolute;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:112px;min-height:94px;padding:8px 5px;border:1px solid #8fcfff32;border-radius:17px;background:linear-gradient(145deg,#1a2b3bc9,#0b1521d9);box-shadow:0 10px 24px #0008,inset 0 1px #ffffff1b,0 0 18px #51a9e514;backdrop-filter:blur(12px);color:var(--text);text-align:center;cursor:pointer;transition:transform .25s,border-color .25s,box-shadow .25s,background .25s}
+.node:hover,.node:focus-visible{transform:translateY(-3px) scale(1.035);border-color:#73c5ffbb;box-shadow:0 15px 30px #0009,0 0 22px #4aaeff35,inset 0 1px #ffffff33;outline:none}
+.node.active{border-color:#ffad78cc;box-shadow:0 0 0 1px #ffad7844,0 0 22px #ff8a3b38,0 12px 28px #0009}
+.node-icon{width:42px;height:42px;flex:none;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,#41617b99,#16283b);border:1px solid #b9dcf055;box-shadow:inset 0 1px #ffffff24,0 5px 12px #0005;color:#a8dfff}
 .node.active .node-icon{color:#ffd0ae;background:linear-gradient(145deg,#a6532f99,#3c2a27);border-color:#ffb27b66}
-.node-icon svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.node-copy{min-width:0}.node-copy b{display:block;font:600 15px 'Barlow Condensed',sans-serif;letter-spacing:.045em;text-transform:uppercase;white-space:nowrap}
-.node-copy small{display:block;color:#9aabba;font-size:9px;margin-top:3px;white-space:nowrap}
+.node-icon svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.node-copy{min-width:0}.node-copy b{display:block;font:600 11px 'Barlow Condensed',sans-serif;letter-spacing:.09em;text-transform:uppercase;white-space:nowrap}
+.node-copy small{display:none}
 .node:after{content:"";position:absolute;width:5px;height:5px;border-radius:50%;background:#75c8ff;box-shadow:0 0 10px #75c8ff;right:-3px;top:50%}
-.node[data-id="training"]{left:5%;top:23%}
-.node[data-id="analysis"]{right:5%;top:23%}
-.node[data-id="coach"]{right:3%;top:59%}
-.node[data-id="skills"]{left:3%;top:59%}
-.node[data-id="profile"]{left:50%;bottom:7%;transform:translateX(-50%);width:190px;justify-content:center}
-.node[data-id="profile"]:hover{transform:translateX(-50%) translateY(-3px) scale(1.025)}
+.node[data-id="training"]{left:7%;top:25%}
+.node[data-id="analysis"]{right:7%;top:25%}
+.node[data-id="coach"]{right:6%;top:61%}
+.node[data-id="skills"]{left:6%;top:61%}
+.node[data-id="profile"]{left:50%;bottom:5%;transform:translateX(-50%);width:112px;justify-content:center}
+.node[data-id="profile"]:hover{transform:translateX(-50%) translateY(-3px) scale(1.035)}
 .node[data-id="profile"]:after{right:auto;left:50%;top:-3px}
 .bottom-hint{position:absolute;z-index:3;bottom:20px;left:0;right:0;text-align:center;font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:#71879a;pointer-events:none}
 .panel{position:absolute;z-index:10;inset:auto 16px 16px auto;width:min(390px,calc(100% - 32px));max-height:min(66%,560px);overflow:auto;border:1px solid #91cfff44;border-radius:20px;background:linear-gradient(145deg,#1b2b3beF,#0d1723f5);box-shadow:0 25px 70px #000b,inset 0 1px #ffffff20;backdrop-filter:blur(22px);padding:20px;transform:translateY(16px);opacity:0;pointer-events:none;transition:opacity .22s,transform .22s}
@@ -62,19 +62,19 @@ h1{font:700 clamp(28px,5vw,43px)/.98 'Barlow Condensed',sans-serif;letter-spacin
 @media(max-width:600px){
  header{height:56px;padding:0 16px}.brand{font-size:19px}.header-tag{font-size:8px}
  .intro{top:17px}h1{font-size:31px}.intro p{font-size:10px}
- .node{width:148px;padding:8px 9px;gap:8px;border-radius:13px}
- .node-icon{width:32px;height:32px;border-radius:9px}.node-icon svg{width:18px;height:18px}
- .node-copy b{font-size:13px}.node-copy small{font-size:8px}
- .node[data-id="training"]{left:3%;top:24%}
- .node[data-id="analysis"]{right:3%;top:24%}
- .node[data-id="coach"]{right:2%;top:57%}
- .node[data-id="skills"]{left:2%;top:57%}
- .node[data-id="profile"]{bottom:8%;width:170px}
+ .node{width:88px;min-height:78px;padding:6px 3px;gap:5px;border-radius:14px}
+ .node-icon{width:36px;height:36px;border-radius:11px}.node-icon svg{width:20px;height:20px}
+ .node-copy b{font-size:10px;letter-spacing:.07em}
+ .node[data-id="training"]{left:3%;top:25%}
+ .node[data-id="analysis"]{right:3%;top:25%}
+ .node[data-id="coach"]{right:2%;top:59%}
+ .node[data-id="skills"]{left:2%;top:59%}
+ .node[data-id="profile"]{bottom:5%;width:94px}
  .orbit-label{transform:translate(-50%,105px)}
  .bottom-hint{bottom:12px;font-size:8px}
  .panel{inset:auto 10px 10px;width:calc(100% - 20px);max-height:62%;padding:17px}
 }
-@media(max-width:370px){.node{width:136px;padding:7px}.node[data-id="training"]{left:1%}.node[data-id="analysis"]{right:1%}.node[data-id="coach"]{right:0}.node[data-id="skills"]{left:0}.node-copy small{font-size:7px}}
+@media(max-width:370px){.node{width:80px;min-height:72px;padding:5px 2px}.node-icon{width:33px;height:33px}.node-copy b{font-size:9px}.node[data-id="training"]{left:1%}.node[data-id="analysis"]{right:1%}.node[data-id="coach"]{right:0}.node[data-id="skills"]{left:0}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important}}
 </style>
 </head>
@@ -129,29 +129,49 @@ const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(34,1,.1,100);
 camera.position.set(0,0,10.8);
 const root=new THREE.Group();scene.add(root);
+const ballAssembly=new THREE.Group();root.add(ballAssembly);
 scene.add(new THREE.HemisphereLight(0xb9dcff,0x21130b,1.45));
 const key=new THREE.DirectionalLight(0xffd2a8,3.1);key.position.set(-4,6,7);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-5;key.shadow.camera.right=5;key.shadow.camera.top=5;key.shadow.camera.bottom=-5;key.shadow.bias=-.0002;scene.add(key);
 const fill=new THREE.PointLight(0x3b9dff,34,15,2);fill.position.set(4,1,3);scene.add(fill);
 const rim=new THREE.PointLight(0xff813c,18,12,2);rim.position.set(-3,-2,-1);scene.add(rim);
 
-function leatherTexture(){
+function leatherMaps(){
  const c=document.createElement('canvas');c.width=1024;c.height=512;const x=c.getContext('2d');
  const g=x.createLinearGradient(0,0,1024,512);g.addColorStop(0,'#d96b28');g.addColorStop(.48,'#f18b3d');g.addColorStop(1,'#a84419');x.fillStyle=g;x.fillRect(0,0,1024,512);
+ const bump=document.createElement('canvas');bump.width=1024;bump.height=512;const b=bump.getContext('2d');b.fillStyle='#888';b.fillRect(0,0,1024,512);
  let seed=29;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
- for(let i=0;i<24000;i++){const px=rand()*1024,py=rand()*512,r=.35+rand()*1.15;x.beginPath();x.arc(px,py,r,0,Math.PI*2);x.fillStyle=rand()>.5?'rgba(75,29,9,.17)':'rgba(255,198,130,.13)';x.fill()}
- const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.wrapS=THREE.RepeatWrapping;tex.wrapT=THREE.ClampToEdgeWrapping;tex.anisotropy=8;return tex;
+ // Dense, irregular pebble dimples: visible in the highlights and carried by the ball's UV texture.
+ for(let i=0;i<42000;i++){const px=rand()*1024,py=rand()*512,r=.45+rand()*.9;const v=Math.floor(105+rand()*115);x.beginPath();x.arc(px,py,r,0,Math.PI*2);x.fillStyle=rand()>.5?'rgba(70,25,8,.23)':'rgba(255,205,145,.16)';x.fill();b.beginPath();b.arc(px,py,r,0,Math.PI*2);b.fillStyle='rgb('+v+','+v+','+v+')';b.fill()}
+ const map=new THREE.CanvasTexture(c);map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=8;
+ const bumpMap=new THREE.CanvasTexture(bump);bumpMap.anisotropy=8;
+ return {map,bumpMap};
 }
-const ballGeo=new THREE.SphereGeometry(1.62,96,72);
-const ballMat=new THREE.MeshStandardMaterial({map:leatherTexture(),roughness:.82,metalness:.015});
-const ball=new THREE.Mesh(ballGeo,ballMat);ball.castShadow=true;ball.receiveShadow=true;root.add(ball);
-// Raised, dark rubber channel seams on the basketball.
-const seamMat=new THREE.MeshStandardMaterial({color:0x32180f,roughness:.72});
-function seam(points,r=.027){const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,100,r,8,false),seamMat);mesh.castShadow=true;root.add(mesh)}
-const R=1.626;
-seam(Array.from({length:65},(_,i)=>{const a=-Math.PI/2+i/64*Math.PI;return [0,R*Math.sin(a),R*Math.cos(a)]}));
-seam(Array.from({length:65},(_,i)=>{const a=-Math.PI/2+i/64*Math.PI;return [0,-R*Math.sin(a),-R*Math.cos(a)]}));
-seam(Array.from({length:65},(_,i)=>{const a=i/64*Math.PI*2;return [R*Math.sin(a),0,R*Math.cos(a)]}));
-seam(Array.from({length:65},(_,i)=>{const a=i/64*Math.PI*2;return [R*Math.cos(a),R*Math.sin(a),0]}));
+const maps=leatherMaps();
+const ballGeo=new THREE.SphereGeometry(1.18,128,96);
+const ballMat=new THREE.MeshStandardMaterial({map:maps.map,bumpMap:maps.bumpMap,bumpScale:.055,roughness:.91,metalness:0});
+const ball=new THREE.Mesh(ballGeo,ballMat);ball.castShadow=true;ball.receiveShadow=true;ballAssembly.add(ball);
+// Three correctly projected great-circle channels create the familiar eight-panel basketball layout.
+// The channel tubes sit just above the leather and share the ball's transform, so they rotate as one object.
+const seamMat=new THREE.MeshStandardMaterial({color:0x24120d,roughness:.88,metalness:0});
+const R=1.188;
+function greatCircle(plane,phase=0){
+ const pts=[];
+ for(let i=0;i<=240;i++){
+  const a=phase+i/240*Math.PI*2;
+  let p;
+  if(plane==='xy')p=[R*Math.cos(a),R*Math.sin(a),0];
+  else if(plane==='xz')p=[R*Math.cos(a),0,R*Math.sin(a)];
+  else p=[0,R*Math.cos(a),R*Math.sin(a)];
+  pts.push(new THREE.Vector3(...p));
+ }
+ const curve=new THREE.CatmullRomCurve3(pts,true,'centripetal');
+ const tube=new THREE.Mesh(new THREE.TubeGeometry(curve,240,.022,10,true),seamMat);
+ tube.castShadow=true;tube.receiveShadow=true;ballAssembly.add(tube);
+}
+greatCircle('xy');
+greatCircle('xz');
+greatCircle('yz');
+
 // A subtle reflective floor catches the ball's shadow.
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.ShadowMaterial({opacity:.24}));floor.rotation.x=-Math.PI/2;floor.position.y=-2.05;floor.receiveShadow=true;scene.add(floor);
 
@@ -171,9 +191,9 @@ const dust=new THREE.Group();scene.add(dust);
 for(let i=0;i<95;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.009+Math.random()*.015,6,6),new THREE.MeshBasicMaterial({color:0x80caff,transparent:true,opacity:.25+Math.random()*.3}));m.position.set((Math.random()-.5)*8,(Math.random()-.5)*6,(Math.random()-.5)*1.5);dust.add(m)}
 let targetRotY=0,targetRotX=-.12,selected='';
 const clock=new THREE.Clock();
-function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.position.z=window.innerWidth<600?12.2:10.8;camera.updateProjectionMatrix()}
+function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.position.z=window.innerWidth<600?11.4:10.2;camera.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(canvas);resize();
-function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();root.rotation.y+=(targetRotY+Math.sin(t*.22)*.045-root.rotation.y)*.025;root.rotation.x+=(targetRotX+Math.sin(t*.3)*.025-root.rotation.x)*.025;root.rotation.z=Math.sin(t*.16)*.035;ball.rotation.y=t*.045;dust.rotation.y=t*.012;dust.rotation.x=Math.sin(t*.1)*.025;renderer.render(scene,camera)}
+function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();root.rotation.y+=(targetRotY+Math.sin(t*.22)*.045-root.rotation.y)*.025;root.rotation.x+=(targetRotX+Math.sin(t*.3)*.025-root.rotation.x)*.025;root.rotation.z=Math.sin(t*.16)*.035;ballAssembly.rotation.y=t*.16;ballAssembly.rotation.x=Math.sin(t*.24)*.045;dust.rotation.y=t*.012;dust.rotation.x=Math.sin(t*.1)*.025;renderer.render(scene,camera)}
 animate();
 
 const data={
