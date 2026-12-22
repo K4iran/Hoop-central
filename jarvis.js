@@ -643,7 +643,7 @@
       const top = '<div class="hc-court-action"><span>' + (activeManual ? 'Manual workout in progress' : viewing ? 'Viewing ' + esc(viewing.title) : workout ? esc(workout.title || 'Voice workout in progress') : 'Tap the court to log makes and misses') + '</span><div class="hc-court-buttons">' + (activeManual ? '<button class="btn on hc-small hc-manual-home" onclick="finishManualWorkout()">Finish workout</button>' : '<button class="btn on hc-small hc-manual-home" onclick="startManualWorkout()">New workout</button>') + '<button class="btn hc-small hc-jarvis-home" onclick="' + (active() ? 'go(&quot;drills&quot;)' : 'startJarvisWorkout()') + '">' + (active() ? 'Open workout' : 'New voice workout') + '</button></div></div>';
       html = html.replace('<div class="card" style="padding:5px">', '<div class="card hc-main-court' + (workout ? ' has-jarvis-workout' : '') + '" style="padding:8px">' + top);
       const history = '<button class="btn hc-history-toggle" onclick="toggleManualHistory()">' + (window.hcShowWorkoutHistory ? 'Hide previous workouts' : 'View previous workouts') + '</button>' + (window.hcShowWorkoutHistory ? manualWorkoutHistory() : '');
-      html += history;
+      /* Workout history is displayed in Drills, not on the Court. */
     }
     return html;
   }
