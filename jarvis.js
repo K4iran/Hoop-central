@@ -6,14 +6,14 @@
   const clone = function (value) { return JSON.parse(JSON.stringify(value)); };
   const numberWords = { zero:'0', one:'1', two:'2', three:'3', four:'4', five:'5', six:'6', seven:'7', eight:'8', nine:'9', ten:'10' };
   const catalog = [
-    { id:'left-corner-3', name:'Left Corner 3', x:15, y:70, p:3, aliases:['left corner 3','left corner','left baseline 3'] },
-    { id:'left-wing-3', name:'Left Wing 3', x:85, y:300, p:3, aliases:['left wing 3','left wing','left slot 3'] },
-    { id:'top-key-3', name:'Top of Key 3', x:250, y:350, p:3, aliases:['top of key 3','top of key','top key 3','top key','straight on 3','straight away 3'] },
-    { id:'right-wing-3', name:'Right Wing 3', x:415, y:300, p:3, aliases:['right wing 3','right wing','right slot 3'] },
-    { id:'right-corner-3', name:'Right Corner 3', x:485, y:70, p:3, aliases:['right corner 3','right corner','right baseline 3'] },
-    { id:'left-midrange', name:'Left Mid-Range', x:85, y:150, p:2, aliases:['left midrange','left mid range','left elbow'] },
-    { id:'top-midrange', name:'Top Mid-Range', x:250, y:230, p:2, aliases:['top midrange','top mid range','free throw line extended','top of the paint'] },
-    { id:'right-midrange', name:'Right Mid-Range', x:415, y:150, p:2, aliases:['right midrange','right mid range','right elbow'] },
+    { id:'left-corner-3', name:'Left Corner 3', x:15, y:70, p:3, aliases:['left corner 3','left corner 3 pointer','left corner three','left corner three pointer','left corner','left baseline 3','left baseline'] },
+    { id:'left-wing-3', name:'Left Wing 3', x:85, y:300, p:3, aliases:['left wing 3','left wing 3 pointer','left wing three','left wing three pointer','left wing','left slot 3','left slot'] },
+    { id:'top-key-3', name:'Top of Key 3', x:250, y:350, p:3, aliases:['top of the key 3','top of the key three','top of the key three pointer','top of the key 3 pointer','top of key 3','top of key three','top of key','top key 3','top key','top of the arc','top of arc','straight on 3','straight on three','straight away 3','straight away three'] },
+    { id:'right-wing-3', name:'Right Wing 3', x:415, y:300, p:3, aliases:['right wing 3','right wing 3 pointer','right wing three','right wing three pointer','right wing','right slot 3','right slot'] },
+    { id:'right-corner-3', name:'Right Corner 3', x:485, y:70, p:3, aliases:['right corner 3','right corner 3 pointer','right corner three','right corner three pointer','right corner','right baseline 3','right baseline'] },
+    { id:'left-midrange', name:'Left Mid-Range', x:85, y:150, p:2, aliases:['left midrange','left mid range','left mid range jumper','left elbow','left elbow jumper'] },
+    { id:'top-midrange', name:'Top Mid-Range', x:250, y:230, p:2, aliases:['top midrange','top mid range','top of the key midrange','top of key midrange','free throw line extended','top of the paint'] },
+    { id:'right-midrange', name:'Right Mid-Range', x:415, y:150, p:2, aliases:['right midrange','right mid range','right mid range jumper','right elbow','right elbow jumper'] },
     { id:'paint', name:'Paint', x:250, y:105, p:2, aliases:['paint','in the paint','middle of the paint','paint area'] },
     { id:'free-throw', name:'Free Throw Line', x:250, y:190, p:1, aliases:['free throw','free throws','free throw line','foul line'] },
     { id:'left-block', name:'Left Block', x:220, y:82, p:2, aliases:['left block','left side of the rim','left side rim','mikan left'] },
@@ -66,7 +66,7 @@
     Object.keys(numberWords).forEach(function (word) {
       value = value.replace(new RegExp('\\b' + word + '\\b', 'g'), numberWords[word]);
     });
-    return value;
+    return value.replace(/\bthe\b/g, ' ').replace(/\b(?:three pointer|3 pointer|three point|3 point|3pt|two pointer|2 pointer|two point|2 point|jumper|shot|shooting|from|at)\b/g, ' ').replace(/\s+/g, ' ').trim();
   }
 
   function matchSpot(text) {
@@ -232,7 +232,7 @@
     workout.commands.push({ at:Date.now(), text:makes + ' for ' + attempts, spot:spot.name });
     save();
     const misses = Math.max(0, attempts - makes);
-    say(spot.name + '. ' + makes + ' for ' + attempts + ' this set. ' + spot.makes + ' makes, ' + (spot.attempts - spot.makes) + ' misses total.');
+    say(makes + ' for ' + attempts + '.');
     renderJarvisIfVisible();
   }
 
@@ -248,6 +248,7 @@
     spot.history.push({ at:Date.now(), manual:true, made:!!made });
     workout.updatedAt = Date.now();
     save();
+    say(made ? 'Make.' : 'Miss.');
     renderJarvisIfVisible();
   }
 
@@ -358,6 +359,8 @@
     }
     workout.commands.push({ at:Date.now(), text:String(raw) });
     if (/end workout|finish workout|stop workout|save workout/.test(value)) return finishWorkout();
+    if (/^(?:make|made|hit|swish)$/.test(value)) return manualShot(true);
+    if (/^(?:miss|missed|no good)$/.test(value)) return manualShot(false);
     if (/undo last|undo that|take that back/.test(value)) return undoLast();
     if (/stop listening|mute Z.E.R.O.|microphone off/.test(value)) { stopListening(); return say('Voice control paused.'); }
     if (/start listening|listen again|Z.E.R.O. listen/.test(value)) { startListening(); return say('Listening.'); }
@@ -387,7 +390,7 @@
     const scoreText = value.replace(/\b(?:correction|correct that|actually)\b/g, '').trim();
     const score = scoreText.match(/(\d+)\s*(?:for|out of|of)\s*(\d+)/);
     if (score) return recordCumulative(Number(score[1]), Number(score[2]), /\bcorrection\b|\bactually\b/.test(value));
-    if (/left wing|right wing|corner|top of key|paint|block|free throw|midrange|mid range/.test(value)) return say('Location selected. Now call your running score, like 3 for 5.');
+    if (/left wing|right wing|corner|top of (?:the )?key|paint|block|free throw|midrange|mid range|elbow|arc/.test(value)) return say('I could not match that exact spot. Tap the court to choose it, or try a location like top of the key three pointer.');
     say('I heard you. Try a location, a running score like 3 for 5, next spot, undo last, or end workout.');
   }
 
@@ -476,7 +479,8 @@
     }).join('');
   }
   function workoutChart(workout, compact) {
-    return '<div class="hc-court-wrap">' + court('', workoutOverlay(workout), 'style="width:100%;max-height:' + (compact ? '52dvh' : '66dvh') + ';display:block"') + '</div>';
+    const pickers = workout && workout.status === 'active' ? '<g class="hc-spot-pickers">' + catalog.map(function (spot) { const selected = workout.currentSpotId === spot.id; return '<g onclick="selectJarvisSpot(&quot;' + spot.id + '&quot;)" style="cursor:pointer"><circle cx="' + spot.x + '" cy="' + spot.y + '" r="' + (selected ? 19 : 15) + '" fill="' + (selected ? '#ffad6c' : '#0b1117') + '" fill-opacity="' + (selected ? '.34' : '.48') + '" stroke="' + (selected ? '#ffad6c' : '#dce6ee') + '" stroke-width="' + (selected ? 3 : 1.8) + '" stroke-dasharray="' + (selected ? 'none' : '3 3') + '"/><text x="' + spot.x + '" y="' + (spot.y + 4) + '" text-anchor="middle" fill="#fff" font-size="' + (selected ? 13 : 11) + '" font-weight="900">' + (selected ? '✓' : '+') + '</text></g>'; }).join('') + '</g>' : '';
+    return '<div class="hc-court-wrap">' + court('', workoutOverlay(workout) + pickers, 'style="width:100%;max-height:' + (compact ? '52dvh' : '66dvh') + ';display:block"') + '</div>';
   }
   function allStatsWorkouts() {
     const list = (S.workouts || []).slice();
@@ -550,7 +554,7 @@
         '<div class="hc-live-top"><div class="hc-live-title"><span class="hc-live-dot ' + (Jarvis.listening?'is-live':'') + '"></span><div><div class="hc-eyebrow">' + (Jarvis.listening?'VOICE LISTENING':Jarvis.wantListening?'CONNECTING':'VOICE PAUSED') + '</div><h2>' + esc(w.title || 'Shooting workout') + '</h2></div></div><div class="hc-live-controls"><button class="btn" onclick="toggleJarvisListening()">' + (Jarvis.wantListening?'Pause':'Listen') + '</button><button class="btn" onclick="jarvisUndo()">Undo</button><button class="btn hc-make" onclick="jarvisManualShot(1)">Make</button><button class="btn hc-miss" onclick="jarvisManualShot(0)">Miss</button><button class="btn warn" onclick="finishJarvisWorkout()">End</button></div></div>' +
         (Jarvis.error?'<div class="hc-error">' + esc(Jarvis.error) + '</div>':'') +
         '<div class="hc-live-score"><div><span class="hc-eyebrow">CURRENT SPOT</span><b>' + esc(current?current.name:'Say a shooting location') + '</b></div><div class="hc-live-numbers"><strong>' + (current?current.makes:0) + '/' + (current?current.attempts:0) + '</strong><small>' + (current&&current.attempts?Math.round(current.makes/current.attempts*100)+'%':'—') + '</small></div></div>' +
-        '<div class="hc-live-chart">' + workoutChart(w,false) + '</div><div class="hc-live-total" style="text-align:right;margin-top:7px">' + sums.makes + ' / ' + sums.attempts + ' makes</div>';
+        '<div class="hint" style="text-align:left;margin:0 0 7px">Tap a marked court location or say it aloud. Say “make” or “miss” to log one shot.</div><div class="hc-live-chart">' + workoutChart(w,false) + '</div><div class="hc-live-total" style="text-align:right;margin-top:7px">' + sums.makes + ' / ' + sums.attempts + ' makes</div>';
     }
     let html = hd() + '<div class="hc-page-title"><div><div class="hc-eyebrow">VOICE-ASSISTED TRAINING</div><h2>Voice-assisted workouts</h2></div><button class="btn on" onclick="startJarvisWorkout()">New workout</button></div><div class="card"><div class="hc-section-head"><div><div class="hc-eyebrow">QUICK START</div><h2>Saved drills</h2></div></div>';
     html += S.drills.length ? S.drills.map(function (d,i) {
@@ -739,6 +743,7 @@
   window.toggleJarvisListening = toggleListening;
   window.finishJarvisWorkout = endWorkout;
   window.jarvisManualShot = manualShotPublic;
+  window.selectJarvisSpot = function (id) { const spot = catalog.find(function (item) { return item.id === id; }); if (spot) selectSpot(spot, false); };
   window.jarvisUndo = undoPublic;
   window.jarvisManualCommand = manualCommandPublic;
   window.jarvisEditDrill = editDrill;
