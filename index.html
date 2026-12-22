@@ -1079,10 +1079,16 @@ PG.training=function(){
     html=html.replace(/<div class="hc-court-action">[\s\S]*?<\/div><\/div>/,'');
     html=html.replace(/<button class="btn hc-history-toggle"[\s\S]*?<\/button>/g,'');
     html=html.replace(/<div class="card hc-workout-history">[\s\S]*?<\/div>/g,'');
-    html=html.replace(seg([['practice','Practice'],['game','Game']],S.mode,'setM'),'');
-    if(window.hcCourtMarkersCleared){html=html.replace(/<g class="hc-shot-marker"[\s\S]*?<\/g>/g,'');html=html.replace(/<g class="hc-zero-marker"[^>]*>[\s\S]*?<\/g>/g,'');}
-    const rs=html.indexOf('<div class="row wrap">');
-    if(rs>=0){const re=html.indexOf('</div>',rs)+6;html=html.slice(0,rs)+html.slice(re);}
+    /* Remove the legacy Practice/Game switch and the old FT buttons beneath the court. */
+    html=html.replace(/<div class="seg">(?:(?!<\/div>)[\s\S])*?<\/div>/g,function(block){
+      return /Practice/.test(block)&&/Game/.test(block)?'':block;
+    });
+    html=html.replace(/<div class="row wrap">[\s\S]*?<\/div>/g,'');
+    html=html.replace(/<button[^>]*>\s*New game\s*<\/button>/gi,'');
+    if(window.hcCourtMarkersCleared){
+      html=html.replace(/<g class="hc-shot-marker"[\s\S]*?<\/g>/g,'');
+      html=html.replace(/<g class="hc-zero-marker"[^>]*>[\s\S]*?<\/g>/g,'');
+    }
     html=html.replace('<div class="card" style="padding:5px">','<div class="card hc-main-court" style="padding:8px;position:relative">');
     const ft=practiceFT(),made=ft.filter(x=>!!x.m).length,missed=ft.length-made;
     const marker='<button class="hc-ft-marker" onclick="hcOpenFTSheet()"><span class="hc-ft-counts"><b>'+made+'</b><i>·</i><b>'+missed+'</b></span><small>FT MADE / MISSED</small></button>';
@@ -1092,7 +1098,8 @@ PG.training=function(){
   };
   PG.stats=function(){
     if(!['over','heat','trend'].includes(sub)) sub='over';
-    return hd()+seg([['over','Overview'],['heat','Hotspots'],['trend','Progress']],sub,'setS')+(sub==='heat'?heat():sub==='trend'?progress():overview());
+    const content=sub==='heat'?heat():sub==='trend'?progress():overview();
+    return hd()+seg([['over','Overview'],['heat','Hotspots'],['trend','Progress']],sub,'setS')+content;
   };
   PG.drills=function(){
     if(S.activeWorkout&&S.activeWorkout.status==='active') return oldJarvis();
@@ -1124,9 +1131,9 @@ PG.training=function(){
 .hc-chart-track{overflow:visible!important;position:relative}.hc-chart-track i{position:relative;overflow:visible!important}
 .hc-chart-track i:after,.hc-chart-track i:before{content:"";position:absolute;right:-3px;top:50%;border-radius:50%;opacity:0;background:currentColor;box-shadow:0 0 7px currentColor;animation:hcParticleTrail .62s ease-out both}
 .hc-chart-track i:after{width:6px;height:6px}.hc-chart-track i:before{width:3px;height:3px;right:-7px;animation-delay:.08s;background:#fff}
-@keyframes hcParticleTrail{0%{opacity:0;transform:translate(0,-50%) scale(.3)}45%{opacity:1}100%{opacity:0;transform:translate(12px,-50%) scale(1.4)}}nav{grid-template-columns:repeat(3,minmax(0,1fr))!important}.hc-court-action{display:none!important}.hc-history-toggle,.hc-workout-history{display:block!important}.hc-chart-card{background:linear-gradient(145deg,rgba(29,41,52,.88),rgba(16,23,31,.82));border:1px solid rgba(148,169,187,.2);box-shadow:0 10px 28px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.08);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);padding:17px 16px 18px}.hc-chart-card h2{margin-bottom:18px}.hc-chart-row{margin:0 0 18px}.hc-chart-row:last-child{margin-bottom:0}.hc-chart-label{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}.hc-chart-label b{font:650 12px Inter,system-ui,sans-serif;letter-spacing:.045em;color:#aeb9c4}.hc-chart-label strong{font:750 25px Inter,system-ui,sans-serif;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.hc-chart-track{height:11px;border-radius:20px;background:rgba(255,255,255,.09);overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.25)}.hc-chart-track i{display:block;height:100%;border-radius:20px;transition:width .35s ease}.hc-overview-counts{margin-top:10px}.hc-overview-counts .tile b{font-size:27px}';
+@keyframes hcParticleTrail{0%{opacity:0;transform:translate(0,-50%) scale(.3)}45%{opacity:1}100%{opacity:0;transform:translate(12px,-50%) scale(1.4)}}nav{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-flow:column!important}#navIndicator{display:none!important}nav button{width:100%;min-width:0}.hc-court-action{display:none!important}.hc-history-toggle,.hc-workout-history{display:block!important}.hc-chart-card{background:linear-gradient(145deg,rgba(29,41,52,.88),rgba(16,23,31,.82));border:1px solid rgba(148,169,187,.2);box-shadow:0 10px 28px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.08);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);padding:17px 16px 18px}.hc-chart-card h2{margin-bottom:18px}.hc-chart-row{margin:0 0 18px}.hc-chart-row:last-child{margin-bottom:0}.hc-chart-label{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}.hc-chart-label b{font:650 12px Inter,system-ui,sans-serif;letter-spacing:.045em;color:#aeb9c4}.hc-chart-label strong{font:750 25px Inter,system-ui,sans-serif;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.hc-chart-track{height:11px;border-radius:20px;background:rgba(255,255,255,.09);overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.25)}.hc-chart-track i{display:block;height:100%;border-radius:20px;transition:width .35s ease}.hc-overview-counts{margin-top:10px}.hc-overview-counts .tile b{font-size:27px}';
   style.textContent += `
-  .hc-main-court{position:relative}
+  nav{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-flow:column!important;grid-auto-columns:minmax(0,1fr)!important}#navIndicator{display:none!important}nav button{width:100%;min-width:0;max-width:none!important}\n  .hc-main-court{position:relative}
   .hc-ft-marker{position:absolute;left:50%;top:41%;transform:translate(-50%,-50%);z-index:4;display:flex;align-items:center;gap:5px;padding:4px 7px;border:1px solid #dce6ee88;border-radius:9px;background:#0b1117e8;color:#f4f6f8;box-shadow:0 3px 12px #0006;font:700 10px Inter,system-ui,sans-serif}
   .hc-ft-counts{display:flex;align-items:center;gap:3px}.hc-ft-counts b:first-child{color:#39d98a}.hc-ft-counts b:last-child{color:#ef6670}.hc-ft-counts i{font-style:normal;color:#aeb8c2}.hc-ft-marker small{font-size:8px;letter-spacing:.04em;color:#c0cbd5}
   :root[data-theme="light"] .hc-ft-marker{background:#f8fbffed;color:#18232d;border-color:#b8c6d4}
