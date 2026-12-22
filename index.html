@@ -399,7 +399,16 @@ function animateSectionNumbers(){
 function render(){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==(tab=='coach'?'court':tab)));$('main').innerHTML=PG[tab]();if(window.hcAnimateOnRender){window.hcAnimateOnRender=false;animateSectionNumbers();}}
 window.hcAnimateOnRender=true;render();if(!S.p.name)prof();
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=25',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}))</script><script>
+<script>
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.addEventListener('controllerchange',function(){location.reload()});
+  addEventListener('load',function(){
+    navigator.serviceWorker.register('sw.js?v=26',{updateViaCache:'none'})
+      .then(function(registration){return registration.update()})
+      .catch(function(error){console.warn('Hoop Central update check failed',error)});
+  });
+}
+</script><script>
 
 /* ZERO data export and upgraded local AI shooting analysis */
 (function(){
@@ -1074,27 +1083,40 @@ PG.training=function(){
   window.hcClearCourt=function(){window.hcCourtMarkersCleared=true;render();};
   PG.court=function(){
     S.mode='practice';
-    let html=oldCourt();
-    /* Court is for shot logging only; workout controls stay in Drills. */
-    html=html.replace(/<div class="hc-court-action">[\s\S]*?<\/div><\/div>/,'');
-    html=html.replace(/<button class="btn hc-history-toggle"[\s\S]*?<\/button>/g,'');
-    html=html.replace(/<div class="card hc-workout-history">[\s\S]*?<\/div>/g,'');
-    /* Remove the legacy Practice/Game switch and the old FT buttons beneath the court. */
-    html=html.replace(/<div class="seg"[^>]*>(?:(?!<\/div>)[\s\S])*?<\/div>/g,function(block){
-      return /Practice/.test(block)&&/Game/.test(block)?'':block;
+    const source=oldCourt();
+    const doc=new DOMParser().parseFromString('<!doctype html><html><body>'+source+'</body></html>','text/html');
+    const body=doc.body;
+    /* Remove only legacy game controls; do not rewrite nested HTML with regex. */
+    Array.from(body.querySelectorAll('.seg')).forEach(function(node){
+      const labels=Array.from(node.querySelectorAll('button')).map(function(button){return button.textContent.trim().toLowerCase()});
+      if(labels.includes('practice')&&labels.includes('game'))node.remove();
     });
-    html=html.replace(/<div class="row[^"]*wrap[^"]*"[^>]*>[\s\S]*?<\/div>/g,'');
-    html=html.replace(/<button[^>]*>\s*FT\s*[✔✕✘✓×]\s*<small>[\s\S]*?<\/small>\s*<\/button>/gi,'');
-    html=html.replace(/<button[^>]*>\s*New game\s*<\/button>/gi,'');
+    body.querySelectorAll('.hc-court-action,.hc-history-toggle,.hc-workout-history').forEach(function(node){node.remove()});
+    Array.from(body.querySelectorAll('button')).forEach(function(button){
+      const label=button.textContent.trim();
+      if(/^FT\\s*[✔✕✘✓×]/i.test(label)||/^New game$/i.test(label))button.remove();
+    });
+    body.querySelectorAll('.row.wrap').forEach(function(row){
+      if(!row.querySelector('button'))row.remove();
+    });
     if(window.hcCourtMarkersCleared){
-      html=html.replace(/<g class="hc-shot-marker"[\s\S]*?<\/g>/g,'');
+      body.querySelectorAll('.hc-shot-marker').forEach(function(node){node.remove()});
     }
-    html=html.replace('<div class="card" style="padding:5px">','<div class="card hc-main-court" style="padding:8px;position:relative">');
-    const ft=practiceFT(),made=ft.filter(x=>!!x.m).length,missed=ft.length-made;
-    const marker='<button class="hc-ft-marker" onclick="hcOpenFTSheet()" aria-label="Free throws made out of attempts">'+made+'/'+ft.length+'</button>';
-    html=html.replace('</svg></div>','</svg>'+marker+'</div>');
-    html=html.replace('<div class="row"><button class="btn g1" onclick="undoLastAction()">','<div class="row"><button class="btn" onclick="hcClearCourt()">↻ Refresh court</button><button class="btn g1" onclick="undoLastAction()">');
-    return html;
+    const svg=body.querySelector('svg');
+    const courtCard=svg&&svg.closest('.card');
+    if(courtCard){
+      courtCard.classList.add('hc-main-court');
+      courtCard.style.position='relative';
+      const ft=practiceFT(),made=ft.filter(function(item){return !!item.m}).length;
+      const marker=doc.createElement('button');
+      marker.type='button';
+      marker.className='hc-ft-marker';
+      marker.textContent=made+'/'+ft.length;
+      marker.setAttribute('aria-label','Free throws made out of attempts');
+      marker.addEventListener('click',window.hcOpenFTSheet);
+      courtCard.appendChild(marker);
+    }
+    return body.innerHTML;
   };
   PG.stats=function(){
     if(!['over','heat','trend'].includes(sub)) sub='over';
@@ -1115,31 +1137,39 @@ PG.training=function(){
   };
   try{document.documentElement.dataset.theme=localStorage.getItem('hc-theme')==='light'?'light':'dark'}catch(e){}
   const style=document.createElement('style');
-  style.textContent=':root[data-theme="light"]{--bg:#edf2f6;--pn:#fff;--ln:#d3dce5;--tx:#18232d;--mu:#667585;--g:#ed7b2c;--r:#d94d60;--o:#b98435;color-scheme:light}
-:root[data-theme="light"] body{background:radial-gradient(100% 48% at 50% -8%,#fff1e4 0%,#edf2f6 52%,#e6edf3 100%);color:var(--tx)}
-:root[data-theme="light"] nav{background:#f8fafc;border-color:#d3dce5}
-:root[data-theme="light"] .card,:root[data-theme="light"] .tile{background:linear-gradient(155deg,#fff,#f4f7fa);border-color:#d6dfe7}
-:root[data-theme="light"] .btn,:root[data-theme="light"] .badge{background-color:#f3f6f9;color:#24313d;border-color:#cbd6e0}
-:root[data-theme="light"] .btn.on{background-color:#ed7b2c;color:#fff;border-color:#f09250}
-:root[data-theme="light"] .seg{background:#e8edf2;border-color:#d1dbe4}
-:root[data-theme="light"] .seg button{color:#667585}
-:root[data-theme="light"] .seg .on{background:#ed7b2c;color:#fff}
-:root[data-theme="light"] input,:root[data-theme="light"] textarea,:root[data-theme="light"] select{background:#fff;color:#18232d;border-color:#cbd6e0}
-.hc-ft-marker{position:absolute;left:50%;top:41%;transform:translate(-50%,-50%);z-index:4;display:block;padding:2px 8px;border:0;background:transparent;color:#fff;text-shadow:0 2px 8px #000,0 0 14px #000;font:800 32px/1 Inter,system-ui,sans-serif;letter-spacing:-.05em;font-variant-numeric:tabular-nums;cursor:pointer}
-:root[data-theme="light"] .hc-ft-marker{color:#fff;text-shadow:0 2px 8px #000,0 0 14px #000}
-.hc-chart-track{overflow:visible!important;position:relative}.hc-chart-track i{position:relative;overflow:visible!important}
-.hc-chart-track i:after,.hc-chart-track i:before{content:"";position:absolute;right:-3px;top:50%;border-radius:50%;opacity:0;background:currentColor;box-shadow:0 0 7px currentColor;animation:hcParticleTrail .62s ease-out both}
-.hc-chart-track i:after{width:6px;height:6px}.hc-chart-track i:before{width:3px;height:3px;right:-7px;animation-delay:.08s;background:#fff}
-@keyframes hcParticleTrail{0%{opacity:0;transform:translate(0,-50%) scale(.3)}45%{opacity:1}100%{opacity:0;transform:translate(12px,-50%) scale(1.4)}}nav{display:flex!important;align-items:stretch!important;justify-content:space-between!important;gap:0!important;padding:0!important;margin:0!important;width:100%!important;box-sizing:border-box!important;overflow:hidden!important}#navIndicator{display:none!important;flex:none!important}nav button{display:flex!important;flex:1 1 33.333%!important;width:33.333%!important;min-width:0!important;max-width:33.333%!important;margin:0!important;padding-left:0!important;padding-right:0!important;justify-content:center!important;align-items:center!important;box-sizing:border-box!important;overflow:hidden!important}.hc-court-action{display:none!important}.hc-history-toggle,.hc-workout-history{display:block!important}.hc-chart-card{background:linear-gradient(145deg,rgba(29,41,52,.88),rgba(16,23,31,.82));border:1px solid rgba(148,169,187,.2);box-shadow:0 10px 28px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.08);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);padding:17px 16px 18px}.hc-chart-card h2{margin-bottom:18px}.hc-chart-row{margin:0 0 18px}.hc-chart-row:last-child{margin-bottom:0}.hc-chart-label{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}.hc-chart-label b{font:650 12px Inter,system-ui,sans-serif;letter-spacing:.045em;color:#aeb9c4}.hc-chart-label strong{font:750 25px Inter,system-ui,sans-serif;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.hc-chart-track{height:11px;border-radius:20px;background:rgba(255,255,255,.09);overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.25)}.hc-chart-track i{display:block;height:100%;border-radius:20px;transition:width .35s ease}.hc-overview-counts{margin-top:10px}.hc-overview-counts .tile b{font-size:27px}';
-  style.textContent += `
-  nav{display:flex!important;align-items:stretch!important;justify-content:space-around!important;gap:0!important;padding:0!important;overflow:hidden!important}#navIndicator{display:none!important;flex:none!important}nav button{display:flex!important;flex:1 1 0!important;width:0!important;min-width:0!important;max-width:none!important;justify-content:center!important;align-items:center!important;box-sizing:border-box!important}\n  .hc-main-court{position:relative}
-  .hc-ft-marker{position:absolute;left:50%;top:41%;transform:translate(-50%,-50%);z-index:4;display:flex;align-items:center;gap:5px;padding:4px 7px;border:1px solid #dce6ee88;border-radius:9px;background:#0b1117e8;color:#f4f6f8;box-shadow:0 3px 12px #0006;font:700 10px Inter,system-ui,sans-serif}
-  .hc-ft-counts{display:flex;align-items:center;gap:3px}.hc-ft-counts b:first-child{color:#39d98a}.hc-ft-counts b:last-child{color:#ef6670}.hc-ft-counts i{font-style:normal;color:#aeb8c2}.hc-ft-marker small{font-size:8px;letter-spacing:.04em;color:#c0cbd5}
-  :root[data-theme="light"] .hc-ft-marker{background:#f8fbffed;color:#18232d;border-color:#b8c6d4}
-  .hc-chart-track{overflow:visible!important;position:relative}.hc-chart-track i{position:relative;overflow:visible!important}
-  .hc-chart-track i:after,.hc-chart-track i:before{content:"";position:absolute;right:-3px;top:50%;border-radius:50%;opacity:0;background:currentColor;box-shadow:0 0 7px currentColor;animation:hcParticleTrail .62s ease-out both}
-  .hc-chart-track i:after{width:6px;height:6px}.hc-chart-track i:before{width:3px;height:3px;right:-7px;animation-delay:.08s;background:#fff}
-  @keyframes hcParticleTrail{0%{opacity:0;transform:translate(0,-50%) scale(.3)}45%{opacity:1}100%{opacity:0;transform:translate(12px,-50%) scale(1.4)}}
+  style.id='hc-final-layout-fixes';
+  style.textContent=`
+    :root[data-theme="light"]{--bg:#edf2f6;--pn:#fff;--ln:#d3dce5;--tx:#18232d;--mu:#667585;--g:#ed7b2c;--r:#d94d60;--o:#b98435;color-scheme:light}
+    :root[data-theme="light"] body{background:radial-gradient(100% 48% at 50% -8%,#fff1e4 0%,#edf2f6 52%,#e6edf3 100%);color:var(--tx)}
+    :root[data-theme="light"] nav{background:#f8fafc;border-color:#d3dce5}
+    :root[data-theme="light"] .card,:root[data-theme="light"] .tile{background:linear-gradient(155deg,#fff,#f4f7fa);border-color:#d6dfe7}
+    :root[data-theme="light"] .btn,:root[data-theme="light"] .badge{background-color:#f3f6f9;color:#24313d;border-color:#cbd6e0}
+    :root[data-theme="light"] .btn.on{background-color:#ed7b2c;color:#fff;border-color:#f09250}
+    :root[data-theme="light"] .seg{background:#e8edf2;border-color:#d1dbe4}
+    :root[data-theme="light"] .seg button{color:#667585}
+    :root[data-theme="light"] .seg .on{background:#ed7b2c;color:#fff}
+    :root[data-theme="light"] input,:root[data-theme="light"] textarea,:root[data-theme="light"] select{background:#fff;color:#18232d;border-color:#cbd6e0}
+    nav{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-flow:row!important;align-items:stretch!important;gap:3px!important;width:100%!important;min-width:0!important;margin:0!important;padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px))!important;box-sizing:border-box!important;overflow:hidden!important}
+    #navIndicator{display:none!important}
+    nav button{display:flex!important;position:relative!important;flex:initial!important;width:100%!important;min-width:0!important;max-width:none!important;margin:0!important;padding:13px 1px 11px!important;box-sizing:border-box!important;justify-content:center!important;align-items:center!important;white-space:nowrap!important;overflow:hidden!important}
+    .hc-main-court{position:relative!important}
+    .hc-ft-marker{position:absolute!important;left:50%!important;top:42%!important;transform:translate(-50%,-50%)!important;z-index:5!important;display:block!important;width:auto!important;min-width:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;color:#fff!important;box-shadow:none!important;text-shadow:0 2px 8px #000,0 0 14px #000!important;font:800 clamp(25px,8vw,34px)/1 Inter,system-ui,sans-serif!important;letter-spacing:-.05em!important;font-variant-numeric:tabular-nums!important;cursor:pointer!important}
+    :root[data-theme="light"] .hc-ft-marker{background:transparent!important;color:#fff!important}
+    .hc-chart-card{background:linear-gradient(145deg,rgba(29,41,52,.88),rgba(16,23,31,.82));border:1px solid rgba(148,169,187,.2);box-shadow:0 10px 28px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.08);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);padding:17px 16px 18px}
+    .hc-chart-card h2{margin-bottom:18px}
+    .hc-chart-row{margin:0 0 18px}
+    .hc-chart-row:last-child{margin-bottom:0}
+    .hc-chart-label{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+    .hc-chart-label b{font:650 12px Inter,system-ui,sans-serif;letter-spacing:.045em;color:#aeb9c4}
+    .hc-chart-label strong{font:750 25px Inter,system-ui,sans-serif;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+    .hc-chart-track{height:11px;border-radius:20px;background:rgba(255,255,255,.09);overflow:visible!important;position:relative;box-shadow:inset 0 1px 3px rgba(0,0,0,.25)}
+    .hc-chart-track i{display:block;height:100%;border-radius:20px;transition:width .35s ease;position:relative;overflow:visible!important}
+    .hc-chart-track i:after,.hc-chart-track i:before{content:"";position:absolute;right:-3px;top:50%;border-radius:50%;opacity:0;background:currentColor;box-shadow:0 0 7px currentColor;animation:hcParticleTrail .62s ease-out both}
+    .hc-chart-track i:after{width:6px;height:6px}
+    .hc-chart-track i:before{width:3px;height:3px;right:-7px;animation-delay:.08s;background:#fff}
+    @keyframes hcParticleTrail{0%{opacity:0;transform:translate(0,-50%) scale(.3)}45%{opacity:1}100%{opacity:0;transform:translate(12px,-50%) scale(1.4)}}
+    .hc-overview-counts{margin-top:10px}
+    .hc-overview-counts .tile b{font-size:27px}
   `;
   document.head.appendChild(style);
   if(tab==='jarvis'||tab==='training') tab='drills';
