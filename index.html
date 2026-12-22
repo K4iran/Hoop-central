@@ -408,7 +408,7 @@ window.hcAnimateOnRender=true;render();if(!S.p.name)prof();
 if('serviceWorker' in navigator){
   navigator.serviceWorker.addEventListener('controllerchange',function(){location.reload()});
   addEventListener('load',function(){
-    navigator.serviceWorker.register('sw.js?v=30',{updateViaCache:'none'})
+    navigator.serviceWorker.register('sw.js?v=31',{updateViaCache:'none'})
       .then(function(registration){return registration.update()})
       .catch(function(error){console.warn('Hoop Central update check failed',error)});
   });
@@ -1122,28 +1122,40 @@ PG.training=function(){
       marker.setAttribute('aria-label','Free throws made out of attempts');
       marker.setAttribute('onclick','hcOpenFTSheet()');
       courtCard.appendChild(marker);
+      /* Put AI Coach, Clear, and Undo together in one action row. */
+      const undo=body.querySelector('button[onclick*="undoLastAction"]');
+      const coach=Array.from(body.querySelectorAll('button')).find(function(button){return /AI Shooting Coach/i.test(button.textContent)});
+      if(undo){const parent=undo.parentElement;if(parent&&parent.classList.contains('row')&&parent.querySelectorAll('button').length===1)parent.remove();else undo.remove();}
+      if(coach)coach.remove();
       const actions=doc.createElement('div');
       actions.className='hc-court-actions';
+      const coachButton=doc.createElement('button');
+      coachButton.type='button';coachButton.className='btn g1 hc-court-action-button';
+      coachButton.textContent='AI Coach';coachButton.setAttribute('onclick',"go('coach')");
       const clear=doc.createElement('button');
-      clear.type='button';
-      clear.className='hc-court-clear btn';
-      clear.textContent='Clear';
-      clear.setAttribute('onclick','hcClearCourt()');
-      clear.setAttribute('aria-label','Clear court markers');
-      actions.appendChild(clear);
-      courtCard.insertAdjacentElement('afterend',actions);
+      clear.type='button';clear.className='btn g1 hc-court-action-button';
+      clear.textContent='Clear';clear.setAttribute('onclick','hcClearCourt()');
+      const undoButton=doc.createElement('button');
+      undoButton.type='button';undoButton.className='btn g1 hc-court-action-button';
+      undoButton.textContent='↶ Undo';undoButton.setAttribute('onclick','undoLastAction()');
+      actions.appendChild(coachButton);actions.appendChild(clear);actions.appendChild(undoButton);
+      const statsLine=body.querySelector('.sc');
+      if(statsLine)statsLine.insertAdjacentElement('afterend',actions);
+      else courtCard.insertAdjacentElement('afterend',actions);
     }
     return body.innerHTML;
   };
   PG.stats=function(){
     if(!['over','heat','trend'].includes(sub)) sub='over';
     const index={over:0,heat:1,trend:2}[sub],direction=window.hcStatsDirection||'next';
+    const fromIndex=Number.isInteger(window.hcStatsFromIndex)?window.hcStatsFromIndex:index;
     const content=sub==='heat'?heat():sub==='trend'?progress():overview();
-    return hd()+
-      '<div class="seg hc-stats-tabs"><span class="hc-stats-indicator" aria-hidden="true" style="transform:translateX('+index*100+'%)"></span>'+
+    const tabs='<div class="seg hc-stats-tabs"><span class="hc-stats-indicator" aria-hidden="true" style="transform:translateX('+fromIndex+'00%)"></span>'+
       '<button class="'+(sub==='over'?'on':'')+'" onclick="setS(\'over\')">Overview</button>'+
       '<button class="'+(sub==='heat'?'on':'')+'" onclick="setS(\'heat\')">Hotspots</button>'+
-      '<button class="'+(sub==='trend'?'on':'')+'" onclick="setS(\'trend\')">Progress</button></div>'+
+      '<button class="'+(sub==='trend'?'on':'')+'" onclick="setS(\'trend\')">Progress</button></div>';
+    requestAnimationFrame(function(){const indicator=document.querySelector('.hc-stats-tabs .hc-stats-indicator');if(indicator)indicator.style.transform='translateX('+index+'00%)';});
+    return hd()+tabs+
       '<div class="hc-stats-screen hc-stats-enter-'+direction+'" data-index="'+index+'">'+content+'</div>';
   };
   PG.drills=function(){
@@ -1163,6 +1175,7 @@ PG.training=function(){
     if(switching){
       const order={over:0,heat:1,trend:2};
       window.hcStatsDirection=(order[sub]>order[hcLastStatsSub])?'next':'prev';
+      window.hcStatsFromIndex=order[hcLastStatsSub];
       window.hcStatsTransitionActive=true;
     }
     hcOriginalRender();
@@ -1179,8 +1192,12 @@ PG.training=function(){
   const style=document.createElement('style');
   style.id='hc-final-layout-fixes';
   style.textContent=`
-    .hc-court-actions{display:flex;justify-content:flex-end;align-items:center;margin:8px 2px 14px;min-height:38px}
-    .hc-court-clear{position:static!important;padding:7px 15px!important;min-height:34px!important;font-size:12px!important;border-radius:10px!important}
+    .hc-court-actions{display:flex;flex-direction:row;flex-wrap:nowrap;justify-content:space-between;align-items:stretch;gap:7px;width:100%;margin:8px 0 14px;min-height:38px}
+    .hc-court-action-button{flex:1 1 0!important;min-width:0!important;max-width:none!important;white-space:nowrap!important;padding:8px 5px!important;min-height:38px!important;font-size:clamp(10px,2.8vw,12px)!important;letter-spacing:.025em!important;border-radius:10px!important}
+    .hc-court-action-button:active{transform:translateY(1px)}
+    .hc-stats-tabs .hc-stats-indicator{z-index:2;pointer-events:none}
+    .hc-stats-tabs button{z-index:3;background:transparent!important;position:relative}
+    .hc-stats-tabs button.on,.hc-stats-tabs .on{background:transparent!important;color:#17100a!important;box-shadow:none!important}
     .hc-shot-toast{position:fixed!important;inset:auto!important;left:50%!important;top:44%!important;transform:translate(-50%,-50%);width:min(220px,64vw);height:92px;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(8,14,20,.88)!important;border:1px solid rgba(255,255,255,.15);border-radius:22px;box-shadow:0 12px 42px #0008;backdrop-filter:blur(12px);animation:hc-toast-in .16s ease-out, hc-toast-out .22s ease-in .58s forwards}
     .hc-shot-toast div{font:800 clamp(25px,9vw,42px)/1 Oswald,Impact,sans-serif!important;letter-spacing:.02em;text-align:center;animation:hc-toast-pop .32s cubic-bezier(.2,1.4,.4,1)}
     .hc-shot-toast div small{font:700 13px system-ui;vertical-align:middle;opacity:.85}
