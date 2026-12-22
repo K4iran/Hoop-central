@@ -177,7 +177,7 @@
       commands:[]
     };
     save();
-    go('jarvis');
+    go('drills');
     if (drill && templates.length) selectSpot(templates[0], true);
     startListening();
     say(drill ? 'Workout started. ' + drill.t + '. ' + (templates.length ? 'Starting at ' + templates[0].name + '.' : 'Tell me your first location.') : 'New workout started. Tell me your first shooting location.');
@@ -198,7 +198,7 @@
     Jarvis.undo = null;
     save();
     say('Workout saved. You made ' + total(saved).makes + ' out of ' + total(saved).attempts + '.');
-    go('jarvis');
+    go('drills');
   }
 
   function recordCumulative(makes, attempts, correction) {
@@ -506,7 +506,7 @@
   function statsWorkoutPanel() {
     const list = allStatsWorkouts(), mode = Jarvis.statsMode || 'latest';
     let w = mode === 'total' ? aggregateWorkouts(list) : mode === 'single' ? list.find(function (x) { return x.id === Jarvis.statsWorkoutId; }) : list[0];
-    let html = '<section class="hc-section"><div class="hc-section-head"><div><div class="hc-eyebrow">PRACTICE</div><h2>Workout shot chart</h2></div><button class="btn hc-small hc-jarvis-home" onclick="go(&quot;jarvis&quot;)">Z.E.R.O. home ↗</button></div>';
+    let html = '<section class="hc-section"><div class="hc-section-head"><div><div class="hc-eyebrow">PRACTICE</div><h2>Workout shot chart</h2></div><button class="btn hc-small hc-jarvis-home" onclick="go(&quot;drills&quot;)">Workout home ↗</button></div>';
     if (mode === 'history') {
       html += '<div class="card">' + (list.length ? list.map(function (x) {
         const t = total(x), p = t.attempts ? Math.round(t.makes / t.attempts * 100) : 0;
@@ -547,12 +547,12 @@
     if (w) {
       const current = w.spots.find(function (x) { return x.id === w.currentSpotId; }), sums = total(w);
       return hd() +
-        '<div class="hc-live-top"><div class="hc-live-title"><span class="hc-live-dot ' + (Jarvis.listening?'is-live':'') + '"></span><div><div class="hc-eyebrow">' + (Jarvis.listening?'Z.E.R.O. LISTENING':Jarvis.wantListening?'CONNECTING':'VOICE PAUSED') + '</div><h2>' + esc(w.title || 'Shooting workout') + '</h2></div></div><div class="hc-live-controls"><button class="btn" onclick="toggleJarvisListening()">' + (Jarvis.wantListening?'Pause':'Listen') + '</button><button class="btn" onclick="jarvisUndo()">Undo</button><button class="btn hc-make" onclick="jarvisManualShot(1)">Make</button><button class="btn hc-miss" onclick="jarvisManualShot(0)">Miss</button><button class="btn warn" onclick="finishJarvisWorkout()">End</button></div></div>' +
+        '<div class="hc-live-top"><div class="hc-live-title"><span class="hc-live-dot ' + (Jarvis.listening?'is-live':'') + '"></span><div><div class="hc-eyebrow">' + (Jarvis.listening?'VOICE LISTENING':Jarvis.wantListening?'CONNECTING':'VOICE PAUSED') + '</div><h2>' + esc(w.title || 'Shooting workout') + '</h2></div></div><div class="hc-live-controls"><button class="btn" onclick="toggleJarvisListening()">' + (Jarvis.wantListening?'Pause':'Listen') + '</button><button class="btn" onclick="jarvisUndo()">Undo</button><button class="btn hc-make" onclick="jarvisManualShot(1)">Make</button><button class="btn hc-miss" onclick="jarvisManualShot(0)">Miss</button><button class="btn warn" onclick="finishJarvisWorkout()">End</button></div></div>' +
         (Jarvis.error?'<div class="hc-error">' + esc(Jarvis.error) + '</div>':'') +
         '<div class="hc-live-score"><div><span class="hc-eyebrow">CURRENT SPOT</span><b>' + esc(current?current.name:'Say a shooting location') + '</b></div><div class="hc-live-numbers"><strong>' + (current?current.makes:0) + '/' + (current?current.attempts:0) + '</strong><small>' + (current&&current.attempts?Math.round(current.makes/current.attempts*100)+'%':'—') + '</small></div></div>' +
         '<div class="hc-live-chart">' + workoutChart(w,false) + '</div><div class="hc-live-total" style="text-align:right;margin-top:7px">' + sums.makes + ' / ' + sums.attempts + ' makes</div>';
     }
-    let html = hd() + '<div class="hc-page-title"><div><div class="hc-eyebrow">VOICE-ASSISTED SHOOTING</div><h2>Z.E.R.O. workouts</h2></div><button class="btn on" onclick="startJarvisWorkout()">New workout</button></div><div class="card"><div class="hc-section-head"><div><div class="hc-eyebrow">QUICK START</div><h2>Saved drills</h2></div></div>';
+    let html = hd() + '<div class="hc-page-title"><div><div class="hc-eyebrow">VOICE-ASSISTED TRAINING</div><h2>Voice-assisted workouts</h2></div><button class="btn on" onclick="startJarvisWorkout()">New workout</button></div><div class="card"><div class="hc-section-head"><div><div class="hc-eyebrow">QUICK START</div><h2>Saved drills</h2></div></div>';
     html += S.drills.length ? S.drills.map(function (d,i) {
       const locs = (d.spots || []).map(function (x) { return x.name; }).join(' · ') || 'Choose locations by voice';
       return '<div class="hc-drill-row"><div class="g1"><b>' + esc(d.t) + '</b><div class="hc-rank-sub">' + esc(locs) + '</div></div><button class="btn on hc-small" onclick="startJarvisDrill(' + i + ')">Start</button></div>';
@@ -607,7 +607,7 @@
   }
   function finishManualWorkout() { if (!S.manualWorkout) return; saveManualWorkout(); render(); }
   function startManualWorkout() {
-    if (active()) { alert('Finish your Z.E.R.O. workout before starting a manual workout.'); return; }
+    if (active()) { alert('Finish your current workout before starting a manual workout.'); return; }
     if (S.manualWorkout) saveManualWorkout();
     S.manualWorkouts = Array.isArray(S.manualWorkouts) ? S.manualWorkouts : [];
     S.manualWorkout = {id:'manual-' + Date.now(),type:'manual',status:'active',startedAt:Date.now(),endedAt:null,shots:[],title:'New workout'};
@@ -636,7 +636,7 @@
       html = html.replace(/<div class="sc">[\s\S]*?<\/div>/, '');
       const activeManual = !!S.manualWorkout;
       const viewing = window.hcManualViewingId ? (S.manualWorkouts || []).find(function(w){return w.id === window.hcManualViewingId;}) : null;
-      const top = '<div class="hc-court-action"><span>' + (activeManual ? 'Manual workout in progress' : viewing ? 'Viewing ' + esc(viewing.title) : workout ? esc(workout.title || 'Z.E.R.O. workout in progress') : 'Tap the court to log makes and misses') + '</span><div class="hc-court-buttons">' + (activeManual ? '<button class="btn on hc-small hc-manual-home" onclick="finishManualWorkout()">Finish workout</button>' : '<button class="btn on hc-small hc-manual-home" onclick="startManualWorkout()">New workout</button>') + '<button class="btn hc-small hc-jarvis-home" onclick="' + (active() ? 'go(&quot;jarvis&quot;)' : 'startJarvisWorkout()') + '">' + (active() ? 'Open Z.E.R.O.' : 'New Z.E.R.O. workout') + '</button></div></div>';
+      const top = '<div class="hc-court-action"><span>' + (activeManual ? 'Manual workout in progress' : viewing ? 'Viewing ' + esc(viewing.title) : workout ? esc(workout.title || 'Voice workout in progress') : 'Tap the court to log makes and misses') + '</span><div class="hc-court-buttons">' + (activeManual ? '<button class="btn on hc-small hc-manual-home" onclick="finishManualWorkout()">Finish workout</button>' : '<button class="btn on hc-small hc-manual-home" onclick="startManualWorkout()">New workout</button>') + '<button class="btn hc-small hc-jarvis-home" onclick="' + (active() ? 'go(&quot;drills&quot;)' : 'startJarvisWorkout()') + '">' + (active() ? 'Open workout' : 'New voice workout') + '</button></div></div>';
       html = html.replace('<div class="card" style="padding:5px">', '<div class="card hc-main-court' + (workout ? ' has-jarvis-workout' : '') + '" style="padding:8px">' + top);
       const history = '<button class="btn hc-history-toggle" onclick="toggleManualHistory()">' + (window.hcShowWorkoutHistory ? 'Hide previous workouts' : 'View previous workouts') + '</button>' + (window.hcShowWorkoutHistory ? manualWorkoutHistory() : '');
       html += history;
@@ -713,11 +713,11 @@
   function viewCompleted(id) {
     const workout = S.workouts.find(function (w) { return w.id === id; });
     if (!workout) return;
-    go('jarvis');
+    go('drills');
     const root = document.querySelector('main');
     if (root) {
       const page = completedWorkoutHtml(workout);
-      root.innerHTML = hd() + '<button class="btn" onclick="go(&quot;jarvis&quot;)">← Workouts</button>' + page;
+      root.innerHTML = hd() + '<button class="btn" onclick="go(&quot;drills&quot;)">← Workouts</button>' + page;
     }
   }
 
