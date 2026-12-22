@@ -149,7 +149,7 @@ const pct=(m,a)=>a?Math.round(m/a*100):null,F=v=>v==null?'–':v+'%';
 const hc=p=>p==null?'#ffffff12':p>50?'#39ff1499':p>=30?'#ffb02099':'#ff2d4a99',col=p=>p==null?'#8b93a7':p>50?'#39ff14':p>=30?'#ffb020':'#ff2d4a';
 const mk=t=>{const d=new Date(t);return d.getFullYear()*12+d.getMonth()};
 const seg=(o,c,f)=>`<div class="seg">${o.map(([v,l])=>`<button class="${v==c?'on':''}" onclick="${f}('${v}')">${l}</button>`).join('')}</div>`;
-const setM=v=>{S.mode=v;pend=null;save();render()},setF=v=>{filt=v;rs=0;render()},setS=v=>{sub=v;rs=0;render()},go=t=>{tab=t;rs=0;render();moveNavIndicator();$('main').scrollTop=0};
+const setM=v=>{S.mode=v;pend=null;save();render()},setF=v=>{filt=v;rs=0;render()},setS=v=>{sub=v;rs=0;render()},go=t=>{tab=t;rs=0;window.hcAnimateOnRender=true;render();moveNavIndicator();$('main').scrollTop=0};
 function moveNavIndicator(){
   const nav=document.querySelector('nav'),indicator=document.getElementById('navIndicator'),button=nav&&nav.querySelector('button[data-t="'+tab+'"]');
   if(!nav||!indicator||!button)return;
@@ -365,8 +365,41 @@ h+=s.length?`<div class="card"><h2>Shots found</h2>${s.map((x,i)=>`<button class
 h+=`<div class="card"><h2>Form observations</h2><div class="hint" style="text-align:left">${esc(co.cons)}</div>${co.find.length?co.find.map(f=>`<div style="border-top:1px solid var(--ln);padding:8px 0"><b>${esc(f.o)}</b><div class="hint" style="text-align:left"><b>Why it matters:</b> ${esc(f.w)}<br><b>Try:</b> ${esc(f.f)}<br><b>Confidence:</b> ${f.c}</div></div>`).join(''):'<div class="hint" style="text-align:left">No clear issues in the measured metrics.</div>'}</div><div class="hint" style="text-align:left">Measured in 2D from your camera angle, so results depend on where you filmed. These are observations, not proof of why a shot missed. Automatic make/miss detection, shot arc and miss direction need ball and hoop tracking, which is not built yet, so mark each result yourself.</div>`}
 el.innerHTML=h}
 const PG={court:courtPg,stats,ranks,hist:histPg,drills:drillPg,plays,coach:coachPg};
-function render(){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==(tab=='coach'?'court':tab)));$('main').innerHTML=PG[tab]()}
-render();if(!S.p.name)prof();
+function animateSectionNumbers(){
+  const root=$('main');
+  if(!root||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const duration=620,start=performance.now();
+  const nodes=root.querySelectorAll('.tile b,.hc-chart-label strong,.rk>b,.sc');
+  nodes.forEach(function(el){
+    const original=el.textContent;
+    const matches=Array.from(original.matchAll(/\d+(?:,\d{3})*(?:\.\d+)?/g));
+    if(!matches.length)return;
+    const values=matches.map(m=>({value:Number(m[0].replace(/,/g,'')),raw:m[0]}));
+    if(values.every(v=>!Number.isFinite(v.value)))return;
+    function frame(now){
+      const t=Math.min(1,(now-start)/duration),ease=1-Math.pow(1-t,4);
+      let out='',last=0;
+      matches.forEach(function(m,i){
+        out+=original.slice(last,m.index);
+        const v=values[i].value*ease,dec=values[i].raw.includes('.')?1:0;
+        out+=Math.round(v).toLocaleString('en-GB');
+        last=m.index+m[0].length;
+      });
+      el.textContent=out+original.slice(last);
+      if(t<1)requestAnimationFrame(frame);
+      else el.textContent=original;
+    }
+    el.textContent=original.replace(/\d+(?:,\d{3})*(?:\.\d+)?/g,function(m){return m.includes('.')?'0.0':'0'});
+    requestAnimationFrame(frame);
+  });
+  root.querySelectorAll('.hc-chart-track i').forEach(function(bar){
+    const target=bar.style.width;
+    bar.style.transition='none';bar.style.width='0%';
+    requestAnimationFrame(function(){requestAnimationFrame(function(){bar.style.transition='width 620ms cubic-bezier(.16,1,.3,1)';bar.style.width=target;});});
+  });
+}
+function render(){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==(tab=='coach'?'court':tab)));$('main').innerHTML=PG[tab]();if(window.hcAnimateOnRender){window.hcAnimateOnRender=false;animateSectionNumbers();}}
+window.hcAnimateOnRender=true;render();if(!S.p.name)prof();
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=21',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}))</script><script>
 
