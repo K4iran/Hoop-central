@@ -396,6 +396,11 @@ function animateSectionNumbers(){
     requestAnimationFrame(function(){requestAnimationFrame(function(){bar.style.transition='width 620ms cubic-bezier(.16,1,.3,1)';bar.style.width=target;});});
   });
 }
+let hcTapSequence=0;
+function animateTypingText(){const root=$('main');if(!root)return;root.querySelectorAll('h1,h2,.hc-eyebrow').forEach(function(el){if(el.dataset.typed==='1'||el.children.length)return;const value=el.textContent;if(!value||value.length>52)return;el.dataset.typed='1';el.textContent='';Array.from(value).forEach(function(ch,i){const span=document.createElement('span');span.className='hc-type-char';span.style.setProperty('--type-delay',Math.min(i*13,390)+'ms');span.textContent=ch;el.appendChild(span)});});}
+function hcButtonFeedback(button){if(!button||button.disabled||button.dataset.noTapFx==='1')return;const variants=['hc-tap-a','hc-tap-b','hc-tap-c'];button.classList.remove('hc-tap-a','hc-tap-b','hc-tap-c');button.classList.add('hc-tap-feedback',variants[hcTapSequence++%variants.length]);clearTimeout(button._hcTapTimer);button._hcTapTimer=setTimeout(function(){button.classList.remove('hc-tap-feedback','hc-tap-a','hc-tap-b','hc-tap-c')},240);}
+document.addEventListener('pointerdown',function(event){const button=event.target.closest('button,[role="button"]');if(button)hcButtonFeedback(button);},{passive:true});
+document.addEventListener('click',function(event){if(event.detail===0){const button=event.target.closest('button,[role="button"]');if(button)hcButtonFeedback(button)}});
 function render(){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==(tab=='coach'?'court':tab)));$('main').innerHTML=PG[tab]();if(window.hcAnimateOnRender){window.hcAnimateOnRender=false;animateSectionNumbers();}animateTypingText();}
 window.hcAnimateOnRender=true;render();if(!S.p.name)prof();
 </script>
