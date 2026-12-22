@@ -576,7 +576,7 @@
   }
 
   function renderJarvisIfVisible() {
-    if (typeof tab !== 'undefined' && ['jarvis','stats','court'].indexOf(tab) >= 0) render();
+    if (typeof tab !== 'undefined' && ['drills','stats','court'].indexOf(tab) >= 0) render();
   }
 
   function startNewWorkout() { startWorkout(null); }
