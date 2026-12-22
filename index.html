@@ -36,6 +36,8 @@ nav .on{color:var(--g);text-shadow:0 0 10px var(--g)}
 table{width:100%;text-align:center;border-collapse:collapse}td,th{padding:7px;border-bottom:1px solid var(--ln)}th{color:var(--mu);font:500 12px Oswald}
 .bar{flex:1;height:10px;border-radius:5px;background:#ffffff18;overflow:hidden}.bar i{display:block;height:100%;border-radius:5px;background:var(--g);box-shadow:0 0 8px currentColor}
 .rk{display:flex;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--ln)}.rk>b{font-size:26px;width:30px;color:var(--mu)}.rk:first-child>b{color:var(--g)}
+/* Stats layout: keep large progress values inside their card. */
+.rk{gap:10px;min-width:0}.rk .g1{min-width:0}.rk>b{width:auto;min-width:0;flex:0 0 auto;white-space:nowrap;font-size:clamp(22px,6vw,30px);text-align:right}
 .tr{margin-bottom:14px}.tr .row{margin:3px 0}
 .dt{display:inline-block;width:11px;height:11px;border-radius:50%;margin:0 4px 0 10px}
 .drill{background:#f3ead2 repeating-linear-gradient(transparent 0 25px,#7fa3cf66 25px 26px);color:#2a2418;border-radius:6px 6px 12px 12px;padding:22px 14px 12px;margin:18px 0 8px;position:relative;box-shadow:0 6px 18px #0008}
@@ -982,25 +984,25 @@ PG.training=function(){
   function practiceShots(){return (S.shots||[]).filter(function(x){return x.md==='p'});}
   function practiceFT(){return (S.ev||[]).filter(function(x){return x.md==='p'&&x.k==='ft'});}
   function percent(m,a){return a?Math.round(m/a*100):null;}
-  function metric(label,value,detail){return '<div class="tile"><small>'+label+'</small><b class="D">'+value+'</b><small>'+detail+'</small></div>';}
+  function metric(label,value,percentValue){const colour=percentValue==null?'#f4f6f8':percentValue>=60?'#39d98a':percentValue>=40?'#ffb020':'#ff647c';return '<div class="tile"><small>'+label+'</small><b class="D" style="color:'+colour+'">'+value+'</b></div>';}
   function overview(){
     const shots=practiceShots(), threes=shots.filter(function(x){return x.p===3}), ft=practiceFT();
     const makes=shots.filter(function(x){return !!x.m}).length, threeMakes=threes.filter(function(x){return !!x.m}).length, ftMakes=ft.filter(function(x){return !!x.m}).length;
     const workouts=(S.workouts||[]).length+(S.manualWorkouts||[]).length, attempts=shots.length+ft.length;
     const show=function(m,a){const p=percent(m,a);return p==null?'—':p+'%';};
-    return '<div class="grid">'+metric('FIELD GOAL',show(makes,shots.length),makes+'/'+shots.length+' makes')+
-      metric('3-POINT',show(threeMakes,threes.length),threeMakes+'/'+threes.length+' makes')+
-      metric('FREE THROW',show(ftMakes,ft.length),ftMakes+'/'+ft.length+' makes')+
-      metric('SHOT ATTEMPTS',shots.length,'Practice only')+metric('TOTAL ATTEMPTS',attempts,'Shots + free throws')+
-      metric('SAVED WORKOUTS',workouts,'Completed sessions')+
-      '</div><div class="card"><h2>Practice focus</h2><div class="hint" style="text-align:left">Use Hotspots to find the areas that need work, then build a drill or workout around them. These stats use practice data only.</div></div>';
+    return '<div class="grid">'+metric('FIELD GOAL',show(makes,shots.length),percent(makes,shots.length))+
+      metric('3-POINT',show(threeMakes,threes.length),percent(threeMakes,threes.length))+
+      metric('FREE THROW',show(ftMakes,ft.length),percent(ftMakes,ft.length))+
+      metric('SHOT ATTEMPTS',shots.length,null)+metric('TOTAL ATTEMPTS',attempts,null)+
+      metric('SAVED WORKOUTS',workouts,null)+
+      '</div>';
   }
   function progress(){
     const now=Date.now(),day=86400000,periods=[{label:'Previous 30 days',start:now-60*day,end:now-30*day},{label:'Last 30 days',start:now-30*day,end:now}];
     const rows=periods.map(function(p){
       const shots=practiceShots().filter(function(x){return x.t>=p.start&&x.t<p.end}),ft=practiceFT().filter(function(x){return x.t>=p.start&&x.t<p.end});
       const all=shots.concat(ft),made=all.filter(function(x){return !!x.m}).length,pct=percent(made,all.length);
-      return '<div class="rk"><div class="g1"><b>'+p.label+'</b><div class="hint" style="text-align:left">'+all.length+' attempts · '+made+' makes</div></div><b class="D" style="color:var(--g)">'+(pct==null?'—':pct+'%')+'</b></div>';
+      return '<div class="rk"><div class="g1"><b>'+p.label+'</b></div><b class="D" style="color:'+(pct==null?'#8b93a7':pct>=60?'#39d98a':pct>=40?'#ffb020':'#ff647c')+'">'+(pct==null?'—':pct+'%')+'</b></div>';
     }).join('');
     return '<div class="card"><h2>Practice progress</h2>'+rows+'</div><div class="hint">Compare recent practice with the previous month. More logged practice gives a clearer picture.</div>';
   }
