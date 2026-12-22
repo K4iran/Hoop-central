@@ -441,9 +441,32 @@
     }).join('');
   }
 
-  function visibleWorkout() { return active(); }
+  function visibleWorkout() {
+    const current=active();
+    if(current)return current;
+    const zero=(S.workouts||[])[0]||null;
+    const manual=(S.manualWorkouts||[])[0]||null;
+    if(!manual)return zero;
+    if(!zero||Number(manual.startedAt||0)>Number(zero.startedAt||0)){
+      const zoneIds=['left-corner-3','left-wing-3','top-key-3','right-wing-3','right-corner-3','left-midrange','top-midrange','right-midrange','paint'];
+      const grouped={};
+      (manual.shots||[]).forEach(function(shot){
+        const id=zoneIds[Number(shot.z)];
+        if(!id)return;
+        if(!grouped[id]){
+          const template=catalog.find(function(item){return item.id===id;});
+          if(!template)return;
+          grouped[id]={id:id,name:template.name,x:template.x,y:template.y,p:template.p,makes:0,attempts:0};
+        }
+        grouped[id].attempts++;
+        if(shot.m)grouped[id].makes++;
+      });
+      return {id:manual.id,title:manual.title,status:'complete',spots:Object.keys(grouped).map(function(id){return grouped[id];})};
+    }
+    return zero;
+  }
   function workoutOverlay(workout) {
-    if (!workout || !Array.isArray(workout.spots)) return '';
+    if (window.hcCourtMarkersCleared || !workout || !Array.isArray(workout.spots)) return '';
     return workout.spots.filter(function (spot) {
       return Number(spot.attempts || 0) > 0;
     }).map(function (spot) {
@@ -452,7 +475,7 @@
       const misses = Math.max(0, attempts - makes);
       const isMake = makes >= misses;
       const count = isMake ? makes : misses;
-      const size = Math.min(46, 22 + count * 2.2);
+      const size = Math.min(46, 14 + count * 3.2);
       const half = size / 2;
       const color = isMake ? '#24c879' : '#f05261';
       const pos = {x:Number(spot.x)||250,y:Number(spot.y)||190};
@@ -460,7 +483,7 @@
         ? 'M ' + (-half*.62) + ' 0 L ' + (-half*.16) + ' ' + (half*.48) + ' L ' + (half*.68) + ' ' + (-half*.48)
         : 'M ' + (-half*.48) + ' ' + (-half*.48) + ' L ' + (half*.48) + ' ' + (half*.48) + ' M ' + (half*.48) + ' ' + (-half*.48) + ' L ' + (-half*.48) + ' ' + (half*.48);
       return '<g class="hc-zero-result" transform="translate(' + pos.x + ' ' + pos.y + ')" aria-label="' + makes + ' makes, ' + misses + ' misses">' +
-        '<path d="' + path + '" fill="none" stroke="' + color + '" stroke-width="' + Math.max(4.5,size*.15) + '" stroke-linecap="round" stroke-linejoin="round" opacity=".98"/>' +
+        '<path d="' + path + '" fill="none" stroke="' + color + '" stroke-width="' + Math.max(3.5,size*.14) + '" stroke-linecap="round" stroke-linejoin="round" opacity=".98"/>' +
         '</g>';
     }).join('');
   }
@@ -655,9 +678,9 @@
     let html = hd() + '<button class="btn on" style="width:100%;margin-bottom:8px" onclick="jarvisEditDrill(-1)">＋ New saved drill</button>';
     if (!S.drills.length) return html + '<div class="hint">No saved drills yet.</div>';
     html += S.drills.map(function (d,i) {
-      const locations = (d.spots || []).map(function (s) { return s.name; }).join(' · ') || 'Locations selected by voice during workout';
+      const locations = (d.spots || []).map(function (s) { return s.name; }).join(' · ');
       return '<div class="drill"><h2>' + esc(d.t) + '</h2><p>' + esc(d.d || '') + '</p>' +
-        '<div class="hint" style="text-align:left">' + esc(locations) + '</div>' +
+        (locations ? '<div class="hint" style="text-align:left">' + esc(locations) + '</div>' : '') +
         '<div class="row" style="margin-top:9px;flex-wrap:wrap"><button class="pb" onclick="jarvisStartDrill(' + i + ')">▶ Start drill</button><button class="pb" onclick="jarvisEditDrill(' + i + ')">Edit</button><button class="pb" onclick="jarvisDeleteDrill(' + i + ')">Delete</button><span class="g1"></span><b class="D">' + (d.m || 0) + '/' + (d.g || 0) + '</b></div></div>';
     }).join('');
     return html;
