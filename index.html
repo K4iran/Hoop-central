@@ -989,13 +989,13 @@ PG.training=function(){
     const shots=practiceShots(), threes=shots.filter(function(x){return x.p===3}), ft=practiceFT();
     const makes=shots.filter(function(x){return !!x.m}).length, threeMakes=threes.filter(function(x){return !!x.m}).length, ftMakes=ft.filter(function(x){return !!x.m}).length;
     const workouts=(S.workouts||[]).length+(S.manualWorkouts||[]).length, attempts=shots.length+ft.length;
-    const show=function(m,a){const p=percent(m,a);return p==null?'—':p+'%';};
-    return '<div class="grid">'+metric('FIELD GOAL',show(makes,shots.length),percent(makes,shots.length))+
-      metric('3-POINT',show(threeMakes,threes.length),percent(threeMakes,threes.length))+
-      metric('FREE THROW',show(ftMakes,ft.length),percent(ftMakes,ft.length))+
-      metric('SHOT ATTEMPTS',shots.length,null)+metric('TOTAL ATTEMPTS',attempts,null)+
-      metric('SAVED WORKOUTS',workouts,null)+
-      '</div>';
+    const bars=[['FIELD GOAL',percent(makes,shots.length)],['3-POINT',percent(threeMakes,threes.length)],['FREE THROW',percent(ftMakes,ft.length)]];
+    const chart=bars.map(function(item){
+      const p=item[1],colour=p==null?'#8b93a7':p>=60?'#39d98a':p>=40?'#ffb020':'#ff647c';
+      return '<div class="hc-chart-row"><div class="hc-chart-label"><b>'+item[0]+'</b><strong style="color:'+colour+'">'+(p==null?'—':p+'%')+'</strong></div><div class="hc-chart-track"><i style="width:'+(p==null?0:p)+'%;background:'+colour+';box-shadow:0 0 12px '+colour+'55"></i></div></div>';
+    }).join('');
+    return '<section class="card hc-chart-card"><h2>SHOOTING PERCENTAGES</h2>'+chart+'</section>'+
+      '<div class="grid hc-overview-counts">'+metric('SHOT ATTEMPTS',shots.length,null)+metric('TOTAL ATTEMPTS',attempts,null)+metric('SAVED WORKOUTS',workouts,null)+'</div>';
   }
   function progress(){
     const now=Date.now(),day=86400000,periods=[{label:'Previous 30 days',start:now-60*day,end:now-30*day},{label:'Last 30 days',start:now-30*day,end:now}];
@@ -1029,7 +1029,7 @@ PG.training=function(){
       oldDrills().replace(hd(),'')+history;
   };
   const style=document.createElement('style');
-  style.textContent='nav{grid-template-columns:repeat(3,minmax(0,1fr))!important}.hc-court-action,.hc-history-toggle,.hc-workout-history{display:none!important}';
+  style.textContent='nav{grid-template-columns:repeat(3,minmax(0,1fr))!important}.hc-court-action,.hc-history-toggle,.hc-workout-history{display:none!important}.hc-chart-card{background:linear-gradient(145deg,rgba(29,41,52,.88),rgba(16,23,31,.82));border:1px solid rgba(148,169,187,.2);box-shadow:0 10px 28px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.08);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);padding:17px 16px 18px}.hc-chart-card h2{margin-bottom:18px}.hc-chart-row{margin:0 0 18px}.hc-chart-row:last-child{margin-bottom:0}.hc-chart-label{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}.hc-chart-label b{font:650 12px Inter,system-ui,sans-serif;letter-spacing:.045em;color:#aeb9c4}.hc-chart-label strong{font:750 25px Inter,system-ui,sans-serif;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.hc-chart-track{height:11px;border-radius:20px;background:rgba(255,255,255,.09);overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.25)}.hc-chart-track i{display:block;height:100%;border-radius:20px;transition:width .35s ease}.hc-overview-counts{margin-top:10px}.hc-overview-counts .tile b{font-size:27px}';
   document.head.appendChild(style);
   if(tab==='jarvis'||tab==='training') tab='drills';
   render();
