@@ -403,7 +403,7 @@ window.hcAnimateOnRender=true;render();if(!S.p.name)prof();
 if('serviceWorker' in navigator){
   navigator.serviceWorker.addEventListener('controllerchange',function(){location.reload()});
   addEventListener('load',function(){
-    navigator.serviceWorker.register('sw.js?v=26',{updateViaCache:'none'})
+    navigator.serviceWorker.register('sw.js?v=27',{updateViaCache:'none'})
       .then(function(registration){return registration.update()})
       .catch(function(error){console.warn('Hoop Central update check failed',error)});
   });
