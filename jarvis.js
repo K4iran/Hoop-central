@@ -444,37 +444,26 @@
   function visibleWorkout() { return active(); }
   function workoutOverlay(workout) {
     if (!workout || !Array.isArray(workout.spots)) return '';
-    const position = {
-      'left-block':{x:205,y:82}, 'right-block':{x:295,y:82},
-      'paint':{x:250,y:112}, 'free-throw':{x:250,y:190}
-    };
     return workout.spots.filter(function (spot) {
       return Number(spot.attempts || 0) > 0 || (workout.status === 'active' && workout.currentSpotId === spot.id);
     }).map(function (spot) {
-      const hasAttempts = Number(spot.attempts || 0) > 0;
-      const p = hasAttempts ? Math.round(Number(spot.makes || 0) / Number(spot.attempts || 1) * 100) : null;
-      const color = p === null ? '#ffad6c' : p >= 60 ? '#39d98a' : p >= 40 ? '#f2b65d' : '#ef6670';
-      const current = workout.currentSpotId === spot.id && workout.status === 'active';
       const makes = Number(spot.makes || 0), attempts = Number(spot.attempts || 0);
-      const pos = position[spot.id] || {x:spot.x,y:spot.y};
+      const pct = attempts ? Math.round(makes / attempts * 100) : null;
+      const current = workout.currentSpotId === spot.id && workout.status === 'active';
+      const pos = {x:Number(spot.x)||250,y:Number(spot.y)||190};
+      const color = current ? '#68baff' : '#4b9fff';
       const label = makes + '/' + attempts;
-      const width = Math.max(34, label.length * 9 + 16);
-      if (spot.id === 'top-key-3') {
-        const zonePath = 'M130 258 Q250 318 370 258 L370 410 Q250 426 130 410 Z';
-        return '<g class="hc-zero-marker">' +
-          '<path d="' + zonePath + '" fill="' + color + '" fill-opacity="' + (current ? '.24' : '.15') + '" stroke="' + color + '" stroke-opacity="' + (current ? '.98' : '.68') + '" stroke-width="' + (current ? 3 : 2) + '" stroke-linejoin="round"/>' +
-          '<path d="' + zonePath + '" fill="none" stroke="' + color + '" stroke-opacity="' + (current ? '.18' : '.10') + '" stroke-width="13" style="filter:blur(9px)"/>' +
-          (current ? '<path d="' + zonePath + '" fill="none" stroke="#ffad6c" stroke-width="2" stroke-dasharray="7 6" stroke-linejoin="round"/>' : '') +
-          '<rect x="' + (250-width/2) + '" y="344" width="' + width + '" height="25" rx="8" fill="#0b1117" fill-opacity=".94" stroke="' + color + '" stroke-opacity=".72" stroke-width="1"/>' +
-          '<text x="250" y="361" text-anchor="middle" fill="#f4f6f8" font-size="12" font-weight="850">' + label + '</text>' +
-          (p === null ? '' : '<text x="250" y="386" text-anchor="middle" fill="' + color + '" font-size="11" font-weight="800">' + p + '%</text>') +
-          '</g>';
-      }
+      const width = Math.max(34, label.length * 8 + 14);
       return '<g class="hc-zero-marker" transform="translate(' + pos.x + ' ' + pos.y + ')">' +
-        '<rect x="-20" y="-13" width="40" height="26" rx="8" fill="' + color + '" fill-opacity="' + (current ? '.30' : '.20') + '" stroke="' + color + '" stroke-opacity="' + (current ? '.95' : '.62') + '" stroke-width="' + (current ? 2.2 : 1.3) + '"/>' +
-        '<rect x="' + (-width/2) + '" y="16" width="' + width + '" height="16" rx="6" fill="#0b1117" fill-opacity=".94" stroke="' + color + '" stroke-opacity=".55" stroke-width=".8"/>' +
-        '<text x="0" y="27" text-anchor="middle" fill="#f4f6f8" font-size="10" font-weight="800">' + label + '</text>' +
-        (current ? '<rect x="-24" y="-17" width="48" height="34" rx="10" fill="none" stroke="#ffad6c" stroke-width="1.5" stroke-dasharray="3 3"/>' : '') +
+        '<circle r="21" fill="#258cff" fill-opacity="' + (current ? '.18' : '.10') + '" style="filter:blur(5px)"/>' +
+        '<circle r="15" fill="#0b1725" fill-opacity=".96" stroke="' + color + '" stroke-width="' + (current ? 2.8 : 1.8) + '"/>' +
+        '<circle r="9" fill="none" stroke="' + color + '" stroke-opacity=".72" stroke-width="1"/>' +
+        '<path d="M-5 0H5M0-5V5" stroke="' + color + '" stroke-width="1.3" stroke-linecap="round"/>' +
+        '<circle r="2.5" fill="#d9f2ff"/>' +
+        (current ? '<circle r="20" fill="none" stroke="#b9e5ff" stroke-width="1.5" stroke-dasharray="3 3"><animate attributeName="r" values="17;22;17" dur="1.8s" repeatCount="indefinite"/></circle>' : '') +
+        '<rect x="' + (-width/2) + '" y="19" width="' + width + '" height="17" rx="7" fill="#091522" fill-opacity=".97" stroke="' + color + '" stroke-opacity=".8" stroke-width="1"/>' +
+        '<text x="0" y="31" text-anchor="middle" fill="#edf7ff" font-size="10" font-weight="850">' + label + '</text>' +
+        (pct === null ? '' : '<text x="0" y="49" text-anchor="middle" fill="' + color + '" font-size="9" font-weight="800">' + pct + '%</text>') +
         '</g>';
     }).join('');
   }
