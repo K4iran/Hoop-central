@@ -408,7 +408,7 @@ window.hcAnimateOnRender=true;render();if(!S.p.name)prof();
 if('serviceWorker' in navigator){
   navigator.serviceWorker.addEventListener('controllerchange',function(){location.reload()});
   addEventListener('load',function(){
-    navigator.serviceWorker.register('sw.js?v=29',{updateViaCache:'none'})
+    navigator.serviceWorker.register('sw.js?v=30',{updateViaCache:'none'})
       .then(function(registration){return registration.update()})
       .catch(function(error){console.warn('Hoop Central update check failed',error)});
   });
@@ -1061,7 +1061,7 @@ PG.training=function(){
       const p=item[1],colour=p==null?'#8b93a7':p>=60?'#39d98a':p>=40?'#ffb020':'#ff647c';
       return '<div class="hc-chart-row"><div class="hc-chart-label"><b>'+item[0]+'</b><strong style="color:'+colour+'">'+(p==null?'—':p+'%')+'</strong></div><div class="hc-chart-track"><i style="width:'+(p==null?0:p)+'%;background:'+colour+';box-shadow:0 0 12px '+colour+'55"></i></div></div>';
     }).join('');
-    return '<section class="card hc-chart-card"><h2>SHOOTING PERCENTAGES</h2>'+chart+'</section>'+
+    return '<section class="card hc-chart-card"><h2>Shooting&nbsp;Percentages</h2>'+chart+'</section>'+
       '<div class="grid hc-overview-counts">'+metric('SHOT ATTEMPTS',shots.length,null)+metric('TOTAL ATTEMPTS',attempts,null)+metric('SAVED WORKOUTS',workouts,null)+'</div>';
   }
   function progress(){
@@ -1071,7 +1071,7 @@ PG.training=function(){
       const all=shots.concat(ft),made=all.filter(function(x){return !!x.m}).length,pct=percent(made,all.length);
       return '<div class="rk"><div class="g1"><b>'+p.label+'</b></div><b class="D" style="color:'+(pct==null?'#8b93a7':pct>=60?'#39d98a':pct>=40?'#ffb020':'#ff647c')+'">'+(pct==null?'—':pct+'%')+'</b></div>';
     }).join('');
-    return '<div class="card"><h2>Practice progress</h2>'+rows+'</div><div class="hint">Compare recent practice with the previous month. More logged practice gives a clearer picture.</div>';
+    return '<div class="card"><h2>Practice&nbsp;Progress</h2>'+rows+'</div><div class="hint">Compare recent practice with the previous month. More logged practice gives a clearer picture.</div>';
   }
   window.hcCourtMarkersCleared=false;
   window.hcToggleTheme=function(){
@@ -1137,13 +1137,43 @@ PG.training=function(){
   };
   PG.stats=function(){
     if(!['over','heat','trend'].includes(sub)) sub='over';
+    const index={over:0,heat:1,trend:2}[sub],direction=window.hcStatsDirection||'next';
     const content=sub==='heat'?heat():sub==='trend'?progress():overview();
-    return hd()+seg([['over','Overview'],['heat','Hotspots'],['trend','Progress']],sub,'setS')+content;
+    return hd()+
+      '<div class="seg hc-stats-tabs" style="--stats-index:'+index+'"><span class="hc-stats-indicator" aria-hidden="true"></span>'+
+      '<button class="'+(sub==='over'?'on':'')+'" onclick="setS(\'over\')">Overview</button>'+
+      '<button class="'+(sub==='heat'?'on':'')+'" onclick="setS(\'heat\')">Hotspots</button>'+
+      '<button class="'+(sub==='trend'?'on':'')+'" onclick="setS(\'trend\')">Progress</button></div>'+
+      '<div class="hc-stats-screen hc-stats-enter-'+direction+'" data-index="'+index+'">'+content+'</div>';
   };
   PG.drills=function(){
     if(S.activeWorkout&&S.activeWorkout.status==='active') return oldJarvis();
     return hd()+'<div class="hc-page-title" style="justify-content:flex-end"><button class="btn on" onclick="startJarvisWorkout()">New Z.E.R.O. workout</button></div>'+
       oldDrills().replace(hd(),'');
+  };
+  /* Coordinate Stats navigation, screen movement, and entrance animations. */
+  let hcLastStatsSub=sub;
+  const hcOriginalRender=render;
+  const hcOriginalNumbers=animateSectionNumbers;
+  const hcOriginalTyping=animateTypingText;
+  animateSectionNumbers=function(){if(window.hcStatsTransitionActive)return;return hcOriginalNumbers();};
+  animateTypingText=function(){if(window.hcStatsTransitionActive)return;return hcOriginalTyping();};
+  render=function(){
+    const switching=tab==='stats'&&hcLastStatsSub!==sub;
+    if(switching){
+      const order={over:0,heat:1,trend:2};
+      window.hcStatsDirection=(order[sub]>order[hcLastStatsSub])?'next':'prev';
+      window.hcStatsTransitionActive=true;
+    }
+    hcOriginalRender();
+    if(switching){
+      hcLastStatsSub=sub;
+      requestAnimationFrame(function(){
+        window.hcStatsTransitionActive=false;
+        hcOriginalNumbers();
+        hcOriginalTyping();
+      });
+    }else if(tab==='stats')hcLastStatsSub=sub;
   };
   try{document.documentElement.dataset.theme=localStorage.getItem('hc-theme')==='light'?'light':'dark'}catch(e){}
   const style=document.createElement('style');
@@ -1167,6 +1197,15 @@ PG.training=function(){
     .hc-tap-feedback.hc-tap-c{transform:scale(.94) rotate(-.6deg);filter:brightness(1.25);box-shadow:0 0 0 3px #55d99b33!important}
     .hc-type-char{display:inline-block;animation:hc-type-in .24s both;animation-delay:var(--type-delay,0ms)}
     @keyframes hc-type-in{from{opacity:0;transform:translateY(5px) scale(.96);filter:blur(2px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+    .hc-stats-tabs{position:relative;isolation:isolate;overflow:hidden;padding:3px;gap:0}
+    .hc-stats-tabs button{position:relative;z-index:1;flex:1;min-width:0;background:transparent!important;transition:color .2s ease}
+    .hc-stats-tabs button.on{color:#fff!important}
+    .hc-stats-indicator{position:absolute;z-index:0;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/3);border-radius:9px;background:linear-gradient(145deg,rgba(255,151,75,.96),rgba(229,106,35,.9));border:1px solid rgba(255,207,167,.55);box-shadow:0 3px 13px rgba(255,138,50,.28),inset 0 1px rgba(255,255,255,.35);transform:translateX(calc(var(--stats-index,0)*100%));transition:transform .34s cubic-bezier(.22,.8,.25,1)}
+    .hc-stats-screen{min-width:0;will-change:transform,opacity}
+    .hc-stats-screen.hc-stats-enter-next{animation:hc-stats-slide-next .3s cubic-bezier(.2,.75,.25,1) both}
+    .hc-stats-screen.hc-stats-enter-prev{animation:hc-stats-slide-prev .3s cubic-bezier(.2,.75,.25,1) both}
+    @keyframes hc-stats-slide-next{from{opacity:.45;transform:translateX(28px)}to{opacity:1;transform:translateX(0)}}
+    @keyframes hc-stats-slide-prev{from{opacity:.45;transform:translateX(-28px)}to{opacity:1;transform:translateX(0)}}
     @media(prefers-reduced-motion:reduce){.hc-shot-toast,.hc-shot-toast *,.hc-tap-feedback,.hc-type-char{animation:none!important;transition:none!important}}
     :root[data-theme="light"]{--bg:#edf2f6;--pn:#fff;--ln:#d3dce5;--tx:#18232d;--mu:#667585;--g:#ed7b2c;--r:#d94d60;--o:#b98435;color-scheme:light}
     :root[data-theme="light"] body{background:radial-gradient(100% 48% at 50% -8%,#fff1e4 0%,#edf2f6 52%,#e6edf3 100%);color:var(--tx)}
