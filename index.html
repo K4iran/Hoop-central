@@ -401,7 +401,7 @@ function animateSectionNumbers(){
 function render(){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==(tab=='coach'?'court':tab)));$('main').innerHTML=PG[tab]();if(window.hcAnimateOnRender){window.hcAnimateOnRender=false;animateSectionNumbers();}}
 window.hcAnimateOnRender=true;render();if(!S.p.name)prof();
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=21',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}))</script><script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=22',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}))</script><script>
 
 /* ZERO data export and upgraded local AI shooting analysis */
 (function(){
@@ -1017,17 +1017,10 @@ window.cr()};
 /* Simplified navigation: consolidate secondary tools without deleting their data. */
 let hcTrainingMode='drills';
 function hcSetTraining(v){hcTrainingMode=v;render()}
-const hcOriginalStatsPage=PG.stats;
+/* Keep Stats practice-only; game logs and averages are intentionally excluded. */
 PG.stats=function(){
-  const tabs=seg([['over','Overview'],['heat','Hotspots'],['trend','Trend'],['games','Game log']],sub,'setS');
-  if(sub==='games') return hd()+flt()+tabs+histPg().replace(hd(),'');
-  const html=hcOriginalStatsPage();
-  return html.replace(seg([['over','Overview'],['heat','Hotspots'],['trend','Trend']],sub,'setS'),tabs);
-};
-PG.training=function(){
-  const tabs=seg([['drills','Drills'],['plays','Playbook']],hcTrainingMode,'hcSetTraining');
-  const content=hcTrainingMode==='plays'?plays():PG.drills();
-  return content.replace(hd(),hd()+tabs);
+  if(!['over','heat','trend'].includes(sub)) sub='over';
+  return hd()+seg([['over','Overview'],['heat','Hotspots'],['trend','Progress']],sub,'setS')+(sub==='heat'?heat():sub==='trend'?progress():overview());
 };
 </script>
 <script id="hoop-central-practice-only">
@@ -1079,6 +1072,10 @@ PG.training=function(){
   PG.court=function(){
     S.mode='practice';
     let html=oldCourt();
+    /* Court is for shot logging only; workout controls stay in Drills. */
+    html=html.replace(/<div class="hc-court-action">[\s\S]*?<\/div><\/div>/,'');
+    html=html.replace(/<button class="btn hc-history-toggle"[\s\S]*?<\/button>/g,'');
+    html=html.replace(/<div class="card hc-workout-history">[\s\S]*?<\/div>/g,'');
     html=html.replace(seg([['practice','Practice'],['game','Game']],S.mode,'setM'),'');
     if(window.hcCourtMarkersCleared){html=html.replace(/<g class="hc-shot-marker"[\s\S]*?<\/g>/g,'');html=html.replace(/<g class="hc-zero-marker"[^>]*>[\s\S]*?<\/g>/g,'');}
     const rs=html.indexOf('<div class="row wrap">');
