@@ -445,25 +445,22 @@
   function workoutOverlay(workout) {
     if (!workout || !Array.isArray(workout.spots)) return '';
     return workout.spots.filter(function (spot) {
-      return Number(spot.attempts || 0) > 0 || (workout.status === 'active' && workout.currentSpotId === spot.id);
+      return Number(spot.attempts || 0) > 0;
     }).map(function (spot) {
-      const makes = Number(spot.makes || 0), attempts = Number(spot.attempts || 0);
-      const pct = attempts ? Math.round(makes / attempts * 100) : null;
-      const current = workout.currentSpotId === spot.id && workout.status === 'active';
+      const makes = Number(spot.makes || 0);
+      const attempts = Number(spot.attempts || 0);
+      const misses = Math.max(0, attempts - makes);
+      const isMake = makes >= misses;
+      const count = isMake ? makes : misses;
+      const size = Math.min(46, 22 + count * 2.2);
+      const half = size / 2;
+      const color = isMake ? '#24c879' : '#f05261';
       const pos = {x:Number(spot.x)||250,y:Number(spot.y)||190};
-      const color = current ? '#68baff' : '#4b9fff';
-      const label = makes + '/' + attempts;
-      const width = Math.max(34, label.length * 8 + 14);
-      return '<g class="hc-zero-marker" transform="translate(' + pos.x + ' ' + pos.y + ')">' +
-        '<circle r="21" fill="#258cff" fill-opacity="' + (current ? '.18' : '.10') + '" style="filter:blur(5px)"/>' +
-        '<circle r="15" fill="#0b1725" fill-opacity=".96" stroke="' + color + '" stroke-width="' + (current ? 2.8 : 1.8) + '"/>' +
-        '<circle r="9" fill="none" stroke="' + color + '" stroke-opacity=".72" stroke-width="1"/>' +
-        '<path d="M-5 0H5M0-5V5" stroke="' + color + '" stroke-width="1.3" stroke-linecap="round"/>' +
-        '<circle r="2.5" fill="#d9f2ff"/>' +
-        (current ? '<circle r="20" fill="none" stroke="#b9e5ff" stroke-width="1.5" stroke-dasharray="3 3"><animate attributeName="r" values="17;22;17" dur="1.8s" repeatCount="indefinite"/></circle>' : '') +
-        '<rect x="' + (-width/2) + '" y="19" width="' + width + '" height="17" rx="7" fill="#091522" fill-opacity=".97" stroke="' + color + '" stroke-opacity=".8" stroke-width="1"/>' +
-        '<text x="0" y="31" text-anchor="middle" fill="#edf7ff" font-size="10" font-weight="850">' + label + '</text>' +
-        (pct === null ? '' : '<text x="0" y="49" text-anchor="middle" fill="' + color + '" font-size="9" font-weight="800">' + pct + '%</text>') +
+      const path = isMake
+        ? 'M ' + (-half*.62) + ' 0 L ' + (-half*.16) + ' ' + (half*.48) + ' L ' + (half*.68) + ' ' + (-half*.48)
+        : 'M ' + (-half*.48) + ' ' + (-half*.48) + ' L ' + (half*.48) + ' ' + (half*.48) + ' M ' + (half*.48) + ' ' + (-half*.48) + ' L ' + (-half*.48) + ' ' + (half*.48);
+      return '<g class="hc-zero-result" transform="translate(' + pos.x + ' ' + pos.y + ')" aria-label="' + makes + ' makes, ' + misses + ' misses">' +
+        '<path d="' + path + '" fill="none" stroke="' + color + '" stroke-width="' + Math.max(4.5,size*.15) + '" stroke-linecap="round" stroke-linejoin="round" opacity=".98"/>' +
         '</g>';
     }).join('');
   }
