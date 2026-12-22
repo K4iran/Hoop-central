@@ -1063,10 +1063,16 @@ PG.training=function(){
     }).join('');
     return '<div class="card"><h2>Practice progress</h2>'+rows+'</div><div class="hint">Compare recent practice with the previous month. More logged practice gives a clearer picture.</div>';
   }
+  window.hcCourtMarkersCleared=false;
+  window.hcClearCourt=function(){window.hcCourtMarkersCleared=true;render();};
   PG.court=function(){
     S.mode='practice';
     let html=oldCourt();
     html=html.replace(seg([['practice','Practice'],['game','Game']],S.mode,'setM'),'');
+    if(window.hcCourtMarkersCleared){html=html.replace(/<g class="hc-shot-marker"[\s\S]*?<\/g>/g,'');html=html.replace(/<g class="hc-zero-marker"[^>]*>[\s\S]*?<\/g>/g,'');}
+    const rs=html.indexOf('<div class="row wrap">');
+    if(rs>=0){const re=html.indexOf('</div>',rs)+6;html=html.slice(0,rs)+html.slice(re);}
+    html=html.replace('<div class="row"><button class="btn g1" onclick="undoLastAction()">','<div class="row"><button class="btn" onclick="hcClearCourt()">↻ Refresh court</button><button class="btn g1" onclick="undoLastAction()">');
     return html;
   };
   PG.stats=function(){
