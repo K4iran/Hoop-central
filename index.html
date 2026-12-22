@@ -1137,7 +1137,7 @@ PG.training=function(){
       clear.textContent='Clear';clear.setAttribute('onclick','hcClearCourt()');
       const undoButton=doc.createElement('button');
       undoButton.type='button';undoButton.className='btn g1 hc-court-action-button';
-      undoButton.textContent='↶ Undo';undoButton.setAttribute('onclick','undoLastAction()');
+      undoButton.textContent='↶ Undo last action';undoButton.setAttribute('onclick','undoLastAction()');
       actions.appendChild(coachButton);actions.appendChild(clear);actions.appendChild(undoButton);
       const statsLine=body.querySelector('.sc');
       if(statsLine)statsLine.insertAdjacentElement('afterend',actions);
@@ -1186,7 +1186,7 @@ PG.training=function(){
         hcOriginalNumbers();
         hcOriginalTyping();
       });
-    }else if(tab==='stats')hcLastStatsSub=sub;
+    }else if(tab==='stats'){hcLastStatsSub=sub;window.hcStatsFromIndex=({over:0,heat:1,trend:2})[sub];}
   };
   try{document.documentElement.dataset.theme=localStorage.getItem('hc-theme')==='light'?'light':'dark'}catch(e){}
   const style=document.createElement('style');
