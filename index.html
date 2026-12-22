@@ -1094,7 +1094,7 @@ PG.training=function(){
     body.querySelectorAll('.hc-court-action,.hc-history-toggle,.hc-workout-history,.hc-ft-marker,.ft-marker,.hc-ft,.hc-ft-marker-old,[data-ft-marker]').forEach(function(node){node.remove()});
     Array.from(body.querySelectorAll('button')).forEach(function(button){
       const label=button.textContent.trim();
-      if(/\\bFT\\b|free\\s*throws?/i.test(label)||/^New game$/i.test(label))button.remove();
+      if(/\bFT\b|free\s*throws?/i.test(label)||/^New game$/i.test(label))button.remove();
     });
     body.querySelectorAll('[class*="ft-marker"],[class*="free-throw-marker"]').forEach(function(node){node.remove()});
     body.querySelectorAll('.row.wrap').forEach(function(row){
