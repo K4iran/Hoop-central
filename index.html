@@ -1022,6 +1022,11 @@ PG.stats=function(){
   if(!['over','heat','trend'].includes(sub)) sub='over';
   return hd()+seg([['over','Overview'],['heat','Hotspots'],['trend','Progress']],sub,'setS')+(sub==='heat'?heat():sub==='trend'?progress():overview());
 };
+PG.training=function(){
+  const tabs=seg([['drills','Drills'],['plays','Playbook']],hcTrainingMode,'hcSetTraining');
+  const content=hcTrainingMode==='plays'?plays():PG.drills();
+  return content.replace(hd(),hd()+tabs);
+};
 </script>
 <script id="hoop-central-practice-only">
 (function(){
