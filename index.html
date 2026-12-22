@@ -1113,7 +1113,7 @@ PG.training=function(){
       marker.className='hc-ft-marker';
       marker.textContent=made+'/'+ft.length;
       marker.setAttribute('aria-label','Free throws made out of attempts');
-      marker.addEventListener('click',window.hcOpenFTSheet);
+      marker.setAttribute('onclick','hcOpenFTSheet()');
       courtCard.appendChild(marker);
     }
     return body.innerHTML;
