@@ -399,7 +399,7 @@ function animateSectionNumbers(){
 function render(){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==(tab=='coach'?'court':tab)));$('main').innerHTML=PG[tab]();if(window.hcAnimateOnRender){window.hcAnimateOnRender=false;animateSectionNumbers();}}
 window.hcAnimateOnRender=true;render();if(!S.p.name)prof();
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=24',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}))</script><script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=25',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}))</script><script>
 
 /* ZERO data export and upgraded local AI shooting analysis */
 (function(){
@@ -1109,7 +1109,7 @@ PG.training=function(){
       const action=manual?'viewManualWorkout(&quot;'+w.id+'&quot;)':'openJarvisWorkout(&quot;'+w.id+'&quot;)';
       return '<button class="hc-history-row hc-history-button" onclick="'+action+'"><span class="g1"><b>'+esc(w.title||'Practice workout')+'</b><small>'+new Date(w.startedAt||Date.now()).toLocaleDateString()+' · '+count+' attempts</small></span><span>›</span></button>';
     }).join('')+'</div>':'<div class="card"><div class="hint">Completed workouts will appear here.</div></div>';
-    return hd()+'<div class="hc-page-title"><div><div class="hc-eyebrow">PRACTICE & DEVELOPMENT</div><h2>Drills & Workouts</h2></div><button class="btn on" onclick="startJarvisWorkout()">New workout</button></div>'+
+    return hd()+'<div class="hc-page-title"><div><div class="hc-eyebrow">PRACTICE & DEVELOPMENT</div><h2>Drills & Workouts</h2></div><button class="btn on" onclick="startJarvisWorkout()">New Z.E.R.O. workout</button></div>'+
       '<div class="card"><div class="hint" style="text-align:left">Start a saved drill, create your own, or start a voice-assisted workout. Voice commands and shot logging remain available.</div></div>'+
       oldDrills().replace(hd(),'')+history;
   };
