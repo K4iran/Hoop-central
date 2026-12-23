@@ -679,7 +679,7 @@
     if (!S.drills.length) return html + '<div class="hint">No saved drills yet.</div>';
     html += S.drills.map(function (d,i) {
       const locations = (d.spots || []).map(function (s) { return s.name; }).join(' · ');
-      return '<div class="drill"><h2>' + esc(d.t) + '</h2><p>' + esc(d.d || '') + '</p>' +
+      return '<div class="drill"><h2>' + esc(String(d.t || "").replace(/ /g, "\\u00a0")) + '</h2><p>' + esc(d.d || '') + '</p>' +
         (locations ? '<div class="hint" style="text-align:left">' + esc(locations) + '</div>' : '') +
         '<div class="row" style="margin-top:9px;flex-wrap:wrap"><button class="pb" onclick="jarvisStartDrill(' + i + ')">▶ Start drill</button><button class="pb" onclick="jarvisEditDrill(' + i + ')">Edit</button><button class="pb" onclick="jarvisDeleteDrill(' + i + ')">Delete</button><span class="g1"></span><b class="D">' + (d.m || 0) + '/' + (d.g || 0) + '</b></div></div>';
     }).join('');
