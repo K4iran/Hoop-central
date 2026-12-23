@@ -1194,8 +1194,7 @@ PG.training=function(){
   };
   PG.drills=function(){
     if(S.activeWorkout&&S.activeWorkout.status==='active') return oldJarvis();
-    return hd()+'<div class="hc-page-title" style="justify-content:flex-end"><button class="btn on" onclick="startJarvisWorkout()">New Z.E.R.O. workout</button></div>'+
-      oldDrills().replace(hd(),'');
+    return oldDrills();
   };
   /* Coordinate Stats navigation, screen movement, and entrance animations. */
   let hcLastStatsSub=sub;
