@@ -765,12 +765,22 @@
 
 
   /* Workout library: plans contain editable drills; legacy Z.E.R.O. drills remain intact. */
-  function hcPlans(){ if(!Array.isArray(S.workoutPlans)) S.workoutPlans=[]; }
+  function hcPlans(){
+    if(!Array.isArray(S.workoutPlans)) S.workoutPlans=[];
+    if(!S.workoutPlansMigrated){
+      if(Array.isArray(S.drills)&&S.drills.length){
+        S.workoutPlans.push({id:'plan-imported-'+Date.now(),name:'Imported drills',description:'Your previously saved drills, grouped into a workout so they remain easy to find.',duration:null,createdAt:Date.now(),drills:S.drills.map(function(d,i){return {id:'import-'+i+'-'+Date.now(),name:d.t||'Saved drill',description:d.d||'',duration:null,reps:d.g?d.g+' target makes':''};})});
+      }
+      S.workoutPlansMigrated=true;
+      save();
+    }
+  }
   function hcEscLines(value){
     return esc(String(value||'')).split(/\\r?\\n/).map(function(line){return line.trim()?'<li>'+line+'</li>':'';}).join('');
   }
   function hcPlanPage(){
     ensureData(); hcPlans();
+    if(window.hcWorkoutBuilderMessages) return hcBuilderPage();
     if(window.hcWorkoutPlanId) return hcPlanDetail(window.hcWorkoutPlanId);
     const plans=S.workoutPlans;
     return hd()+
