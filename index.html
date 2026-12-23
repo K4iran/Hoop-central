@@ -408,7 +408,7 @@ window.hcAnimateOnRender=true;render();if(!S.p.name)prof();
 if('serviceWorker' in navigator){
   navigator.serviceWorker.addEventListener('controllerchange',function(){location.reload()});
   addEventListener('load',function(){
-    navigator.serviceWorker.register('sw.js?v=31',{updateViaCache:'none'})
+    navigator.serviceWorker.register('sw.js?v=32',{updateViaCache:'none'})
       .then(function(registration){return registration.update()})
       .catch(function(error){console.warn('Hoop Central update check failed',error)});
   });
@@ -1271,6 +1271,7 @@ PG.training=function(){
     :root[data-theme="light"] .card,:root[data-theme="light"] .tile,:root[data-theme="light"] .drill{color:#1b2936}
     :root[data-theme="light"] .btn,:root[data-theme="light"] .pb{color:#24313d}
   `;
+  style.textContent += '\n.drill h2{white-space:pre-wrap;word-spacing:.12em;letter-spacing:.02em}\n';
   document.head.appendChild(style);
   if(tab==='jarvis'||tab==='training') tab='drills';
   const renderBeforeTheme=render;
