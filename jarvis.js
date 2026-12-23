@@ -784,7 +784,7 @@
     if(window.hcWorkoutPlanId) return hcPlanDetail(window.hcWorkoutPlanId);
     const plans=S.workoutPlans;
     return hd()+
-      '<div class="hc-page-title"><div><div class="hc-eyebrow">TRAINING LIBRARY</div><h2>My Workouts</h2></div></div>'+
+      '<div class="hc-page-title"><div><div class="hc-eyebrow">TRAINING&nbsp;LIBRARY</div><h2>My&nbsp;Workouts</h2></div></div>'+
       '<div class="hc-plan-actions"><button class="btn on" onclick="hcNewPlan()">＋ New workout</button><button class="btn hc-builder-button" onclick="hcOpenBuilder()">✦ Workout Builder</button></div>'+
       (plans.length?plans.map(function(p,i){
         const mins=p.duration?esc(p.duration+' min'):'Duration not set';
@@ -793,13 +793,13 @@
       '<div class="hc-zero-entry"><button class="btn hc-jarvis-home" onclick="startJarvisWorkout()">New Z.E.R.O. workout</button></div>';
   }
   function hcOpenPlan(id){window.hcWorkoutPlanId=id;render();}
-  function hcClosePlan(){window.hcWorkoutPlanId=null;render();}
+  function hcClosePlan(){window.hcWorkoutPlanId=null;window.hcOpenPlanDrill=null;window.hcWorkoutBuilderMessages=null;hcTrainingMode='drills';tab='drills';render();}
   function hcPlanDetail(id){
     const p=S.workoutPlans.find(function(x){return x.id===id;});
     if(!p){window.hcWorkoutPlanId=null;return hcPlanPage();}
     return hd()+'<button class="btn" onclick="hcClosePlan()">← My Workouts</button>'+
       '<div class="hc-plan-detail-head"><div class="hc-eyebrow">WORKOUT</div><h2>'+esc(p.name)+'</h2><div class="hc-rank-sub">'+(p.duration?esc(p.duration+' minutes')+' · ':'')+(p.drills||[]).length+' drills</div></div>'+
-      (p.description?'<div class="hc-plan-note">'+esc(p.description)+'</div>':'')+
+      (p.description&&p.description!=='Your previously saved drills, grouped into a workout so they remain easy to find.'?'<div class="hc-plan-note">'+esc(p.description)+'</div>':'')+
       '<div class="hc-plan-detail-actions"><button class="btn" onclick="hcEditPlan(\''+p.id+'\')">Edit workout</button><button class="btn on" onclick="hcAddPlanDrill(\''+p.id+'\')">＋ Add drill</button></div>'+
       ((p.drills||[]).length?p.drills.map(function(d,i){
         const open=window.hcOpenPlanDrill===d.id;
@@ -808,7 +808,7 @@
           (open?'<ul class="hc-drill-instructions">'+hcEscLines(d.description)+'</ul>':'')+
           '<div class="hc-plan-drill-actions"><button class="btn hc-small" onclick="hcEditPlanDrill(\''+p.id+'\',\''+d.id+'\')">Edit drill</button><button class="btn hc-small" onclick="hcRemovePlanDrill(\''+p.id+'\',\''+d.id+'\')">Remove</button></div></article>';
       }).join(''):'<div class="hc-plan-empty"><b>No drills in this workout yet</b><span>Add your first drill to start building this session.</span><button class="btn on" onclick="hcAddPlanDrill(\''+p.id+'\')">＋ Add drill</button></div>')+
-      '<div class="hc-plan-footer"><button class="btn" onclick="hcEditPlan(\''+p.id+'\')">Edit workout details</button><button class="btn warn" onclick="hcDeletePlan(\''+p.id+'\')">Delete workout</button></div>';
+      '<div class="hc-plan-footer"><button class="btn warn" onclick="hcDeletePlan(\''+p.id+'\')">Delete workout</button></div>';
   }
   function hcNewPlan(){hcPlanForm(null);}
   function hcEditPlan(id){const p=S.workoutPlans.find(function(x){return x.id===id;});if(p)hcPlanForm(p);}
@@ -870,6 +870,7 @@
   function hcCloseBuilder(){window.hcWorkoutBuilderMessages=null;render();}
   PG.drills=hcPlanPage;
   window.hcOpenPlan=hcOpenPlan;window.hcNewPlan=hcNewPlan;window.hcEditPlan=hcEditPlan;window.hcSavePlan=hcSavePlan;
+  window.hcClosePlan=hcClosePlan;
   window.hcAddPlanDrill=hcAddPlanDrill;window.hcEditPlanDrill=hcEditPlanDrill;window.hcSavePlanDrill=hcSavePlanDrill;
   window.hcRemovePlanDrill=hcRemovePlanDrill;window.hcDeletePlan=hcDeletePlan;window.hcTogglePlanDrill=hcTogglePlanDrill;
   window.hcOpenBuilder=hcOpenBuilder;window.hcBuilderSend=hcBuilderSend;window.hcCloseBuilder=hcCloseBuilder;
@@ -885,5 +886,6 @@
 
   style.textContent += "\n.hc-plan-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:8px 0 16px}.hc-plan-actions .btn{min-width:0;padding:12px 8px}.hc-builder-button{border-color:#398cff!important;color:#cce7ff!important;background:linear-gradient(135deg,#102d4d,#142235)!important}.hc-zero-entry{margin-top:22px}.hc-zero-entry .btn{width:100%}.hc-plan-card{width:100%;display:flex;align-items:center;justify-content:space-between;text-align:left;gap:12px;padding:16px;margin:9px 0;border:1px solid #2d3945;border-radius:16px;color:var(--tx);background:linear-gradient(145deg,rgba(25,37,48,.94),rgba(13,20,28,.96));box-shadow:inset 0 1px #ffffff10}.hc-plan-card-main{display:flex;flex-direction:column;gap:5px}.hc-plan-card-main small,.hc-plan-drill-top small{color:var(--mu);font-size:11px}.hc-plan-arrow{font-size:25px;color:#8ba5ba}.hc-plan-empty{display:flex;flex-direction:column;gap:9px;align-items:flex-start;padding:22px 16px;border:1px dashed #394653;border-radius:16px;color:var(--tx);margin-top:12px}.hc-plan-empty span,.hc-plan-note{font-size:12px;line-height:1.5;color:var(--mu)}.hc-plan-detail-head{margin:18px 2px 12px}.hc-plan-detail-head h2{font-size:23px;margin:5px 0}.hc-plan-note{padding:12px;border-radius:12px;background:#18232d;margin-bottom:12px}.hc-plan-detail-actions,.hc-plan-footer{display:flex;gap:8px;margin:12px 0}.hc-plan-detail-actions .btn,.hc-plan-footer .btn{flex:1;min-width:0}.hc-plan-drill{padding:14px;margin:10px 0;border:1px solid #2d3945;border-radius:15px;background:linear-gradient(145deg,#17212a,#10171e)}.hc-plan-drill-top{display:flex;align-items:center;gap:8px}.hc-plan-drill-top b{display:block;font-size:14px}.hc-plan-drill-top small{display:block;margin-top:4px}.hc-icon-button{border:1px solid #394653;border-radius:9px;padding:7px 10px;background:#1b2933;color:var(--tx)}.hc-description-toggle{width:100%;display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:10px 0 4px;border:0;border-top:1px solid #2d3945;background:transparent;color:#dbe6ef;font-weight:700;text-align:left}.hc-description-toggle span{color:#91a8ba;font-size:17px}.hc-drill-instructions{margin:8px 0 0;padding-left:19px;color:#c0ccd6;font-size:12px;line-height:1.65}.hc-drill-instructions li{padding:2px 0}.hc-plan-drill-actions{display:flex;gap:7px;margin-top:10px}.hc-small{padding:7px 10px!important;font-size:10px!important}.hc-editor-sheet{max-height:88dvh;overflow-y:auto}.hc-editor-sheet input,.hc-editor-sheet textarea{margin:8px 0}.hc-form-label{display:block;color:var(--mu);font-size:11px;margin-top:8px}.hc-chat-head{display:flex;align-items:center;gap:12px;margin:8px 0 14px}.hc-chat-head h2{font-size:19px;margin-top:3px}.hc-chat-thread{min-height:48dvh;max-height:62dvh;overflow-y:auto;padding:8px 2px 14px;display:flex;flex-direction:column;gap:12px}.hc-chat-message{max-width:88%;padding:12px 14px;border-radius:17px;font-size:13px;line-height:1.5;white-space:pre-wrap}.hc-chat-message.assistant{align-self:flex-start;background:#18232d;border:1px solid #2c3a47;border-bottom-left-radius:5px}.hc-chat-message.user{align-self:flex-end;background:#163d64;border:1px solid #28649a;border-bottom-right-radius:5px}.hc-chat-notice{font-size:10px;line-height:1.45;color:#9eabb6;padding:10px 12px;border:1px solid #394653;border-radius:12px;background:#111a22}.hc-chat-composer{position:sticky;bottom:0;display:flex;align-items:flex-end;gap:8px;padding:9px 0 calc(8px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,transparent,#080b0f 18%)}.hc-chat-composer textarea{flex:1;min-width:0;resize:vertical;min-height:48px;max-height:120px;border:1px solid #354553;border-radius:14px;background:#111a22;color:var(--tx);padding:12px;font:inherit}.hc-chat-composer .btn{min-height:46px;padding:10px 14px}@media(max-width:360px){.hc-plan-actions{grid-template-columns:1fr}.hc-plan-detail-actions .btn{font-size:10px;padding:9px 6px}}";
 
+  style.textContent += "\n.hc-page-title .hc-eyebrow{word-spacing:.18em;letter-spacing:.14em}.hc-page-title h2{word-spacing:.2em;letter-spacing:normal}.hc-plan-footer{justify-content:flex-end}.hc-plan-footer .btn{flex:0 1 auto}";
   document.head.appendChild(style);
 })();
