@@ -408,7 +408,7 @@ window.hcAnimateOnRender=true;render();if(!S.p.name)prof();
 if('serviceWorker' in navigator){
   navigator.serviceWorker.addEventListener('controllerchange',function(){location.reload()});
   addEventListener('load',function(){
-    navigator.serviceWorker.register('sw.js?v=33',{updateViaCache:'none'})
+    navigator.serviceWorker.register('sw.js?v=34',{updateViaCache:'none'})
       .then(function(registration){return registration.update()})
       .catch(function(error){console.warn('Hoop Central update check failed',error)});
   });
@@ -1083,7 +1083,7 @@ PG.training=function(){
         '<div class="hc-spot-graph-metric"><small>POINTS / SHOT</small><strong style="color:#69baff">'+efficiencyLabel+'</strong></div>'+
         '<div class="hc-chart-track hc-efficiency-track"><i style="width:'+efficiencyWidth+'%;background:#69baff;box-shadow:0 0 10px #69baff44"></i></div></div>';
     }).join('');
-    return '<section class="card hc-chart-card hc-spot-graph"><h2>Accuracy &amp; Efficiency by Spot</h2><div class="hc-spot-graph-note">All logged practice · points scored per attempt</div>'+rows+'</section>';
+    return '<section class="card hc-chart-card hc-spot-graph"><h2>Accuracy&nbsp;&amp;&nbsp;Efficiency&nbsp;by&nbsp;Spot</h2><div class="hc-spot-graph-note">All logged practice · points scored per attempt</div>'+rows+'</section>';
   }
   function overview(){
     const shots=practiceShots(), threes=shots.filter(function(x){return x.p===3}), ft=practiceFT();
@@ -1306,7 +1306,7 @@ PG.training=function(){
     :root[data-theme="light"] .btn,:root[data-theme="light"] .pb{color:#24313d}
   `;
   style.textContent += '\n.drill h2{white-space:pre-wrap;word-spacing:.12em;letter-spacing:.02em}\n';
-  style.textContent += '\n.hc-spot-graph{margin-top:12px}.hc-spot-graph-note{font-size:10px;color:var(--mu);margin:-2px 0 12px}.hc-spot-graph-row{padding:10px 0;border-top:1px solid rgba(135,153,170,.14)}.hc-spot-graph-head,.hc-spot-graph-metric{display:flex;align-items:center;justify-content:space-between;gap:8px}.hc-spot-graph-head b{font-size:12px}.hc-spot-graph-head span{font-size:10px;color:var(--mu)}.hc-spot-graph-metric{margin-top:5px}.hc-spot-graph-metric small{font-size:9px;letter-spacing:.08em;color:var(--mu);font-weight:700}.hc-spot-graph-metric strong{font-size:11px;font-variant-numeric:tabular-nums}.hc-spot-graph-row .hc-chart-track{height:5px;margin-top:3px}.hc-efficiency-track{background:rgba(105,186,255,.12)}\n';
+  style.textContent += '\n.hc-spot-graph{margin-top:12px}.hc-spot-graph-note{font-size:10px;color:var(--mu);margin:-2px 0 12px}.hc-spot-graph-row{padding:12px 0;border-top:1px solid rgba(135,153,170,.14)}.hc-spot-graph-head,.hc-spot-graph-metric{display:flex;align-items:center;justify-content:space-between;gap:8px}.hc-spot-graph-head b{font-size:12px}.hc-spot-graph-head span{font-size:10px;color:var(--mu)}.hc-spot-graph-metric{margin-top:5px}.hc-spot-graph-metric small{font-size:9px;letter-spacing:.08em;color:var(--mu);font-weight:700}.hc-spot-graph-metric strong{font-size:11px;font-variant-numeric:tabular-nums}.hc-spot-graph-row .hc-chart-track{height:8px;margin-top:5px}.hc-spot-graph-row .hc-chart-track + .hc-spot-graph-metric{margin-top:12px}.hc-efficiency-track{background:rgba(105,186,255,.12)}\n';
   document.head.appendChild(style);
   if(tab==='jarvis'||tab==='training') tab='drills';
   const renderBeforeTheme=render;
