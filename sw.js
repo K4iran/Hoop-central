@@ -1,4 +1,4 @@
-const CACHE='hc-v35';
+const CACHE='hc-v36';
 const ASSETS=['./','index.html','jarvis.js','manifest.json','icon-192.png','icon-512.png'];
 
 self.addEventListener('install',event=>{
