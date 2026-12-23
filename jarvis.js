@@ -797,7 +797,7 @@
   function hcPlanDetail(id){
     const p=S.workoutPlans.find(function(x){return x.id===id;});
     if(!p){window.hcWorkoutPlanId=null;return hcPlanPage();}
-    return hd()+'<button class="btn" onclick="hcClosePlan()">← My Workouts</button>'+
+    return hd()+'<button class="btn" onclick="hcClosePlan()">← My&nbsp;Workouts</button>'+
       '<div class="hc-plan-detail-head"><div class="hc-eyebrow">WORKOUT</div><h2>'+esc(p.name)+'</h2><div class="hc-rank-sub">'+(p.duration?esc(p.duration+' minutes')+' · ':'')+(p.drills||[]).length+' drills</div></div>'+
       (p.description&&p.description!=='Your previously saved drills, grouped into a workout so they remain easy to find.'?'<div class="hc-plan-note">'+esc(p.description)+'</div>':'')+
       '<div class="hc-plan-detail-actions"><button class="btn" onclick="hcEditPlan(\''+p.id+'\')">Edit workout</button><button class="btn on" onclick="hcAddPlanDrill(\''+p.id+'\')">＋ Add drill</button></div>'+
