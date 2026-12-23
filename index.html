@@ -408,7 +408,7 @@ window.hcAnimateOnRender=true;render();if(!S.p.name)prof();
 if('serviceWorker' in navigator){
   navigator.serviceWorker.addEventListener('controllerchange',function(){location.reload()});
   addEventListener('load',function(){
-    navigator.serviceWorker.register('sw.js?v=32',{updateViaCache:'none'})
+    navigator.serviceWorker.register('sw.js?v=33',{updateViaCache:'none'})
       .then(function(registration){return registration.update()})
       .catch(function(error){console.warn('Hoop Central update check failed',error)});
   });
@@ -1052,6 +1052,39 @@ PG.training=function(){
   function practiceFT(){return (S.ev||[]).filter(function(x){return x.md==='p'&&x.k==='ft'});}
   function percent(m,a){return a?Math.round(m/a*100):null;}
   function metric(label,value,percentValue){const colour=percentValue==null?'#f4f6f8':percentValue>=60?'#39d98a':percentValue>=40?'#ffb020':'#ff647c';return '<div class="tile"><small>'+label+'</small><b class="D" style="color:'+colour+'">'+value+'</b></div>';}
+  function spotEfficiencyGraph(){
+    const ids=['left-corner-3','left-wing-3','top-key-3','right-wing-3','right-corner-3','left-midrange','top-midrange','right-midrange','paint'];
+    const values=Z.map(function(name,index){return {name:name,makes:0,attempts:0,points:0};});
+    practiceShots().forEach(function(shot){
+      const index=Number(shot.z),entry=values[index];
+      if(!entry)return;
+      entry.attempts+=1;
+      if(shot.m){entry.makes+=1;entry.points+=Number(shot.p)||2;}
+    });
+    const workouts=(S.workouts||[]).slice();
+    if(S.activeWorkout&&S.activeWorkout.status==='active')workouts.push(S.activeWorkout);
+    workouts.forEach(function(workout){
+      (workout.spots||[]).forEach(function(spot){
+        const index=ids.indexOf(spot.id),entry=values[index];
+        if(!entry)return;
+        const makes=Number(spot.makes)||0,attempts=Number(spot.attempts)||0;
+        entry.makes+=makes;entry.attempts+=attempts;entry.points+=makes*(Number(spot.p)||2);
+      });
+    });
+    const rows=values.map(function(entry){
+      const accuracy=entry.attempts?Math.round(entry.makes/entry.attempts*100):null;
+      const pps=entry.attempts?entry.points/entry.attempts:null;
+      const accColour=accuracy==null?'#8794a2':accuracy>=60?'#39d98a':accuracy>=40?'#ffb020':'#ff647c';
+      const efficiencyWidth=pps==null?0:Math.min(100,pps/3*100);
+      const efficiencyLabel=pps==null?'—':pps.toFixed(2);
+      return '<div class="hc-spot-graph-row"><div class="hc-spot-graph-head"><b>'+entry.name+'</b><span>'+(entry.attempts?entry.makes+'/'+entry.attempts+' makes':'No shots yet')+'</span></div>'+
+        '<div class="hc-spot-graph-metric"><small>ACCURACY</small><strong style="color:'+accColour+'">'+(accuracy==null?'—':accuracy+'%')+'</strong></div>'+
+        '<div class="hc-chart-track"><i style="width:'+(accuracy||0)+'%;background:'+accColour+';box-shadow:0 0 10px '+accColour+'44"></i></div>'+
+        '<div class="hc-spot-graph-metric"><small>POINTS / SHOT</small><strong style="color:#69baff">'+efficiencyLabel+'</strong></div>'+
+        '<div class="hc-chart-track hc-efficiency-track"><i style="width:'+efficiencyWidth+'%;background:#69baff;box-shadow:0 0 10px #69baff44"></i></div></div>';
+    }).join('');
+    return '<section class="card hc-chart-card hc-spot-graph"><h2>Accuracy &amp; Efficiency by Spot</h2><div class="hc-spot-graph-note">All logged practice · points scored per attempt</div>'+rows+'</section>';
+  }
   function overview(){
     const shots=practiceShots(), threes=shots.filter(function(x){return x.p===3}), ft=practiceFT();
     const makes=shots.filter(function(x){return !!x.m}).length, threeMakes=threes.filter(function(x){return !!x.m}).length, ftMakes=ft.filter(function(x){return !!x.m}).length;
@@ -1062,6 +1095,7 @@ PG.training=function(){
       return '<div class="hc-chart-row"><div class="hc-chart-label"><b>'+item[0]+'</b><strong style="color:'+colour+'">'+(p==null?'—':p+'%')+'</strong></div><div class="hc-chart-track"><i style="width:'+(p==null?0:p)+'%;background:'+colour+';box-shadow:0 0 12px '+colour+'55"></i></div></div>';
     }).join('');
     return '<section class="card hc-chart-card"><h2>Shooting&nbsp;Percentages</h2>'+chart+'</section>'+
+      spotEfficiencyGraph()+
       '<div class="grid hc-overview-counts">'+metric('SHOT ATTEMPTS',shots.length,null)+metric('TOTAL ATTEMPTS',attempts,null)+metric('SAVED WORKOUTS',workouts,null)+'</div>';
   }
   function progress(){
@@ -1272,6 +1306,7 @@ PG.training=function(){
     :root[data-theme="light"] .btn,:root[data-theme="light"] .pb{color:#24313d}
   `;
   style.textContent += '\n.drill h2{white-space:pre-wrap;word-spacing:.12em;letter-spacing:.02em}\n';
+  style.textContent += '\n.hc-spot-graph{margin-top:12px}.hc-spot-graph-note{font-size:10px;color:var(--mu);margin:-2px 0 12px}.hc-spot-graph-row{padding:10px 0;border-top:1px solid rgba(135,153,170,.14)}.hc-spot-graph-head,.hc-spot-graph-metric{display:flex;align-items:center;justify-content:space-between;gap:8px}.hc-spot-graph-head b{font-size:12px}.hc-spot-graph-head span{font-size:10px;color:var(--mu)}.hc-spot-graph-metric{margin-top:5px}.hc-spot-graph-metric small{font-size:9px;letter-spacing:.08em;color:var(--mu);font-weight:700}.hc-spot-graph-metric strong{font-size:11px;font-variant-numeric:tabular-nums}.hc-spot-graph-row .hc-chart-track{height:5px;margin-top:3px}.hc-efficiency-track{background:rgba(105,186,255,.12)}\n';
   document.head.appendChild(style);
   if(tab==='jarvis'||tab==='training') tab='drills';
   const renderBeforeTheme=render;
